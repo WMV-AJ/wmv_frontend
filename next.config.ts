@@ -48,7 +48,12 @@ const nextConfig: NextConfig = {
       //   storage.googleapis   direct 200, /_next/image 200
       // The 400 is the tell - an allowed host missing a file answers 404.
       { protocol: 'https', hostname: 'highape.blr1.cdn.digitaloceanspaces.com' },
-      { protocol: 'https', hostname: 'cdn-ip.allevents.in' },
+      // AllEvents serves posters from several subdomains (cdn-ip, cdn-az, cdn2).
+      // Only cdn-ip was listed, so 66 Delhi posters fell back to the placeholder
+      // on 2026-11-28.
+      { protocol: 'https', hostname: '**.allevents.in' },
+      // Skillbox posters (27 Delhi rows on 2026-11-28).
+      { protocol: 'https', hostname: '1840729241.rsc.cdn77.org' },
       // Same failure, found 2026-11-20 in Bangalore's rows: 71 SortMyScene and
       // 38 District posters were answering 400 from the optimizer.
       { protocol: 'https', hostname: 'assets.sortmyscene.com' },

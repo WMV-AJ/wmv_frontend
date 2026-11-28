@@ -5,6 +5,7 @@
 // and rewires media from the new `media_urls[]` array.
 import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
+import { cleanEventCategories } from '@/lib/clean-categories';
 
 interface VenueResponse {
   venue_id: number;
@@ -221,7 +222,7 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
       analysis_notes: record.analysis_notes,
       music_genre_processed: record.music_genre_processed,
       event_vibe_processed: record.event_vibe_processed || transformEventVibeToProcessed(record.event_vibe), // Use DB version if available, fallback to transform
-      event_categories: record.event_categories,
+      event_categories: cleanEventCategories(record.event_categories),
       attributes: record.attributes,
       metadata: record.metadata,
       // Only pass the two media URLs we actually render. Dropping the full

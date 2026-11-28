@@ -3,6 +3,7 @@
 // No Supabase — all data lives in production Postgres on 91.99.102.124:2400.
 import { NextResponse } from 'next/server';
 import { isUpcomingInCity } from '@/lib/city-date';
+import { cleanEventCategories } from '@/lib/clean-categories';
 
 interface EventRecord {
   event_vibe?: string[] | string | null;
@@ -245,7 +246,7 @@ export async function GET(request: Request) {
       confidence_score: r.confidence_score,
       analysis_notes: r.analysis_notes,
       instagram_id: r.instagram_id,
-      event_categories: r.event_categories,
+      event_categories: cleanEventCategories(r.event_categories),
       attributes: r.attributes,
       media_url_1: r.media_url_1 || null,
       media_type_1: r.media_type_1 || null,
