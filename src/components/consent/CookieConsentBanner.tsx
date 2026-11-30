@@ -62,12 +62,11 @@ export default function CookieConsentBanner() {
           <Cookie className="w-5 h-5 text-amber-300" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold mb-1">Can we remember this browser?</p>
-          <p className="text-xs leading-relaxed" style={{ color: 'var(--wmv-ink-muted)' }}>
-            We count visits anonymously and store nothing on your device to do it. If you accept,
-            we save a random ID here so we can recognise return visits. No third-party advertising.
+          <p className="text-sm font-semibold mb-0.5">Can we remember this browser?</p>
+          <p className="text-xs leading-snug" style={{ color: 'var(--wmv-ink-muted)' }}>
+            Accepting saves a random ID so we can recognise return visits. No advertising.
           </p>
-          <div className="mt-3 flex items-center gap-2">
+          <div className="mt-2 flex items-center gap-2">
             <button
               onClick={handleReject}
               className="text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
@@ -78,11 +77,7 @@ export default function CookieConsentBanner() {
             <button
               onClick={handleAccept}
               className="text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
-              style={{
-                background: 'linear-gradient(135deg, #ca8a04 0%, #ec4899 100%)',
-                color: '#fff',
-                boxShadow: '0 0 12px rgba(202, 138, 4, 0.35)',
-              }}
+              style={{ background: 'var(--wmv-btn)', color: 'var(--wmv-btn-ink)', border: '1px solid var(--wmv-btn)' }}
             >
               Accept
             </button>

@@ -34,7 +34,7 @@ export default function HomeHero({ cityName, dateLabel, todayCount, liveCount, v
     <section className="relative px-[18px] pt-5" aria-labelledby="home-hero-title">
       <div className={`${H4_LABEL} inline-flex items-center gap-1.5`} style={{ color: T.live }}>
         <span className="w-1.5 h-1.5 rounded-full inline-block" style={{ background: T.live, animation: 'wmv-pulse 1.5s infinite' }} />
-        {cityName} · Updated daily
+        <span className="whitespace-nowrap" style={cityName.length > 7 ? { letterSpacing: '0.04em' } : undefined}>{cityName} · Updated daily</span>
         <span className="text-silver-dim">· {dateLabel}</span>
       </div>
 

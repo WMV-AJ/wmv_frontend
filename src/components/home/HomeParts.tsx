@@ -12,6 +12,7 @@ import { getShortDisplayName } from '@/lib/category-mappings';
 import { T } from '@/lib/theme/tokens';
 import { HP, homeTileBg } from './home-palette';
 import { shortenLocation } from '@/lib/format-location';
+import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
 import {
   H4_LABEL,
   H4_CHIP,
@@ -196,14 +197,34 @@ export function CategoryChip({ category }: { category: string }) {
   );
 }
 
+// ── Card link ─────────────────────────────────────────────────────────
+// A real link stretched over the card, so a card can be opened in a new tab,
+// reached by keyboard and read by a screen reader. A plain click is handed to
+// the card's own handler (which also records the tap); a modified click is
+// left to the browser.
+function CardLink({ href, label }: { href?: string; label: string }) {
+  if (!href) return null;
+  return (
+    <a
+      href={href}
+      aria-label={label}
+      className="absolute inset-0 z-[1]"
+      onClick={(ev) => {
+        if (ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey || ev.button !== 0) { ev.stopPropagation(); return; }
+        ev.preventDefault();
+      }}
+    />
+  );
+}
+
 // ── Like button (the map tile's round button) ─────────────────────────
 export function LikeButton({ liked, onToggle, className = '' }: { liked: boolean; onToggle: () => void; className?: string }) {
   return (
     <button
       onClick={(ev) => { ev.stopPropagation(); onToggle(); }}
-      aria-label={liked ? 'Unlike' : 'Like'}
+      aria-label={liked ? 'Remove from saved' : 'Save event'}
       aria-pressed={liked}
-      className={`w-9 h-9 flex items-center justify-center flex-shrink-0 ${className}`}
+      className={`relative z-[2] w-9 h-9 flex items-center justify-center flex-shrink-0 ${className}`}
       style={{ background: HP.scrim, border: '1px solid rgba(255,255,255,0.28)' }}
     >
       <Heart className="w-4 h-4" style={{ color: liked ? T.pink : '#fff', fill: liked ? T.pink : 'transparent' }} />
@@ -214,8 +235,10 @@ export function LikeButton({ liked, onToggle, className = '' }: { liked: boolean
 // ── Portrait event tile (rails) ───────────────────────────────────────
 // Still on top (9:16-ish 3:4 crop, tile border), copy below in the map
 // tile's type: pill, Inter caps name, Building2 venue, Clock time.
-export function EventTile({ event: e, width, sizes, live, liked, onLike, onOpen }: {
+export function EventTile({ event: e, width, sizes, live, liked, onLike, onOpen, href }: {
   event: any;
+  /** The event page address; makes the tile a real link. */
+  href?: string;
   /** CSS width of the tile, e.g. 130 or '48%'. */
   width: number | string;
   sizes: string;
@@ -232,24 +255,25 @@ export function EventTile({ event: e, width, sizes, live, liked, onLike, onOpen 
   return (
     <div
       onClick={onOpen}
-      className="snap-start"
+      className="snap-start relative"
       style={{ flex: `0 0 ${w}`, width: w, minWidth: w, maxWidth: w, cursor: e.event_id ? 'pointer' : 'default' }}
     >
+      <CardLink href={href} label={e.event_name || e.name || 'Event'} />
       <div
         className="relative aspect-[3/4] overflow-hidden rounded-xl"
         style={{ background: homeTileBg(accent), border: '1px solid var(--wmv-line)' }}
       >
-        {e.media_url_1 && (
-          <EventMedia
-            src={e.media_url_1}
-            mediaType={e.media_type_1}
-            poster={e.media_type_2 !== 'video' ? e.media_url_2 : null}
-            alt={e.event_name || e.name || ''}
-            sizes={sizes}
-            fill
-            lazyVideo
-          />
-        )}
+        {/* No picture: the placeholder artwork. A tile used to be left as an
+            empty tinted box, a third look beside real posters and the placeholder. */}
+        <EventMedia
+          src={e.media_url_1 || PLACEHOLDER_IMAGE}
+          mediaType={e.media_url_1 ? e.media_type_1 : 'image'}
+          poster={e.media_type_2 !== 'video' ? e.media_url_2 : null}
+          alt={e.media_url_1 ? `${e.event_name || e.name || 'Event'} poster` : ''}
+          sizes={sizes}
+          fill
+          lazyVideo
+        />
         {live && (
           <span className={`absolute top-2 left-2 inline-flex items-center gap-1.5 px-2 py-1 ${H4_CHIP}`}
             style={{ background: T.live, color: '#fff' }}>
@@ -282,8 +306,9 @@ export function EventTile({ event: e, width, sizes, live, liked, onLike, onOpen 
 }
 
 // ── Numbered event row (Tonight list) ─────────────────────────────────
-export function EventRow({ event: e, index, liked, onLike, onOpen }: {
+export function EventRow({ event: e, index, liked, onLike, onOpen, href }: {
   event: any;
+  href?: string;
   index: number;
   liked: boolean;
   onLike: () => void;
@@ -295,23 +320,22 @@ export function EventRow({ event: e, index, liked, onLike, onOpen }: {
   return (
     <div
       onClick={onOpen}
-      className="grid items-start gap-3 py-3"
+      className="relative grid items-start gap-3 py-3"
       style={{ gridTemplateColumns: '20px 72px 1fr auto', borderTop: `1px solid ${TILE_RULE}`, cursor: e.event_id ? 'pointer' : 'default' }}
     >
+      <CardLink href={href} label={e.event_name || e.name || 'Event'} />
       <span className={`${H4_LABEL} text-silver-dim tabular-nums`}>{String(index + 1).padStart(2, '0')}</span>
       <div className="relative w-[72px] h-[72px] overflow-hidden rounded-lg"
         style={{ background: homeTileBg(accent), border: '1px solid var(--wmv-line)' }}>
-        {e.media_url_1 && (
-          <EventMedia
-            src={e.media_url_1}
-            mediaType={e.media_type_1}
-            poster={e.media_type_2 !== 'video' ? e.media_url_2 : null}
-            alt={e.name || ''}
-            sizes="96px"
-            fill
-            lazyVideo
-          />
-        )}
+        <EventMedia
+          src={e.media_url_1 || PLACEHOLDER_IMAGE}
+          mediaType={e.media_url_1 ? e.media_type_1 : 'image'}
+          poster={e.media_type_2 !== 'video' ? e.media_url_2 : null}
+          alt={e.media_url_1 ? `${e.event_name || e.name || 'Event'} poster` : ''}
+          sizes="96px"
+          fill
+          lazyVideo
+        />
       </div>
       {/* Same order as the tiles: pill → name → time (+ rating) → venue · area. */}
       <div className="min-w-0" data-card="row">
@@ -343,7 +367,7 @@ export function EventRow({ event: e, index, liked, onLike, onOpen }: {
 }
 
 // ── Deal card (tile shell) ────────────────────────────────────────────
-export function DealCard({ event: e, onOpen }: { event: any; onOpen: () => void }) {
+export function DealCard({ event: e, onOpen, href }: { event: any; onOpen: () => void; href?: string }) {
   const cat = primaryCategory(e);
   const accent = getCardAccent(cat);
   const deal = Array.isArray(e.deals) && e.deals.length > 0 ? e.deals[0] : null;
@@ -352,7 +376,7 @@ export function DealCard({ event: e, onOpen }: { event: any; onOpen: () => void 
   return (
     <div
       onClick={onOpen}
-      className="snap-start flex flex-col rounded-2xl overflow-hidden px-3 pt-3 pb-3.5 box-border"
+      className="relative snap-start flex flex-col rounded-2xl overflow-hidden px-3 pt-3 pb-3.5 box-border"
       style={{
         flex: '0 0 220px', width: 220, minWidth: 220, maxWidth: 220,
         background: homeTileBg(accent),
@@ -364,6 +388,7 @@ export function DealCard({ event: e, onOpen }: { event: any; onOpen: () => void 
         cursor: e.event_id ? 'pointer' : 'default',
       }}
     >
+      <CardLink href={href} label={e.event_name || e.name || 'Offer'} />
       <span className={`${H4_LABEL}`} style={{ color: accent.text }}>{dealLabel}{deal?.timing ? <span className="text-silver-dim"> · {deal.timing}</span> : null}</span>
       <p className="text-[13px] leading-snug text-pale mt-1.5 line-clamp-3 break-words">{dealText}</p>
       <div className="mt-auto pt-2.5" style={{ borderTop: `1px solid ${TILE_RULE}`, marginTop: 10 }}>
@@ -386,18 +411,20 @@ export function DealCard({ event: e, onOpen }: { event: any; onOpen: () => void 
 }
 
 // ── Numbered row (areas, and anything list-like) ──────────────────────
-export function NumberedRow({ index, label, meta, onClick }: {
+export function NumberedRow({ index, label, meta, onClick, href }: {
   index: number;
   label: string;
   meta?: React.ReactNode;
   onClick?: () => void;
+  href?: string;
 }) {
   return (
     <div
       onClick={onClick}
-      className={`grid items-center gap-3 py-3 ${onClick ? 'cursor-pointer' : ''}`}
+      className={`relative grid items-center gap-3 py-3 ${onClick ? 'cursor-pointer' : ''}`}
       style={{ gridTemplateColumns: '20px 1fr auto auto', borderBottom: `1px solid ${TILE_RULE}` }}
     >
+      <CardLink href={href} label={label} />
       <span className={`${H4_LABEL} text-silver-dim tabular-nums`}>{String(index + 1).padStart(2, '0')}</span>
       <span className="font-inter font-[550] text-[15px] leading-snug text-pale">{label}</span>
       {meta != null ? <span className={`${H4_LABEL} text-silver whitespace-nowrap tabular-nums`}>{meta}</span> : <span />}

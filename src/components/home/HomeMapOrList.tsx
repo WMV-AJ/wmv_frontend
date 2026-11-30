@@ -71,7 +71,7 @@ export default function HomeMapOrList({ cityName, dateLabel, venueCount, eventCo
       <div className="flex flex-col min-w-0">
         <div className={`${H4_LABEL} inline-flex items-center gap-1.5`} style={{ color: T.live }}>
           <span className="w-1.5 h-1.5 rounded-full inline-block flex-shrink-0" style={{ background: T.live, animation: 'wmv-pulse 1.5s infinite' }} />
-          {cityName} · Updated daily
+          <span className="whitespace-nowrap" style={cityName.length > 7 ? { letterSpacing: '0.04em' } : undefined}>{cityName} · Updated daily</span>
         </div>
         <div className={`${H4_LABEL} text-silver-dim mt-1`}>{dateLabel}</div>
 

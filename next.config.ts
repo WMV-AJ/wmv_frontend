@@ -43,6 +43,9 @@ const nextConfig: NextConfig = {
       // the old one sits on a project whose billing is disabled and answers 403.
       { protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/wmv-ig-images-aj/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
+      // Dubai ticketing posters (Platinumlist, Virgin Megastore Tickets).
+      { protocol: 'https', hostname: 'cdn.platinumlist.net' },
+      { protocol: 'https', hostname: 'tixity.virginmegastore.me' },
       // Ticketing sites host their own posters. Without these the optimizer
       // answers 400 and every website-sourced event renders with no image,
       // even though image_url is set on all 399 active listings and reaches

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useVenueData } from '@/contexts/VenueDataContext';
 import { useCitiesVersion } from '@/contexts/CitiesProvider';
+import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/saved-events';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { ALL_CITIES, getCityConfig, type CitySlug } from '@/config/cities.config';
 import { getCityDateString } from '@/lib/city-date';
@@ -142,13 +143,14 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
     [venues],
   );
 
-  const toggle = (id: string) =>
-    setLiked(s => {
-      const n = new Set(s);
-      if (n.has(id)) n.delete(id);
-      else n.add(id);
-      return n;
-    });
+  // Saved events live in the browser, shared with Save on the event page, so
+  // a heart tapped here is still filled after a refresh and on the event page.
+  useEffect(() => {
+    const sync = () => setLiked(readSavedEvents());
+    sync();
+    return onSavedEventsChange(sync);
+  }, []);
+  const toggle = (id: string) => { toggleSavedEvent(id); };
 
   useEffect(() => {
     // Landing page + marketing sections follow the visitor's last city.
@@ -503,7 +505,8 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
                 <HScrollRail scrollKey="today">
                   {todayEvents.slice(0, RAIL_LIMIT).map((e) => (
                     <EventTile key={e.event_id || e.venue_id} event={e} width="48%" sizes="(max-width: 430px) 48vw, 206px"
-                      liked={liked.has(String(e.venue_id))} onLike={() => toggle(String(e.venue_id))}
+                      liked={liked.has(String(e.event_id))} onLike={e.event_id ? () => toggle(String(e.event_id)) : undefined}
+                      href={e.event_id ? `/${city}/event/${e.event_id}` : undefined}
                       onOpen={() => openEvent(e, 'today_scroller')} />
                   ))}
                   <RailEndTile width="48%" onMap={() => goMap('today_rail_end', '?date=today')} onList={() => goList('today_rail_end', '?date=today')} />
@@ -548,6 +551,8 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
                     {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
                     {events.slice(0, RAIL_LIMIT).map((e: any) => (
                       <EventTile key={`${e.venue_id}-${ds}`} event={e} width={180} sizes="(max-width: 430px) 40vw, 172px"
+                        liked={liked.has(String(e.event_id))} onLike={e.event_id ? () => toggle(String(e.event_id)) : undefined}
+                        href={e.event_id ? `/${city}/event/${e.event_id}` : undefined}
                         onOpen={() => openEvent(e, 'weekend_rail')} />
                     ))}
                     <RailEndTile width={180} onMap={() => goMap('weekend_rail_end', `?date=${ds}`)} onList={() => goList('weekend_rail_end', `?date=${ds}`)} />
@@ -571,6 +576,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
             ))
             : areas.map((a, i) => (
               <NumberedRow key={a.label} index={i} label={a.label} meta={`${a.count} events`}
+                href={`/${city}/map?area=${encodeURIComponent(a.label)}`}
                 onClick={() => {
                   trackEvent('area_row_click', { area: a.label, city });
                   // Map view seeds ?area= into its filters — a spatial pick

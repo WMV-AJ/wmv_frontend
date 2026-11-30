@@ -40,10 +40,12 @@ import { getCategoryColor, getHexColor, getDisplayName } from '@/lib/category-ma
 import { T, displayFont } from '@/lib/theme/tokens';
 import { formatPrice } from '@/config/cities.config';
 import { goBack } from '@/lib/nav-back';
+import Link from 'next/link';
 import { formatDateLabel, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
 import { toSafeUrl, toPhoneHref, formatPhone, displayUrl } from '@/lib/safe-url';
 import { getCityDateString } from '@/lib/city-date';
 import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
+import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/saved-events';
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
@@ -268,26 +270,14 @@ export default function EventPageRedesign({
   useEffect(() => { setMounted(true); }, []);
   const [lightbox, setLightbox] = useState<{ url: string; isVideo: boolean } | null>(null);
 
-  // Saves are device-local (localStorage) until accounts land.
+  // Saves are device-local until accounts land; the same list the home hearts use.
   useEffect(() => {
-    try {
-      const raw = JSON.parse(window.localStorage.getItem('wmv_saved_events') || '[]');
-      setSaved(Array.isArray(raw) && raw.includes(event.event_id));
-    } catch { /* ignore */ }
+    const sync = () => setSaved(readSavedEvents().has(String(event.event_id)));
+    sync();
+    return onSavedEventsChange(sync);
   }, [event.event_id]);
 
-  const toggleSaved = () => setSaved(prev => {
-    const next = !prev;
-    try {
-      const raw = JSON.parse(window.localStorage.getItem('wmv_saved_events') || '[]');
-      const arr: string[] = Array.isArray(raw) ? raw : [];
-      const updated = next
-        ? Array.from(new Set([...arr, event.event_id]))
-        : arr.filter(id => id !== event.event_id);
-      window.localStorage.setItem('wmv_saved_events', JSON.stringify(updated));
-    } catch { /* ignore */ }
-    return next;
-  });
+  const toggleSaved = () => setSaved(toggleSavedEvent(event.event_id));
 
   const time = parseTime(event.event_time);
   const isLive = mounted && isEventHappeningNow(time.start, time.end, event.event_date);
@@ -789,10 +779,10 @@ export default function EventPageRedesign({
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   const rCat = getEventCategories(r as any)[0]?.primary ?? null;
                   return (
-                    <div
+                    <Link
                       key={r.event_id}
-                      onClick={() => router.push(`/${city}/event/${r.event_id}`)}
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${T.lineFaint}`, cursor: 'pointer' }}
+                      href={`/${city}/event/${r.event_id}`}
+                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${T.lineFaint}`, textDecoration: 'none', color: 'inherit' }}
                     >
                       {/* Thumbnail (as on the old page) */}
                       <div style={{ position: 'relative', width: 55, height: 55, borderRadius: 12, overflow: 'hidden', flexShrink: 0, background: 'rgba(255,255,255,0.06)' }}>
@@ -825,7 +815,7 @@ export default function EventPageRedesign({
                         </div>
                       </div>
                       <ArrowUpRight className="w-3 h-3 flex-shrink-0" style={{ color: T.inkFaint }} />
-                    </div>
+                    </Link>
                   );
                 })}
               </div>
