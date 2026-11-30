@@ -9,8 +9,10 @@ const LINK: React.CSSProperties = {
 };
 
 export default function NotFound() {
+  // theme-dark: Next serves a 404 without the root layout's <html> class, so
+  // the page sets the dark tokens on itself.
   return (
-    <main style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.bg, padding: 24 }}>
+    <main className="theme-dark" style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.bg, padding: 24 }}>
       <div style={{ maxWidth: 340, textAlign: 'center' }}>
         <p style={{ color: T.inkFaint, fontFamily: bodyFont, fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', margin: '0 0 10px' }}>
           Error 404
