@@ -86,11 +86,11 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   };
 }
 
-function faqFor(kind: AnswerKind, name: string): Array<{ q: string; a: string }> {
+function faqFor(kind: AnswerKind, name: string, from: string): Array<{ q: string; a: string }> {
   const shared = [
     {
       q: 'Where does this list come from?',
-      a: `Where's My Vibe reads what ${name} venues post publicly every day, including Instagram stories and posts, ticket listings and venue websites, and turns each one into a dated listing.`,
+      a: `Where's My Vibe reads ${from} for ${name} every day and turns each listing into a dated entry.`,
     },
     {
       q: "Does Where's My Vibe sell tickets?",
@@ -137,7 +137,7 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
   const data = await loadAnswerData(city, kind);
   const { cfg, events, allUpcoming } = data;
   const copy = copyFor(kind, data);
-  const faq = faqFor(kind, cfg.displayName);
+  const faq = faqFor(kind, cfg.displayName, describeSources(allUpcoming.map((e) => e.raw)));
   const itemList = buildItemListSchema(events.map((e) => e.raw), city, copy.listName);
   const faqSchema = {
     '@context': 'https://schema.org',
