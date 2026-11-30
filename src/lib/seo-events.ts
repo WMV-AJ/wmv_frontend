@@ -3,6 +3,7 @@
 // One place decides which records are good enough to show a crawler.
 import type { CityServerConfig } from '@/lib/server-data';
 import { displayArea } from '@/lib/areas';
+import { isPlausibleEventDate } from '@/lib/event-date';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -105,7 +106,7 @@ export function toSeoEvents(events: any[], cfg: CityServerConfig): SeoEvent[] {
 }
 
 export function upcoming(events: SeoEvent[], today: string): SeoEvent[] {
-  return events.filter((e) => e.date >= today);
+  return events.filter((e) => e.date >= today && isPlausibleEventDate(e.date));
 }
 
 export function onDates(events: SeoEvent[], dates: readonly string[]): SeoEvent[] {

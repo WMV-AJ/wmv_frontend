@@ -3,7 +3,7 @@
 import React, { createContext, useCallback, useContext, useState, useEffect } from 'react';
 import { usePathname } from 'next/navigation';
 import type { Venue, FilterOptions } from '@/types';
-import { DEFAULT_CITY, type CitySlug } from '@/config/cities.config';
+import { ALL_CITIES, DEFAULT_CITY, hasCityRegistry, type CitySlug } from '@/config/cities.config';
 
 interface VenueDataContextType {
   city: CitySlug;
@@ -53,9 +53,23 @@ export function useVenueData() {
  * src/middleware.ts.
  */
 const NON_CITY_SEGMENTS = new Set([
-  'auth', 'api', '_next', 'how-it-works', 'home3', 'home4', 'faq', 'list-your-venue', 'privacy',
-  'data-deletion', 'terms', 'monitoring',
+  'auth', 'api', '_next', 'how-it-works', 'faq', 'list-your-venue', 'about', 'compare', 'login',
+  'privacy', 'data-deletion', 'terms', 'monitoring',
 ]);
+
+/**
+ * Whether this page shows a city's events at all. The provider wraps every
+ * page, and used to load events everywhere: Dubai's on /faq and the landing
+ * page, and a city called "about" or "compare" (three failed requests each)
+ * on those pages. Only city pages use the data.
+ */
+function isCityPath(pathname: string | null): boolean {
+  const firstSegment = pathname?.split('/').filter(Boolean)[0]?.toLowerCase();
+  if (!firstSegment || NON_CITY_SEGMENTS.has(firstSegment) || firstSegment.includes('.')) return false;
+  // Once the city list is known, a first segment that is not on it is a 404
+  // page. Until then the segment is trusted, as before.
+  return !hasCityRegistry() || ALL_CITIES.includes(firstSegment);
+}
 
 /**
  * Pull the city slug out of the URL: `/mumbai/...` → `mumbai`.
@@ -120,8 +134,9 @@ export function VenueDataProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let cancelled = false;
     setAllVenues([]);
-    setIsLoadingVenues(true);
     setVenueError(null);
+    if (!isCityPath(pathname)) { setIsLoadingVenues(false); return; }
+    setIsLoadingVenues(true);
 
     (async () => {
       try {
@@ -144,13 +159,17 @@ export function VenueDataProvider({ children }: { children: React.ReactNode }) {
     })();
 
     return () => { cancelled = true; };
+  // pathname is read only to tell a city page from the rest; `city` already
+  // changes whenever the first segment does.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city, attempt]);
 
   useEffect(() => {
     let cancelled = false;
     setFilterOptions(defaultFilterOptions);
-    setIsLoadingFilters(true);
     setFilterError(null);
+    if (!isCityPath(pathname)) { setIsLoadingFilters(false); return; }
+    setIsLoadingFilters(true);
 
     (async () => {
       try {
@@ -173,6 +192,9 @@ export function VenueDataProvider({ children }: { children: React.ReactNode }) {
     })();
 
     return () => { cancelled = true; };
+  // pathname is read only to tell a city page from the rest; `city` already
+  // changes whenever the first segment does.
+  // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [city, attempt]);
 
   return (

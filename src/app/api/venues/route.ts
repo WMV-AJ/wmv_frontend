@@ -8,6 +8,7 @@ import { getCached } from '@/lib/server-cache';
 import { cleanEventCategories } from '@/lib/clean-categories';
 import { cleanMediaUrl } from '@/lib/media-url';
 import { displayArea } from '@/lib/areas';
+import { isPlausibleEventDate } from '@/lib/event-date';
 
 interface VenueResponse {
   venue_id: number;
@@ -102,6 +103,8 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
     const data: any[] = upstreamData
       .filter(r =>
         r.venue_id != null && r.venue_lat != null && r.venue_lng != null
+        // A date years ahead is a source mistake (see lib/event-date).
+        && isPlausibleEventDate(r.event_date)
       )
       .sort((a, b) => {
         const an: string = a.venue_name || a.venue_name_original || '';

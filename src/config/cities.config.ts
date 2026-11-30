@@ -193,6 +193,7 @@ function apiCityToUi(c: ApiCity): CityUiConfig | null {
 }
 
 let loadedOnce = false;
+let seededOnce = false;
 
 /**
  * Put the registry's cities into CITIES straight away, from data the server
@@ -209,7 +210,13 @@ export function seedCities(apiCities: readonly unknown[]): void {
     if (!ui) continue;
     (CITIES as Record<string, CityUiConfig>)[ui.slug] = ui;
     if (!ALL_CITIES.includes(ui.slug)) ALL_CITIES.push(ui.slug);
+    seededOnce = true;
   }
+}
+
+/** True once the full city list is known here (seeded by the server or loaded from /api/cities). */
+export function hasCityRegistry(): boolean {
+  return loadedOnce || seededOnce;
 }
 
 export async function loadCitiesFromApi(): Promise<void> {
