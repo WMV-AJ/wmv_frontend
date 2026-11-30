@@ -224,7 +224,9 @@ export function LikeButton({ liked, onToggle, className = '' }: { liked: boolean
       onClick={(ev) => { ev.stopPropagation(); onToggle(); }}
       aria-label={liked ? 'Remove from saved' : 'Save event'}
       aria-pressed={liked}
-      className={`relative z-[2] w-9 h-9 flex items-center justify-center flex-shrink-0 ${className}`}
+      // Above the card's stretched link. `relative` only when the caller has not
+      // positioned it: both classes together left the heart in the wrong corner.
+      className={`z-[2] w-9 h-9 flex items-center justify-center flex-shrink-0 ${/\babsolute\b/.test(className) ? '' : 'relative'} ${className}`}
       style={{ background: HP.scrim, border: '1px solid rgba(255,255,255,0.28)' }}
     >
       <Heart className="w-4 h-4" style={{ color: liked ? T.pink : '#fff', fill: liked ? T.pink : 'transparent' }} />
