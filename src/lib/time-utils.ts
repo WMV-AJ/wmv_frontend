@@ -1,3 +1,4 @@
+import { getCityDateString } from '@/lib/city-date';
 /**
  * Time utilities for event time parsing, section grouping, and live detection.
  * Used by StackedEventCards, MobileEventCard, and the event detail page.
@@ -160,18 +161,47 @@ export function formatTimeClean(timeStr: string): string {
 /**
  * Format date for display: "Today", "Tomorrow", or "Fri, Feb 27"
  */
-export function formatDateLabel(dateStr: string): string {
+export function formatDateLabel(dateStr: string, city?: string): string {
   if (!dateStr) return '';
+  // With a city, "today" is the city's date, the same on the server and in
+  // any browser. Without one it used the machine's own clock, so the server
+  // (UTC) and a phone in Dubai or India disagreed around midnight and React
+  // threw a hydration error on the event page.
+  if (city) {
+    const day = toDayKey(dateStr);
+    if (day) {
+      const today = getCityDateString(city);
+      if (day === today) return 'Today';
+      if (day === addDays(today, 1)) return 'Tomorrow';
+      const date = new Date(`${day}T00:00:00Z`);
+      return `${DAY_NAMES[date.getUTCDay()]}, ${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCDate()}`;
+    }
+  }
   if (isToday(dateStr)) return 'Today';
   if (isTomorrow(dateStr)) return 'Tomorrow';
   try {
     const date = new Date(dateStr);
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${days[date.getDay()]}, ${months[date.getMonth()]} ${date.getDate()}`;
+    return `${DAY_NAMES[date.getDay()]}, ${MONTH_NAMES[date.getMonth()]} ${date.getDate()}`;
   } catch {
     return dateStr;
   }
+}
+
+const DAY_NAMES = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/** The YYYY-MM-DD part of an event date, or null when it is not a date. */
+function toDayKey(dateStr: string): string | null {
+  const head = /^(\d{4}-\d{2}-\d{2})/.exec(dateStr.trim());
+  if (head) return head[1];
+  const parsed = new Date(dateStr);
+  return Number.isNaN(parsed.getTime()) ? null : parsed.toISOString().slice(0, 10);
+}
+
+function addDays(day: string, count: number): string {
+  const date = new Date(`${day}T00:00:00Z`);
+  date.setUTCDate(date.getUTCDate() + count);
+  return date.toISOString().slice(0, 10);
 }
 
 // ===== Group events by time section =====

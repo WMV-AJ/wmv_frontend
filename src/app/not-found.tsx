@@ -22,7 +22,7 @@ export default function NotFound() {
           The address may be mistyped, or the event may have ended and been removed.
         </p>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10, justifyContent: 'center' }}>
-          <Link href="/" className="wmv-invert" style={{ ...LINK, border: 'none' }}>Home</Link>
+          <Link href="/" className="wmv-invert" style={{ ...LINK, border: 'none', color: 'var(--wmv-btn-ink)' }}>Home</Link>
           <Link href={`/${DEFAULT_CITY}/map`} style={LINK}>Map</Link>
           <Link href={`/${DEFAULT_CITY}/cards`} style={LINK}>List</Link>
         </div>

@@ -244,6 +244,10 @@ export default function EventPageRedesign({
   const city = (params?.city as string) || 'dubai';
 
   const [saved, setSaved] = useState(false);
+  // "Live now" and "12 min ago" depend on the clock, which differs between
+  // the server and the phone. They are filled in after the page has mounted.
+  const [mounted, setMounted] = useState(false);
+  useEffect(() => { setMounted(true); }, []);
   const [lightbox, setLightbox] = useState<{ url: string; isVideo: boolean } | null>(null);
 
   // Saves are device-local (localStorage) until accounts land.
@@ -268,7 +272,7 @@ export default function EventPageRedesign({
   });
 
   const time = parseTime(event.event_time);
-  const isLive = isEventHappeningNow(time.start, time.end, event.event_date);
+  const isLive = mounted && isEventHappeningNow(time.start, time.end, event.event_date);
   const venueName = event.venue_name_original || event.venue_name || 'Venue';
   const handle = (event.venue_final_instagram || venueName).replace(/^@/, '').toLowerCase();
 
@@ -483,7 +487,7 @@ export default function EventPageRedesign({
                 borderTop: `1px solid ${T.line}`, borderBottom: `1px solid ${T.line}`,
               }}>
                 {(() => {
-                  const whenNote = time.end ? `till ${formatTimeClean(time.end)}` : formatDateLabel(event.event_date);
+                  const whenNote = time.end ? `till ${formatTimeClean(time.end)}` : formatDateLabel(event.event_date, city);
                   const entryNote = offerText || 'No offers listed';
                   const doorNote = attrs.find(a => a.type === 'timing')?.label || 'ID may be required';
                   // Longest note wins the flexible column (ties/short notes →
@@ -496,7 +500,7 @@ export default function EventPageRedesign({
                         first
                         grow={growIdx === 0}
                         label="When"
-                        value={time.start ? formatTimeClean(time.start) : formatDateLabel(event.event_date)}
+                        value={time.start ? formatTimeClean(time.start) : formatDateLabel(event.event_date, city)}
                         note={whenNote}
                       />
                       {priceText && <SpecCell grow={growIdx === 1} label="Entry" value={priceText} note={entryNote} valueColor={MONEY} />}
@@ -536,7 +540,7 @@ export default function EventPageRedesign({
                         />
                         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 55%, rgba(10,10,20,0.75))' }} />
                         <div style={{ position: 'absolute', bottom: 8, left: 10, fontSize: 8, fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase', color: T.ink }}>
-                          {vid ? `Story · ${agoLabel(event.scanned_at)}` : 'Flyer · post'}
+                          {vid ? `Story · ${mounted ? agoLabel(event.scanned_at) : 'recently'}` : 'Flyer · post'}
                         </div>
                         <div style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
                           <Maximize2 className="w-[11px] h-[11px]" style={{ color: T.ink }} />
@@ -611,7 +615,7 @@ export default function EventPageRedesign({
                 <div style={{ flex: 1, minWidth: 0 }}>
                   <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Read from @{handle}&rsquo;s story</div>
                   <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 3 }}>
-                    Scanned {agoLabel(event.scanned_at)}
+                    Scanned {mounted ? agoLabel(event.scanned_at) : 'recently'}
                     {event.confidence_score ? ` · ${event.confidence_score}% confident on the details` : ''}
                   </div>
                   {!!event.confidence_score && (
@@ -753,7 +757,7 @@ export default function EventPageRedesign({
                       <div style={{ flex: 1, minWidth: 0 }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
                           <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', color: T.accent, whiteSpace: 'nowrap' }}>
-                            {formatDateLabel(r.event_date)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}
+                            {formatDateLabel(r.event_date, city)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}
                           </span>
                           {rCat && <CategoryPillTag primary={rCat} />}
                         </div>

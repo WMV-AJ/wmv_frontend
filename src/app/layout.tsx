@@ -4,7 +4,7 @@ import Script from "next/script";
 import { Roboto, Open_Sans, Amatic_SC, Bree_Serif } from "next/font/google";
 import "./globals.css";
 import { AuthProvider } from "@/contexts/AuthContext";
-import { ThemeProvider, THEME_BOOT_SCRIPT } from "@/contexts/ThemeContext";
+import { ThemeProvider, THEME_BOOT_SCRIPT, THEME_SWITCHING_ENABLED, DEFAULT_THEME } from "@/contexts/ThemeContext";
 import { VenueDataProvider } from "@/contexts/VenueDataContext";
 import { CitiesProvider } from "@/contexts/CitiesProvider";
 import AnalyticsProvider from "@/lib/analytics/AnalyticsProvider";
@@ -123,15 +123,25 @@ export const metadata: Metadata = {
   },
 };
 
+/** The one theme every visitor gets while the switch is off; null once it is back on. */
+const FIXED_THEME = THEME_SWITCHING_ENABLED ? null : DEFAULT_THEME;
+
 export default function RootLayout({
   children,
 }: Readonly<{
   children: React.ReactNode;
 }>) {
   return (
-    // No theme class in the markup: THEME_BOOT_SCRIPT adds `.dark` before
-    // first paint when the visitor chose dark (light is the default).
-    <html lang="en" suppressHydrationWarning>
+    // While theme switching is off the theme is fixed, so it goes straight
+    // into the markup. Relying on THEME_BOOT_SCRIPT alone lost `.dark` whenever
+    // React re-rendered <html> on the client (after a hydration mismatch, and
+    // on the client-rendered 404 shell), which left pages cream.
+    <html
+      lang="en"
+      className={FIXED_THEME === 'dark' ? 'dark' : undefined}
+      data-theme={FIXED_THEME ?? undefined}
+      suppressHydrationWarning
+    >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_BOOT_SCRIPT }} />
         {/* Event/venue media (Instagram scrapes) and map tiles come from these
