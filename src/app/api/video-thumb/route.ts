@@ -18,12 +18,16 @@ import { promises as fs } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-const ALLOWED_PREFIX = 'https://storage.googleapis.com/wmv-ig-images/';
+// Two buckets: the original, and the one uploads moved to on 2026-12-01.
+const ALLOWED_PREFIXES = [
+  'https://storage.googleapis.com/wmv-ig-images/',
+  'https://storage.googleapis.com/wmv-ig-images-aj/',
+];
 
 // Some media rows still carry raw Instagram CDN URLs (not yet mirrored to
 // GCS). Allow those hosts too — still an explicit allow-list, no open proxy.
 function isAllowedMediaUrl(url: string): boolean {
-  if (url.startsWith(ALLOWED_PREFIX)) return true;
+  if (ALLOWED_PREFIXES.some((prefix) => url.startsWith(prefix))) return true;
   try {
     const u = new URL(url);
     if (u.protocol !== 'https:') return false;

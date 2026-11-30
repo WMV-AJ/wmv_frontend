@@ -39,6 +39,9 @@ const nextConfig: NextConfig = {
     // converted to WebP/AVIF, and cached on disk by Next.
     remotePatterns: [
       { protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/wmv-ig-images/**' },
+      // Since 2026-12-01 uploads go to this bucket (project aj-personal-508710);
+      // the old one sits on a project whose billing is disabled and answers 403.
+      { protocol: 'https', hostname: 'storage.googleapis.com', pathname: '/wmv-ig-images-aj/**' },
       { protocol: 'https', hostname: 'images.unsplash.com' },
       // Ticketing sites host their own posters. Without these the optimizer
       // answers 400 and every website-sourced event renders with no image,
