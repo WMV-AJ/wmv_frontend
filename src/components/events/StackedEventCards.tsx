@@ -557,7 +557,7 @@ const EventCard: React.FC<EventCardProps> = ({
     <ShareModal
       isOpen={showShareModal}
       onClose={() => setShowShareModal(false)}
-      shareUrl={typeof window !== 'undefined' ? `${window.location.origin}/${city}/${event.id}` : `/${city}/${event.id}`}
+      shareUrl={typeof window !== 'undefined' ? `${window.location.origin}/${city}/event/${event.id}` : `/${city}/event/${event.id}`}
       eventName={event.event_name}
       venueName={venue.venue_name}
       dateLabel={[

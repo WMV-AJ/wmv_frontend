@@ -51,11 +51,12 @@ const DatePresets: React.FC<DatePresetsProps> = ({
               variant={isActive ? 'default' : 'outline'}
               size="sm"
               onClick={() => handlePresetClick(preset)}
-              className={`text-xs px-3 py-1.5 h-auto transition-all ${
-                isActive
-                  ? 'bg-blue-600 text-white hover:bg-blue-700 shadow-md'
-                  : 'bg-white/50 text-gray-700 hover:bg-gray-100 border border-gray-200/50'
-              } ${preset === 'custom' ? 'flex items-center gap-1' : ''}`}
+              // App tokens, not the stock blue/white button: the unselected
+              // presets were light grey text on a dark sheet and looked disabled.
+              className={`text-xs px-3 py-1.5 h-auto rounded-full transition-all ${preset === 'custom' ? 'flex items-center gap-1' : ''}`}
+              style={isActive
+                ? { background: 'var(--wmv-btn)', color: 'var(--wmv-btn-ink)', border: '1px solid var(--wmv-btn)' }
+                : { background: 'var(--wmv-raised)', color: 'var(--wmv-ink)', border: '1px solid var(--wmv-line-strong)' }}
             >
               {preset !== 'custom' && (
                 <Calendar className="h-3 w-3 mr-1" />
@@ -64,7 +65,7 @@ const DatePresets: React.FC<DatePresetsProps> = ({
               {preset === 'custom' && (
                 <>
                   {isCustomActive && activeDates.length > 0 && (
-                    <span className="ml-1 bg-white/20 rounded-full px-1.5 py-0.5 text-xs">
+                    <span className="ml-1 rounded-full px-1.5 py-0.5 text-xs" style={{ background: 'rgba(0,0,0,0.18)' }}>
                       {activeDates.length}
                     </span>
                   )}

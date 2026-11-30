@@ -60,6 +60,14 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
   const [activeSection, setActiveSection] = useState<string>('activeOffers');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
+  // Escape closes the sheet, like the other sheets and menus.
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [isOpen, onClose]);
+
   // Ref for search input auto-focus
   const searchInputRef = useRef<HTMLInputElement>(null);
 

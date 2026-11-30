@@ -441,7 +441,7 @@ const TopNav: React.FC<TopNavProps> = ({
                     style={{
                       ...(isToday && !isClicked && !isInRange ? { border: '1px solid rgba(202, 138, 4,0.4)' } : {}),
                       ...(isFullSelected ? { border: '1px solid rgba(202, 138, 4,0.5)' } : {}),
-                      ...(!isFullSelected && isInRange ? { border: '1.5px solid rgba(59, 130, 246, 0.6)' } : {}),
+                      ...(!isFullSelected && isInRange ? { border: '1.5px solid var(--wmv-line-strong)' } : {}),
                     }}
                   >
                     {isToday && (
@@ -586,7 +586,7 @@ const TopNav: React.FC<TopNavProps> = ({
                             ? { background: darkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0, 0, 0, 0.45)', color: '#fff' }
                             : {}),
                           ...(!isFullSelected && isInRange
-                            ? { border: '2px solid rgba(59, 130, 246, 0.6)' }
+                            ? { border: '1.5px solid var(--wmv-line-strong)' }
                             : {}),
                         }}
                       >
