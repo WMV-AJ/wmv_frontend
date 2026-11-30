@@ -43,7 +43,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import './StackedEventCards.css';
-import { toSafeUrl } from '@/lib/safe-url';
+import { displayUrl, formatPhone, toPhoneHref, toSafeUrl } from '@/lib/safe-url';
 
 // ===========================================
 // TYPE DEFINITIONS
@@ -245,6 +245,8 @@ const EventCard: React.FC<EventCardProps> = ({
 
   // Only a real web address gets a Book button; the field is free text.
   const bookingUrl = toSafeUrl(event.swipe_link_url);
+  const socialUrl = toSafeUrl(event.website_social);
+  const socialPhone = socialUrl ? null : toPhoneHref(event.website_social);
   const handleBookClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!bookingUrl) return;
@@ -491,10 +493,21 @@ const EventCard: React.FC<EventCardProps> = ({
             </div>
           )}
 
-          {event.website_social && (
+          {/* website_social is free text: a web address on some events, a phone
+              number on others. Each gets its own icon and a working link; it
+              used to print a phone number beside a link icon. */}
+          {socialUrl && (
             <div className="stacked-card-venue-detail-row">
               <LinkIcon />
-              <span>{event.website_social}</span>
+              <a href={socialUrl} target="_blank" rel="noopener noreferrer" onClick={(e) => e.stopPropagation()} style={{ color: 'inherit', overflowWrap: 'anywhere' }}>
+                {displayUrl(socialUrl)}
+              </a>
+            </div>
+          )}
+          {!socialUrl && socialPhone && (
+            <div className="stacked-card-venue-detail-row">
+              <Phone className="w-4 h-4 flex-shrink-0" aria-hidden />
+              <a href={socialPhone} onClick={(e) => e.stopPropagation()} style={{ color: 'inherit' }}>{formatPhone(event.website_social)}</a>
             </div>
           )}
         </div>

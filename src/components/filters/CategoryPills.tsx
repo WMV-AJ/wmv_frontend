@@ -252,7 +252,16 @@ const CategoryPills: React.FC<CategoryPillsProps> = ({
   const pillsContent = (
     <div className="flex flex-col gap-2">
       {/* Primary Category Row with Icons */}
-      <div className="overflow-x-auto scrollbar-hide pb-0.5" style={{ scrollbarWidth: 'none', msOverflowStyle: 'none' }}>
+      {/* The right edge fades out, so a chip cut off there reads as "more this
+          way" rather than a clipped label. */}
+      <div
+        className="overflow-x-auto scrollbar-hide pb-0.5"
+        style={{
+          scrollbarWidth: 'none', msOverflowStyle: 'none',
+          WebkitMaskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)',
+          maskImage: 'linear-gradient(to right, #000 calc(100% - 28px), transparent)',
+        }}
+      >
         {wrapPills ? (
           <div className="flex flex-col gap-1 w-max min-w-full">
             {rows.map((row, i) => (
