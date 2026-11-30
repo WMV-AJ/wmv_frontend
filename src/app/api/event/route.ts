@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { cleanEventMedia } from '@/lib/media-url';
 
 // FE + BE are co-located on the VPS; loopback by default. Override via
 // WMV_API_BASE in the environment for local dev (e.g. http://localhost:4000).
@@ -35,7 +36,8 @@ export async function GET(request: NextRequest) {
     }
 
     const body = await upstream.json();
-    const res = NextResponse.json({ event: body.event, related: body.related ?? [] });
+    const related = Array.isArray(body.related) ? body.related.map(cleanEventMedia) : [];
+    const res = NextResponse.json({ event: cleanEventMedia(body.event), related });
     // Event detail rarely changes; 60s browser cache + 5m SWR keeps the
     // detail page snappy on repeat visits without serving stale forever.
     res.headers.set('Cache-Control', 'public, max-age=60, stale-while-revalidate=300');

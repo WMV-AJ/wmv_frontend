@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server';
 import { isUpcomingInCity } from '@/lib/city-date';
 import { cleanEventCategories } from '@/lib/clean-categories';
+import { cleanMediaUrl } from '@/lib/media-url';
 
 interface EventRecord {
   event_vibe?: string[] | string | null;
@@ -248,9 +249,9 @@ export async function GET(request: Request) {
       instagram_id: r.instagram_id,
       event_categories: cleanEventCategories(r.event_categories),
       attributes: r.attributes,
-      media_url_1: r.media_url_1 || null,
+      media_url_1: cleanMediaUrl(r.media_url_1),
       media_type_1: r.media_type_1 || null,
-      media_url_2: r.media_url_2 || null,
+      media_url_2: cleanMediaUrl(r.media_url_2),
       media_type_2: r.media_type_2 || null,
       swipe_link_url: r.swipe_link_url || null,
     }));

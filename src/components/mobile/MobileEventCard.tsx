@@ -121,6 +121,7 @@ import {
   useRatingWrap,
 } from '@/components/shared/card-style';
 import { formatDateLabel } from '@/lib/time-utils';
+import { toSafeUrl } from '@/lib/safe-url';
 const PLACEHOLDER_IMAGES = [PLACEHOLDER_IMAGE];
 
 function parseToArray(value: unknown): string[] {
@@ -260,13 +261,12 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
     }
   };
 
+  // Only a real web address gets a Book button; the field is free text.
+  const bookingUrl = toSafeUrl(event.swipe_link_url);
   const handleBookClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!event.swipe_link_url) return;
-    const url = event.swipe_link_url.startsWith('http')
-      ? event.swipe_link_url
-      : `https://${event.swipe_link_url}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (!bookingUrl) return;
+    window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
 
   const highlightTags = parseToArray(venue.venue_highlights);
@@ -714,7 +714,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
             </div>
 
             {/* Book, always on the right */}
-            {event.swipe_link_url && (
+            {bookingUrl && (
               <button
                 className="flex items-center justify-center gap-2 px-5 h-10 rounded-full text-[13px] font-semibold transition-all active:scale-95 flex-shrink-0 whitespace-nowrap"
                 style={{

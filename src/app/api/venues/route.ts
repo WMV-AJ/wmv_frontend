@@ -6,6 +6,7 @@
 import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { cleanEventCategories } from '@/lib/clean-categories';
+import { cleanMediaUrl } from '@/lib/media-url';
 
 interface VenueResponse {
   venue_id: number;
@@ -31,26 +32,6 @@ interface VenueResponse {
 // `http://localhost:2300` since FE+BE are co-located — saves TLS + a hop);
 // the literal public-IP fallback is for emergency boot only.
 const WMV_API_BASE = (process.env.WMV_API_BASE || 'http://localhost:2300').replace(/\/$/, '');
-
-/**
- * Some ticketing rows (BookMyShow) store the poster as a JSON string,
- * `{"url":"https://…"}`, instead of the URL itself. Unwrap those so the
- * image renders; anything that is not an http(s) URL becomes null.
- */
-function cleanMediaUrl(value: unknown): string | null {
-  if (typeof value !== 'string') return null;
-  let url = value.trim();
-  if (url.startsWith('{')) {
-    try {
-      const parsed: unknown = JSON.parse(url);
-      const inner = typeof parsed === 'object' && parsed !== null ? (parsed as { url?: unknown }).url : null;
-      url = typeof inner === 'string' ? inner.trim() : '';
-    } catch {
-      return null;
-    }
-  }
-  return /^https?:\/\//i.test(url) ? url : null;
-}
 
 export async function GET(request: Request) {
   // Multi-city: forward `?city=` to the backend so the venue list is scoped.

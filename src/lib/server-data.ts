@@ -9,6 +9,7 @@
 // (repo convention — see cities.config.ts).
 import { getCached } from '@/lib/server-cache';
 import { ALL_CITIES, CITIES, getCityConfig } from '@/config/cities.config';
+import { cleanEventMedia } from '@/lib/media-url';
 
 const BACKEND =
   (process.env.WMV_API_BASE || process.env.BACKEND_INTERNAL_URL || 'http://127.0.0.1:2300').replace(/\/$/, '');
@@ -147,7 +148,7 @@ export async function getEventById(city: string, id: string): Promise<any | null
       );
       if (!r.ok) throw new Error(`event upstream ${r.status}`);
       const j = await r.json();
-      return j?.data?.event ?? j?.event ?? j?.data ?? null;
+      return cleanEventMedia(j?.data?.event ?? j?.event ?? j?.data ?? null);
     });
   } catch {
     return null;

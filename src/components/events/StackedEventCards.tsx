@@ -43,6 +43,7 @@ import {
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import './StackedEventCards.css';
+import { toSafeUrl } from '@/lib/safe-url';
 
 // ===========================================
 // TYPE DEFINITIONS
@@ -238,13 +239,12 @@ const EventCard: React.FC<EventCardProps> = ({
     }
   };
 
+  // Only a real web address gets a Book button; the field is free text.
+  const bookingUrl = toSafeUrl(event.swipe_link_url);
   const handleBookClick = (e: React.MouseEvent) => {
     e.stopPropagation();
-    if (!event.swipe_link_url) return;
-    const url = event.swipe_link_url.startsWith('http')
-      ? event.swipe_link_url
-      : `https://${event.swipe_link_url}`;
-    window.open(url, '_blank', 'noopener,noreferrer');
+    if (!bookingUrl) return;
+    window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
 
   const labelCls = `${H4_LABEL} text-silver-dim`;
@@ -528,7 +528,7 @@ const EventCard: React.FC<EventCardProps> = ({
             <Navigation className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
           </button>
         </div>
-        {event.swipe_link_url && (
+        {bookingUrl && (
           <button
             className="stacked-card-book-btn"
             onClick={handleBookClick}

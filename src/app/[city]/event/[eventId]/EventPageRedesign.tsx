@@ -41,6 +41,9 @@ import { T, displayFont } from '@/lib/theme/tokens';
 import { formatPrice } from '@/config/cities.config';
 import { goBack } from '@/lib/nav-back';
 import { formatDateLabel, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
+import { toSafeUrl, toPhoneHref, formatPhone, displayUrl } from '@/lib/safe-url';
+import { getCityDateString } from '@/lib/city-date';
+import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
@@ -83,6 +86,8 @@ export interface EventRecord {
   venue_lat?: number;
   venue_lng?: number;
   scanned_at?: string | null;
+  /** Where the event was read from: instagram_story, instagram_post, website_bookmyshow… */
+  source_type?: string | null;
 }
 
 export interface RelatedEvent {
@@ -165,6 +170,19 @@ function parseKeyedList(value: string | null | undefined): string[] {
 
 function isVidUrl(u?: string | null) {
   return !!u && /\.(mp4|mov|webm)$/i.test(u);
+}
+
+/** Names of the ticketing sites we read, keyed by the part after "website_". */
+const SOURCE_NAMES: Record<string, string> = {
+  bookmyshow: 'BookMyShow', district: 'District', allevents: 'AllEvents', highape: 'HighApe',
+  sortmyscene: 'SortMyScene', platinumlist: 'Platinumlist', skillbox: 'Skillbox',
+  virgintickets: 'Virgin Tickets', eventbrite: 'Eventbrite',
+};
+
+/** "high_energy" → "High Energy", "chill" → "Chill"; text with capitals is left as written. */
+function prettyTag(tag: string): string {
+  const spaced = tag.replace(/_/g, ' ').trim();
+  return /[A-Z]/.test(spaced) ? spaced : spaced.replace(/\b[a-z]/g, ch => ch.toUpperCase());
 }
 
 /** "12 min ago" from an ISO timestamp; falls back to a neutral string. */
@@ -289,6 +307,7 @@ export default function EventPageRedesign({
   const atmosphere = parseKeyedList(event.venue_atmosphere);
   // Null when the source gave no price; the Entry cell is then left out.
   const priceText = event.ticket_price ? formatPrice(event.ticket_price as any, city) : null;
+  const longPrice = !!priceText && priceText.length > 26;
   const offerText = event.special_offers && !event.special_offers.toLowerCase().includes('no special')
     ? event.special_offers : '';
 
@@ -311,8 +330,30 @@ export default function EventPageRedesign({
   })();
 
   // ── Primary CTA fallback chain: Book → Call venue → Directions ─────────────
-  const hasBooking = !!event.swipe_link_url;
-  const hasPhone = !!event.venue_phone;
+  // These fields are free text, so each is checked before it becomes a link:
+  // website_social holds a phone number on about a third of events.
+  const bookingUrl = toSafeUrl(event.swipe_link_url);
+  const eventSiteUrl = toSafeUrl(event.website_social);
+  const venueSiteUrl = toSafeUrl(event.venue_website);
+  const phoneText = event.venue_phone || (eventSiteUrl ? '' : (toPhoneHref(event.website_social) ? event.website_social : ''));
+  const phoneHref = toPhoneHref(phoneText);
+  const hasBooking = !!bookingUrl;
+  const hasPhone = !!phoneHref;
+
+  // Where the listing came from, in words that are true for its source.
+  const sourceKey = (event.source_type || '').toLowerCase();
+  const isWebsiteSource = sourceKey.startsWith('website_');
+  const sourceSite = isWebsiteSource ? (SOURCE_NAMES[sourceKey.slice(8)] || prettyTag(sourceKey.slice(8))) : '';
+  const sourceLine = isWebsiteSource
+    ? `Listed on ${sourceSite}`
+    : event.venue_final_instagram
+      ? `Read from @${handle}’s ${sourceKey === 'instagram_post' ? 'post' : 'story'}`
+      : 'Read from the venue’s Instagram';
+
+  // Suggestions must not be in the past (the backend can return yesterday's
+  // for a few hours after the city's midnight).
+  const today = getCityDateString(city);
+  const upcomingRelated = related.filter(r => !r.event_date || r.event_date.slice(0, 10) >= today);
 
   const openInstagram = () => {
     const ig = event.venue_final_instagram;
@@ -327,10 +368,9 @@ export default function EventPageRedesign({
       window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.venue_address)}`, '_blank');
     }
   };
-  const call = () => { if (hasPhone) window.location.href = `tel:${event.venue_phone}`; };
+  const call = () => { if (phoneHref) window.location.href = phoneHref; };
   const book = () => {
-    const url = event.swipe_link_url!;
-    window.open(url.startsWith('http') ? url : `https://${url}`, '_blank', 'noopener,noreferrer');
+    if (bookingUrl) window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
   const share = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
@@ -363,10 +403,11 @@ export default function EventPageRedesign({
           <div style={{ paddingBottom: 104 }}>
 
             {/* ── HERO — full, uncropped media; title sits BELOW it ────────── */}
-            <div style={{ position: 'relative', overflow: 'hidden', minHeight: heroUrl ? 120 : HERO_H, background: `linear-gradient(135deg, ${T.surfaceAlt}, ${T.bg})` }}>
-              {heroUrl && (
+            <div style={{ position: 'relative', overflow: 'hidden', minHeight: 120, background: `linear-gradient(135deg, ${T.surfaceAlt}, ${T.bg})` }}>
+              {/* No picture: the placeholder artwork, never an empty block. */}
+              {(
                 <EventMedia
-                  src={heroUrl}
+                  src={heroUrl || PLACEHOLDER_IMAGE}
                   mediaType={event.media_type_1}
                   poster={siblingImage}
                   alt={event.event_name || 'Event'}
@@ -492,7 +533,14 @@ export default function EventPageRedesign({
                   const doorNote = attrs.find(a => a.type === 'timing')?.label || 'ID may be required';
                   // Longest note wins the flexible column (ties/short notes →
                   // ENTRY grows by default, it's the wordiest in practice).
-                  const lens = [whenNote.length, priceText ? entryNote.length : -1, doorNote.length];
+                  // A long price ("AED 495 (soft) | 650 (premium) | 950 …") used to
+                  // wrap into seven lines in a third-width cell; it gets its own row below.
+                  const showEntryCell = !!priceText && !longPrice;
+                  // "Walk-in · ID may be required" is a guess, and a wrong one for
+                  // ticketed events, so it shows only when we have no ticket link
+                  // or the data actually says something about the door.
+                  const showDoorCell = !hasBooking || attrs.some(a => a.type === 'status' || a.type === 'timing');
+                  const lens = [whenNote.length, showEntryCell ? entryNote.length : -1, showDoorCell ? doorNote.length : -1];
                   const growIdx = lens.indexOf(Math.max(...lens));
                   return (
                     <>
@@ -503,17 +551,25 @@ export default function EventPageRedesign({
                         value={time.start ? formatTimeClean(time.start) : formatDateLabel(event.event_date, city)}
                         note={whenNote}
                       />
-                      {priceText && <SpecCell grow={growIdx === 1} label="Entry" value={priceText} note={entryNote} valueColor={MONEY} />}
-                      <SpecCell
-                        grow={growIdx === 2}
-                        label="Door"
-                        value={attrs.find(a => a.type === 'status')?.label || 'Walk-in'}
-                        note={doorNote}
-                      />
+                      {showEntryCell && <SpecCell grow={growIdx === 1} label="Entry" value={priceText!} note={entryNote} valueColor={MONEY} />}
+                      {showDoorCell && (
+                        <SpecCell
+                          grow={growIdx === 2}
+                          label="Door"
+                          value={attrs.find(a => a.type === 'status')?.label || 'Walk-in'}
+                          note={doorNote}
+                        />
+                      )}
                     </>
                   );
                 })()}
               </div>
+              {longPrice && (
+                <div style={{ padding: '12px 0', borderBottom: `1px solid ${T.line}` }}>
+                  <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', color: T.inkFaint, marginBottom: 5 }}>Entry</div>
+                  <div style={{ fontFamily: displayFont, fontSize: 15, lineHeight: 1.4, color: MONEY }}>{priceText}</div>
+                </div>
+              )}
             </div>
 
             {/* ── BOTH MEDIA SLOTS ─────────────────────────────────────────── */}
@@ -566,12 +622,12 @@ export default function EventPageRedesign({
                     <span key={g} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 12, color: T.inkMuted, border: '1px solid rgba(255,255,255,0.14)' }}>{g}</span>
                   ))}
                   {vibes.map(v => (
-                    <span key={v} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: 'rgba(236,72,153,0.14)', color: 'rgb(249,168,212)', border: '1px solid rgba(236,72,153,0.3)' }}>{v}</span>
+                    <span key={v} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: 'rgba(236,72,153,0.14)', color: 'rgb(249,168,212)', border: '1px solid rgba(236,72,153,0.3)' }}>{prettyTag(v)}</span>
                   ))}
                   {attrs.map(t => {
                     const c = attrColors[t.type] || attrColors.venue;
                     return (
-                      <span key={`${t.type}-${t.label}`} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: c.bg, color: c.fg }}>{t.label}</span>
+                      <span key={`${t.type}-${t.label}`} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: c.bg, color: c.fg }}>{prettyTag(t.label)}</span>
                     );
                   })}
                 </div>
@@ -613,9 +669,9 @@ export default function EventPageRedesign({
                   <div style={{ position: 'absolute', top: '50%', left: '50%', width: 6, height: 6, margin: '-3px 0 0 -3px', borderRadius: '50%', background: T.accent, boxShadow: `0 0 8px ${T.accent}`, animation: 'wmv-pulse 2s infinite' }} />
                 </div>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Read from @{handle}&rsquo;s story</div>
+                  <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>{sourceLine}</div>
                   <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 3 }}>
-                    Scanned {mounted ? agoLabel(event.scanned_at) : 'recently'}
+                    {isWebsiteSource ? 'From the ticketing listing' : `Scanned ${mounted ? agoLabel(event.scanned_at) : 'recently'}`}
                     {event.confidence_score ? ` · ${event.confidence_score}% confident on the details` : ''}
                   </div>
                   {!!event.confidence_score && (
@@ -657,9 +713,9 @@ export default function EventPageRedesign({
               </div>
 
               {/* Event website / social (was on the old page) */}
-              {event.website_social && (
+              {eventSiteUrl && (
                 <a
-                  href={event.website_social.startsWith('http') ? event.website_social : `https://${event.website_social}`}
+                  href={eventSiteUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}`, textDecoration: 'none', marginTop: 8 }}
@@ -668,7 +724,7 @@ export default function EventPageRedesign({
                   <div style={{ flex: 1, minWidth: 0 }}>
                     <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Event site</div>
                     <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {event.website_social.replace(/^https?:\/\/(www\.)?/, '').replace(/\/$/, '')}
+                      {displayUrl(eventSiteUrl)}
                     </div>
                   </div>
                 </a>
@@ -703,32 +759,32 @@ export default function EventPageRedesign({
               {hasPhone && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: `1px solid ${T.lineFaint}` }}>
                   <Phone className="w-[15px] h-[15px] flex-shrink-0" style={{ color: T.inkFaint }} />
-                  <span style={{ fontSize: 13, color: T.inkMuted }}>{event.venue_phone}</span>
+                  <a href={phoneHref ?? undefined} style={{ fontSize: 13, color: T.inkMuted, textDecoration: 'none' }}>{formatPhone(phoneText)}</a>
                 </div>
               )}
-              {event.venue_website && (
+              {venueSiteUrl && (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0' }}>
                   <Globe className="w-[15px] h-[15px] flex-shrink-0" style={{ color: T.inkFaint }} />
                   <a
-                    href={event.venue_website.startsWith('http') ? event.venue_website : `https://${event.venue_website}`}
+                    href={venueSiteUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     style={{ fontSize: 13, color: 'color-mix(in srgb, #60a5fa, #000 var(--wmv-accent-darken, 0%))', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
                     onClick={e => e.stopPropagation()}
                   >
-                    {event.venue_website.replace(/^https?:\/\/(www\.)?/, '')}
+                    {displayUrl(venueSiteUrl)}
                   </a>
                 </div>
               )}
             </div>
 
             {/* ── YOU MAY ALSO LIKE ────────────────────────────────────────── */}
-            {related.length > 0 && (
+            {upcomingRelated.length > 0 && (
               <div style={{ padding: '22px 20px 0' }}>
                 <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: T.ink, borderBottom: `1px solid ${T.line}`, paddingBottom: 8, marginBottom: 4 }}>
                   You may also like
                 </div>
-                {related.map(r => {
+                {upcomingRelated.map(r => {
                   const rt = parseTime(r.event_time);
                   // eslint-disable-next-line @typescript-eslint/no-explicit-any
                   const rCat = getEventCategories(r as any)[0]?.primary ?? null;
