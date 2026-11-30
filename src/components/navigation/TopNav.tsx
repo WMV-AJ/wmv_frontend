@@ -216,6 +216,10 @@ const TopNav: React.FC<TopNavProps> = ({
   const hasInitialScrolled = useRef(false);
   useEffect(() => {
     if (!mobileDateScrollRef.current || dateOptions.length === 0) return;
+    // Before the dates have loaded the strip holds only yesterday. Scrolling
+    // then would count as the one initial scroll and leave the strip parked on
+    // yesterday once the real dates arrive.
+    if (!dateOptions.some(d => !d.isYesterday)) return;
 
     const isPresetChange = prevPresetRef.current !== selectedPreset;
     const needsInitialScroll = !hasInitialScrolled.current;
@@ -235,6 +239,8 @@ const TopNav: React.FC<TopNavProps> = ({
       if (selectedPreset === 'today' || selectedPreset === 'all') {
         // Scroll to today's pill
         targetIndex = dateOptions.findIndex(d => d.isToday);
+        // No events today: start at the first upcoming day, not at yesterday.
+        if (targetIndex < 0) targetIndex = dateOptions.findIndex(d => !d.isYesterday);
       } else {
         // Scroll to the first date of the selected range
         const rangeDates = getDateRangeKeys(selectedPreset, todayKey);
@@ -248,7 +254,8 @@ const TopNav: React.FC<TopNavProps> = ({
         // Manual scroll for Safari compatibility (scrollIntoView options not fully supported)
         const pill = pillButtons[targetIndex] as HTMLElement;
         if (container) {
-          container.scrollLeft = pill.offsetLeft - container.offsetLeft;
+          // Measured on screen, so it holds whatever the offset parent is.
+          container.scrollLeft += pill.getBoundingClientRect().left - container.getBoundingClientRect().left;
         }
       }
     });
@@ -258,10 +265,12 @@ const TopNav: React.FC<TopNavProps> = ({
   const monthInitialised = useRef(false);
   useEffect(() => {
     if (dateOptions.length > 0 && !monthInitialised.current) {
+      // Start from today's month. The first pill is always yesterday (and is
+      // the only pill until the dates load), which on the 1st of a month made
+      // the label read the previous month.
+      const start = dateOptions.find(d => d.isToday) ?? dateOptions.find(d => !d.isYesterday);
+      if (!start) return;
       monthInitialised.current = true;
-      // Start from today's month. The first pill is always yesterday, which on
-      // the 1st of a month made the label read the previous month.
-      const start = dateOptions.find(d => d.isToday) ?? dateOptions[0];
       setVisibleMonth(start.date.split(' ')[0].toUpperCase());
     }
   }, [dateOptions]);
@@ -269,12 +278,14 @@ const TopNav: React.FC<TopNavProps> = ({
   const handleDateScroll = () => {
     const container = mobileDateScrollRef.current;
     if (!container) return;
-    const scrollLeft = container.scrollLeft;
+    const stripLeft = container.getBoundingClientRect().left;
     const buttons = container.querySelectorAll<HTMLButtonElement>('button[data-month]');
     for (const btn of buttons) {
-      // offsetLeft is measured from the offset parent, which also holds the
-      // logo and the label; subtract the strip's own offset to compare with scrollLeft.
-      if (btn.offsetLeft - container.offsetLeft + btn.offsetWidth / 2 >= scrollLeft) {
+      // The first pill at least half inside the strip names the month. Measured
+      // on screen: offsetLeft is relative to an offset parent that also holds
+      // the logo, which kept a scrolled-off pill counted as visible.
+      const rect = btn.getBoundingClientRect();
+      if (rect.left + rect.width / 2 >= stripLeft) {
         const month = btn.getAttribute('data-month');
         if (month) setVisibleMonth(month);
         break;
