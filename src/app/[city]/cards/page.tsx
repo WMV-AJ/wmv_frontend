@@ -3,7 +3,7 @@
 import { useState, useMemo, useRef, useLayoutEffect, useEffect, Suspense } from 'react';
 import { useParams, useSearchParams } from 'next/navigation';
 import { useClientSideVenues } from '@/hooks/useClientSideVenues';
-import { useScrollRestore } from '@/hooks/useScrollRestore';
+import { useScrollRestore, pageViewKey } from '@/hooks/useScrollRestore';
 import { type HierarchicalFilterState } from '@/types';
 import TopNav from '@/components/navigation/TopNav';
 import LoadError from '@/components/shared/LoadError';
@@ -22,6 +22,8 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { getCityDateString } from '@/lib/city-date';
 import { getVibeDataById } from '@/config/vibes-data';
 import { FRAME_MAX_WIDTH } from '@/lib/theme/tokens';
+import { parseTimeString } from '@/lib/time-utils';
+import { X } from 'lucide-react';
 
 function CardsInner() {
   const params = useParams();
@@ -87,6 +89,43 @@ function CardsInner() {
 
   const { allVenues, filteredVenues, isLoading, error } = useClientSideVenues(filters);
 
+  // The category chips count what each category WOULD show: every filter
+  // applied (date, search, area…) except the category choice itself. Counting
+  // from the date alone left the numbers unchanged after a search.
+  const chipFilters = useMemo<HierarchicalFilterState>(() => ({
+    ...filters,
+    eventCategories: { selectedPrimaries: [], selectedSecondaries: {}, expandedPrimaries: [] },
+  }), [filters]);
+  const { filteredVenues: chipVenues } = useClientSideVenues(chipFilters);
+
+  // Keep the address in step with the view, so a refresh or a shared link
+  // opens the same date, categories and search. replaceState, not a router
+  // push: nothing re-renders and Back still leaves the list.
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const query = new URLSearchParams();
+    const today = new Date(`${getCityDateString(city)}T00:00:00Z`).toDateString();
+    const dates = filters.activeDates;
+    if (dates.length === 0) query.set('date', 'all');
+    else if (dates.length === 1 && dates[0] !== today) {
+      const d = new Date(dates[0]);
+      if (!Number.isNaN(d.getTime())) {
+        query.set('date', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`);
+      }
+    }
+    for (const cat of filters.eventCategories?.selectedPrimaries ?? []) query.append('cat', cat);
+    const area = filters.selectedAreas?.[0];
+    if (area && area !== cityConfig.defaultAreaLabel) query.set('area', area);
+    const search = filters.searchQuery?.trim();
+    if (search) query.set('q', search);
+    const next = `${window.location.pathname}${query.toString() ? `?${query}` : ''}`;
+    if (next !== `${window.location.pathname}${window.location.search}`) {
+      // Pin the name this page's scroll and open card are saved under, so
+      // coming Back from an event still finds them after the address changed.
+      window.history.replaceState({ ...(window.history.state ?? {}), __wmvViewKey: pageViewKey() }, '', next);
+    }
+  }, [filters, city, cityConfig.defaultAreaLabel]);
+
   // ?search=1 (the home page's search icon) opens the same search and filter
   // sheet the search icon on this page and on the map opens.
   const [isFilterSheetOpen, setIsFilterSheetOpen] = useState(() => searchParams?.get('search') === '1');
@@ -142,8 +181,26 @@ function CardsInner() {
         eventMap.set(card.event.id, card);
       }
     });
-    return Array.from(eventMap.values());
+    // Soonest first: by date, then start time, then venue. The data arrives
+    // sorted by venue name, which put a 25 Dec event above today's.
+    const startMinutes = (time?: string) => {
+      const minutes = time ? parseTimeString(time) : -1;
+      return minutes < 0 ? 24 * 60 : minutes;
+    };
+    return Array.from(eventMap.values()).sort((a, b) =>
+      (a.event.event_date || '').localeCompare(b.event.event_date || '')
+      || startMinutes(a.event.event_time_start) - startMinutes(b.event.event_time_start)
+      || (a.venue.venue_name || '').localeCompare(b.venue.venue_name || ''));
   }, [filteredVenues]);
+
+  const searchText = filters.searchQuery?.trim() ?? '';
+  const selectedCategories = filters.eventCategories?.selectedPrimaries ?? [];
+  const clearSearch = () => setFilters(prev => ({ ...prev, searchQuery: '' }));
+  const clearCategories = () => setFilters(prev => ({
+    ...prev,
+    eventCategories: { selectedPrimaries: [], selectedSecondaries: {}, expandedPrimaries: [] },
+  }));
+  const showAllDates = () => setFilters(prev => ({ ...prev, activeDates: [] }));
 
   // Clip the overlapping-card stack to the last card's real bottom. The deck's
   // negative margins otherwise reserve ~680px of phantom height below the last
@@ -212,6 +269,7 @@ function CardsInner() {
         background: 'var(--wmv-bg)',
       }}>
       <main className="h-full w-full" style={{ background: 'var(--wmv-bg)' }}>
+        <h1 className="sr-only">Events in {cityConfig.displayName}</h1>
         <TopNav
           embedded={false}
           hideProfile={true}
@@ -234,12 +292,29 @@ function CardsInner() {
           <CategoryPills
             filters={filters}
             onFiltersChange={handleFiltersChange}
-            venues={dateFilteredVenues}
+            venues={chipVenues}
             inlineMode={true}
             variant="outlined"
             wrapPills={true}
             darkMode={isDarkMode}
           />
+          {searchText && (
+            <div className="flex items-center gap-2 pt-1.5">
+              <button
+                type="button"
+                onClick={clearSearch}
+                aria-label={`Clear search for ${searchText}`}
+                className="inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[12px] font-semibold"
+                style={{ background: 'var(--wmv-raised)', color: 'var(--wmv-ink)', border: '1px solid var(--wmv-line-strong)', maxWidth: '100%' }}
+              >
+                <span className="truncate">Search: &ldquo;{searchText}&rdquo;</span>
+                <X className="w-3.5 h-3.5 flex-shrink-0" aria-hidden />
+              </button>
+              <span className="text-[11px]" style={{ color: 'var(--wmv-ink-faint)' }}>
+                {cards.length} {cards.length === 1 ? 'result' : 'results'}
+              </span>
+            </div>
+          )}
         </div>
 
         <div
@@ -261,10 +336,35 @@ function CardsInner() {
             msOverflowStyle: 'none' as any,
           }}
         >
-          <StackedEventCards
-            cards={cards}
-            getCategoryColor={getCategoryColorForStackedCards}
-          />
+          {cards.length === 0 ? (
+            <div className="flex flex-col items-center text-center px-6 pt-16" role="status">
+              <p className="text-[17px] font-semibold" style={{ color: 'var(--wmv-ink)' }}>
+                {searchText ? `Nothing matches “${searchText}”` : 'Nothing listed for this choice'}
+              </p>
+              <p className="text-[13px] mt-2 max-w-[280px]" style={{ color: 'var(--wmv-ink-muted)' }}>
+                {filters.activeDates.length > 0
+                  ? 'Try another day, or look across all dates.'
+                  : 'Try a different search or fewer filters.'}
+              </p>
+              <div className="flex flex-wrap justify-center gap-2 mt-5">
+                {searchText && (
+                  <button type="button" onClick={clearSearch} className="wmv-invert rounded-full px-4 h-10 text-[12px] font-bold uppercase tracking-wider">Clear search</button>
+                )}
+                {selectedCategories.length > 0 && (
+                  <button type="button" onClick={clearCategories} className="rounded-full px-4 h-10 text-[12px] font-bold uppercase tracking-wider" style={{ border: '1px solid var(--wmv-line-strong)', color: 'var(--wmv-ink)' }}>Clear categories</button>
+                )}
+                {filters.activeDates.length > 0 && (
+                  <button type="button" onClick={showAllDates} className="rounded-full px-4 h-10 text-[12px] font-bold uppercase tracking-wider" style={{ border: '1px solid var(--wmv-line-strong)', color: 'var(--wmv-ink)' }}>All dates</button>
+                )}
+              </div>
+            </div>
+          ) : (
+            <StackedEventCards
+              cards={cards}
+              getCategoryColor={getCategoryColorForStackedCards}
+              highlightCategories={selectedCategories}
+            />
+          )}
         </div>
 
         <FilterBottomSheet

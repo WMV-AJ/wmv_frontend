@@ -28,6 +28,21 @@ export function isHistoryReturn(): boolean {
 /** Sideways-scrolling rows inside the page that should be put back too. */
 const RAIL_SELECTOR = '[data-scroll-key]';
 
+/**
+ * The name a page's saved scroll and view state are stored under.
+ *
+ * Normally the address. A page that rewrites its own address as the visitor
+ * filters (the list writes ?date=…&q=… so a refresh keeps the view) would then
+ * come back from an event under a different name and find nothing saved, so it
+ * pins the name it started with into history.state, and that wins.
+ */
+export function pageViewKey(): string {
+  const state = window.history.state as { __wmvViewKey?: unknown } | null;
+  return typeof state?.__wmvViewKey === 'string'
+    ? state.__wmvViewKey
+    : `${window.location.pathname}${window.location.search}`;
+}
+
 function readRails(key: string): Record<string, number> {
   try {
     return JSON.parse(window.sessionStorage.getItem(`${STORAGE_PREFIX}${key}:rails`) || '{}') as Record<string, number>;
@@ -73,7 +88,7 @@ export function useScrollRestore(ref: RefObject<HTMLElement | null>, ready: bool
   // The key is fixed at mount, so a scroll event fired while navigating away
   // cannot land on the next URL.
   useEffect(() => {
-    keyRef.current = `${window.location.pathname}${window.location.search}`;
+    keyRef.current = pageViewKey();
   }, []);
 
   // Remember the position as the visitor scrolls. Some pages only mount their

@@ -185,10 +185,12 @@ const CategoryPills: React.FC<CategoryPillsProps> = ({
         venues.flatMap(v => (v.event_categories || []).map(c => c.primary).filter(Boolean) as string[])
       ));
 
+  // The city's own order, not busiest-first: sorting by count moved every
+  // chip to a new place each time the date or search changed. A selected
+  // category stays even at zero, so it can always be switched off again.
   const sortedCategories = taxonomy
     .map(category => ({ category, count: getCategoryCount(category) }))
-    .filter(({ count }) => count > 0)
-    .sort((a, b) => b.count - a.count);
+    .filter(({ category, count }) => count > 0 || eventCategories.selectedPrimaries.includes(category));
 
   const renderPill = (category: string) => {
     const isSelected = eventCategories.selectedPrimaries.includes(category);

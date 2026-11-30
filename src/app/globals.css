@@ -165,7 +165,8 @@
   --silver: #bfc1c3;
   --silver-dim: #a3a5a6;
 
-  --background: #0a0a1a;
+  /* Same ground as --wmv-bg: the old navy showed around the list and map. */
+  --background: var(--wmv-bg);
   --foreground: #e8ecf2;
   --card: #111127;
   --card-foreground: #e8ecf2;

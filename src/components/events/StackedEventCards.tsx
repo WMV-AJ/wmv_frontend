@@ -106,6 +106,8 @@ interface StackedEventCardsProps {
   /** @deprecated Cards now take their colour from the category accent
    *  (card-style.getCardAccent); kept optional so callers need no change. */
   getCategoryColor?: (category: string) => { hue: number; saturation: number };
+  /** Categories being filtered by; a matching card shows that tag. */
+  highlightCategories?: readonly string[];
 }
 
 interface EventCardProps {
@@ -116,6 +118,7 @@ interface EventCardProps {
   onCardClick: (id: string) => void;
   contentRef: React.RefObject<HTMLDivElement | null> | null;
   contentHeight: number;
+  highlightCategories?: readonly string[];
 }
 
 // ===========================================
@@ -157,10 +160,11 @@ const EventCard: React.FC<EventCardProps> = ({
   onCardClick,
   contentRef,
   contentHeight,
+  highlightCategories,
 }) => {
   // Same accent, type and icons as the map tile (MobileEventCard) — see
   // @/components/shared/card-style.
-  const accentCategory = resolveAccentCategory(event);
+  const accentCategory = resolveAccentCategory(event, highlightCategories);
   const accent = getCardAccent(accentCategory);
   const {
     nameRef: venueNameRef,
@@ -171,9 +175,9 @@ const EventCard: React.FC<EventCardProps> = ({
     || (event.event_time_start ? `${event.event_time_start}${event.event_time_end ? ` – ${event.event_time_end}` : ''}` : '');
   // The list can span several dates, so unlike the map tile the date always
   // leads the time line.
-  const dateTimeLabel = [formatDateLabel(event.event_date), timeLabel].filter(Boolean).join(' · ');
   const params = useParams();
   const city = (params?.city as string) || 'dubai';
+  const dateTimeLabel = [formatDateLabel(event.event_date, city), timeLabel].filter(Boolean).join(' · ');
 
   const [showShareModal, setShowShareModal] = useState(false);
   // Tap on the thumbnail opens the media fullscreen instead of toggling
@@ -577,6 +581,7 @@ const LOAD_TRIGGER_MARGIN = '400px'; // start loading next batch 400px before se
 
 const StackedEventCards: React.FC<StackedEventCardsProps> = ({
   cards,
+  highlightCategories,
 }) => {
   // Both are kept across Back and Forward, so the list returns with the same
   // card open and the same number of cards loaded.
@@ -696,6 +701,7 @@ const StackedEventCards: React.FC<StackedEventCardsProps> = ({
                 onCardClick={handleCardClick}
                 contentRef={isExpanded ? contentRef : null}
                 contentHeight={contentHeight}
+                highlightCategories={highlightCategories}
               />
             </div>
           );

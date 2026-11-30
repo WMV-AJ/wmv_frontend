@@ -36,8 +36,15 @@ export function joinList(value: string, separator: string | RegExp): string {
 // its filter pill and its map marker all resolve to the same hue.
 // event.category is already event_categories[0].primary (stacked-card-adapter),
 // so the fallback costs nothing.
-export function resolveAccentCategory(event: { event_categories?: unknown; category?: string }): string {
+export function resolveAccentCategory(
+  event: { event_categories?: unknown; category?: string },
+  /** Categories the visitor has filtered by. An event that carries one of them
+   *  shows that tag, so a CLUBS filter does not list cards labelled BRUNCH. */
+  preferred: readonly string[] = [],
+): string {
   const cats = (Array.isArray(event.event_categories) ? event.event_categories : []) as Array<{ primary?: string; confidence?: number }>;
+  const wanted = preferred.length ? cats.find((c) => c?.primary && preferred.includes(c.primary)) : undefined;
+  if (wanted?.primary) return wanted.primary;
   const best = cats
     .filter((c) => c?.primary)
     .sort((a, b) => (b.confidence ?? 0) - (a.confidence ?? 0))[0];

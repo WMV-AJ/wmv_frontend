@@ -259,7 +259,10 @@ const TopNav: React.FC<TopNavProps> = ({
   useEffect(() => {
     if (dateOptions.length > 0 && !monthInitialised.current) {
       monthInitialised.current = true;
-      setVisibleMonth(dateOptions[0].date.split(' ')[0].toUpperCase());
+      // Start from today's month. The first pill is always yesterday, which on
+      // the 1st of a month made the label read the previous month.
+      const start = dateOptions.find(d => d.isToday) ?? dateOptions[0];
+      setVisibleMonth(start.date.split(' ')[0].toUpperCase());
     }
   }, [dateOptions]);
 
@@ -269,7 +272,9 @@ const TopNav: React.FC<TopNavProps> = ({
     const scrollLeft = container.scrollLeft;
     const buttons = container.querySelectorAll<HTMLButtonElement>('button[data-month]');
     for (const btn of buttons) {
-      if (btn.offsetLeft + btn.offsetWidth / 2 >= scrollLeft) {
+      // offsetLeft is measured from the offset parent, which also holds the
+      // logo and the label; subtract the strip's own offset to compare with scrollLeft.
+      if (btn.offsetLeft - container.offsetLeft + btn.offsetWidth / 2 >= scrollLeft) {
         const month = btn.getAttribute('data-month');
         if (month) setVisibleMonth(month);
         break;

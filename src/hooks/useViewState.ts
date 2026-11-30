@@ -8,14 +8,14 @@
 // back only when the page is reached again by Back or Forward. A fresh visit
 // always starts from the defaults.
 import { useEffect, useRef, useState, type Dispatch, type SetStateAction } from 'react';
-import { isHistoryReturn } from './useScrollRestore';
+import { isHistoryReturn, pageViewKey } from './useScrollRestore';
 
 const PREFIX = 'wmv_view:';
 
 /** The storage key for a named value on the page now open. */
 export function viewStateKey(name: string): string | null {
   if (typeof window === 'undefined') return null;
-  return `${PREFIX}${window.location.pathname}${window.location.search}:${name}`;
+  return `${PREFIX}${pageViewKey()}:${name}`;
 }
 
 /** The value saved for this page, or undefined when there is none or this is not a return. */
