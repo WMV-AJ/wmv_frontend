@@ -3,8 +3,7 @@
 // 1.1k-line clients, this wrapper canonicalizes to the /event/ variant so
 // the twins never compete in search.
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
-import LegacyEventClient from './LegacyEventClient';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { getCityDisplayName, getEventById } from '@/lib/server-data';
 
 interface Props {
@@ -30,7 +29,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function LegacyEventPage({ params }: Props) {
   // Event ids are numbers. Anything else here is a mistyped address
   // (/dubai/serach), which used to render as "Event not found" with a 200.
-  const { eventId } = await params;
+  const { city, eventId } = await params;
   if (!/^\d+$/.test(eventId)) notFound();
-  return <LegacyEventClient />;
+  // A number that is not an event is a 404 too, not a 200 "Event not found"
+  // screen; a real one goes to the one event page (/city/event/id) so the two
+  // near-identical pages stop existing side by side.
+  const event = await getEventById(city, eventId);
+  if (!event) notFound();
+  permanentRedirect(`/${city}/event/${eventId}`);
 }

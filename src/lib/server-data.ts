@@ -50,6 +50,15 @@ async function fetchRegistry(): Promise<RawRegistryCity[]> {
   });
 }
 
+/** The registry rows as the backend sent them, for seeding the client city config. Empty on failure. */
+export async function getCityRegistryRaw(): Promise<unknown[]> {
+  try {
+    return await fetchRegistry();
+  } catch {
+    return [];
+  }
+}
+
 /** Active cities from the backend registry; static config fallback. */
 export async function getActiveCities(): Promise<CityRegistryEntry[]> {
   try {

@@ -194,6 +194,24 @@ function apiCityToUi(c: ApiCity): CityUiConfig | null {
 
 let loadedOnce = false;
 
+/**
+ * Put the registry's cities into CITIES straight away, from data the server
+ * already fetched. Without this, a city that is not in the static seed (Delhi,
+ * Mumbai) rendered with Dubai's name, currency and clock until /api/cities
+ * answered in the browser, and pages that never re-rendered kept them:
+ * "50 EVENTS · DUBAI" on a Delhi page, "AED 899" on a Delhi ticket.
+ */
+export function seedCities(apiCities: readonly unknown[]): void {
+  for (const api of apiCities as ApiCity[]) {
+    if (!api || typeof api.slug !== 'string') continue;
+    if (api.status && api.status !== 'active') continue;
+    const ui = apiCityToUi(api);
+    if (!ui) continue;
+    (CITIES as Record<string, CityUiConfig>)[ui.slug] = ui;
+    if (!ALL_CITIES.includes(ui.slug)) ALL_CITIES.push(ui.slug);
+  }
+}
+
 export async function loadCitiesFromApi(): Promise<void> {
   try {
     // /api/cities is a Next.js proxy route (see app/api/cities/route.ts)

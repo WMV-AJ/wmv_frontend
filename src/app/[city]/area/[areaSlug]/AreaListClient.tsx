@@ -12,6 +12,8 @@ import { isUpcomingInCity } from '@/lib/city-date';
 import { findAreaBySlug, humanizeSlug } from '@/lib/areas';
 import StackedCardsListPage, { ListPageHeader } from '@/components/cards/StackedCardsListPage';
 import { displayFont, bodyFont } from '@/lib/theme/tokens';
+import { SeoIntro } from '@/components/seo/ServerEventList';
+import { sortCardsByDate } from '@/lib/stacked-card-adapter';
 
 // No filters — we want ALL venues from context, then filter by area ourselves so
 // the count matches the homepage "Areas" row exactly.
@@ -29,13 +31,18 @@ const EMPTY_FILTERS: HierarchicalFilterState = {
 
 
 interface ServerContentProps {
-  /** Server-rendered heading and answer sentence. */
-  intro?: ReactNode;
+  heading?: string;
+  /** The answer sentence with {count} where the number goes. */
+  answerWithCount?: string;
+  answerEmpty?: string;
+  /** The server's count, shown until the cards have loaded. */
+  serverCount?: number;
+  cityName?: string;
   /** Server-rendered plain list, shown until the cards load. */
   serverList?: ReactNode;
 }
 
-export default function AreaListingPage({ intro, serverList }: ServerContentProps) {
+export default function AreaListingPage({ heading, answerWithCount, answerEmpty, serverCount = 0, cityName, serverList }: ServerContentProps) {
   const router = useRouter();
   const params = useParams();
   const city = (params?.city as string) || 'dubai';
@@ -65,8 +72,16 @@ export default function AreaListingPage({ intro, serverList }: ServerContentProp
         eventMap.set(card.event.id, card);
       }
     });
-    return Array.from(eventMap.values());
+    return sortCardsByDate(Array.from(eventMap.values()));
   }, [allVenues, areaName]);
+
+  const shownCount = isLoading ? serverCount : cards.length;
+  const intro = heading ? (
+    <SeoIntro
+      heading={heading}
+      answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
+    />
+  ) : undefined;
 
   const title = areaName ?? humanizeSlug(areaSlug);
 
@@ -79,7 +94,7 @@ export default function AreaListingPage({ intro, serverList }: ServerContentProp
       title={title}
       subtitle={
         isLoading ? 'Loading…'
-        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${getCityConfig(city).displayName}`
+        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
       }
     />
   );

@@ -4,6 +4,7 @@ import { useState, useEffect, useMemo, useRef } from 'react';
 import { useRouter, useParams } from 'next/navigation';
 import { useVenueData } from '@/contexts/VenueDataContext';
 import { useCitiesVersion } from '@/contexts/CitiesProvider';
+import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { ALL_CITIES, getCityConfig, type CitySlug } from '@/config/cities.config';
 import { getCityDateString } from '@/lib/city-date';
 import { ArrowUpRight } from 'lucide-react';
@@ -134,6 +135,12 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
       return !ds || ds >= cityToday;
     });
   }, [allVenues, city]);
+
+  // Vibes with at least one upcoming event here, for the footer links.
+  const liveVibeIds = useMemo(
+    () => VIBES_DATA.filter((vibe) => venues.some((v) => matchesVibe(v, vibe))).map((vibe) => vibe.id),
+    [venues],
+  );
 
   const toggle = (id: string) =>
     setLiked(s => {
@@ -587,6 +594,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
         <HomeFooter
           city={city}
           cities={cityOptions}
+          vibeIds={loading ? undefined : liveVibeIds}
           accent={brandAccent}
           onBackToTop={() => mainRef.current?.scrollTo({ top: 0, behavior: 'smooth' })}
         />

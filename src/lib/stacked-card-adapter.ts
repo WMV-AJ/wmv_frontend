@@ -320,3 +320,24 @@ export function transformVenueDataToStackedCards(
 
   return Array.from(deduplicationMap.values());
 }
+
+/** Minutes after midnight for "8:30 PM" style text; unknown times sort last. */
+function startMinutes(time: string | null | undefined): number {
+  const match = /(\d{1,2})(?::(\d{2}))?\s*([ap]m)?/i.exec(time || '');
+  if (!match) return 24 * 60;
+  const meridiem = (match[3] || '').toLowerCase();
+  let hours = Number(match[1]);
+  if (meridiem) hours = (hours % 12) + (meridiem === 'pm' ? 12 : 0);
+  return hours * 60 + Number(match[2] || 0);
+}
+
+/**
+ * Soonest first: by date, then start time, then venue name. The data arrives
+ * sorted by venue name, which put a 25 Dec event above today's on every list.
+ */
+export function sortCardsByDate<T extends { event: { event_date?: string; event_time_start?: string }; venue: { venue_name?: string } }>(cards: T[]): T[] {
+  return [...cards].sort((a, b) =>
+    (a.event.event_date || '').localeCompare(b.event.event_date || '')
+    || startMinutes(a.event.event_time_start) - startMinutes(b.event.event_time_start)
+    || (a.venue.venue_name || '').localeCompare(b.venue.venue_name || ''));
+}

@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city } = await params;
   const { displayName: name } = await getCityServerConfig(city);
   const title = `Where's My Vibe — What's on tonight in ${name}`;
-  const description = `Every ${name} venue's Instagram stories and events, read daily and put on one map. Happy hours, club nights, live music, comedy and food deals. Free, no app.`;
+  const description = `What's on in ${name}, read daily from venues' posts and ticketing sites and put on one map. Happy hours, club nights, live music, comedy and food deals. Free, no app.`;
 
   return {
     title,

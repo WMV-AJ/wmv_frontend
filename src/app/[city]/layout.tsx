@@ -1,6 +1,7 @@
 import { notFound } from 'next/navigation';
 import EntryMarker from '@/components/navigation/EntryMarker';
-import { isKnownCity } from '@/lib/server-data';
+import CitySeed from '@/contexts/CitySeed';
+import { getCityRegistryRaw, isKnownCity } from '@/lib/server-data';
 
 interface Props {
   children: React.ReactNode;
@@ -14,10 +15,11 @@ interface Props {
 export default async function CityLayout({ children, params }: Props) {
   const { city } = await params;
   if (!(await isKnownCity(city))) notFound();
+  const registry = await getCityRegistryRaw();
   return (
-    <>
+    <CitySeed cities={registry}>
       <EntryMarker />
       {children}
-    </>
+    </CitySeed>
   );
 }

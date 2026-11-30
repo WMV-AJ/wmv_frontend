@@ -2,13 +2,14 @@
 // Renders the heading, a one-sentence answer and the event list as HTML, plus
 // ItemList JSON-LD. The interactive cards live in ./AreaListClient.tsx.
 import type { Metadata } from 'next';
+import { notFound } from 'next/navigation';
 import AreaListClient from './AreaListClient';
 import JsonLd from '@/components/seo/JsonLd';
-import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
+import ServerEventList from '@/components/seo/ServerEventList';
 import { humanizeSlug, slugifyArea } from '@/lib/areas';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
-import { cityToday, formatLongDate, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, type SeoEvent } from '@/lib/seo-events';
+import { cityToday, describeSources, formatLongDate, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, type SeoEvent } from '@/lib/seo-events';
 
 interface Props {
   params: Promise<{ city: string; areaSlug: string }>;
@@ -20,6 +21,9 @@ interface AreaEvents {
   /** The area's real label from the data ("JBR"), or a title-cased slug when nothing matches. */
   areaName: string;
   events: SeoEvent[];
+  /** False when no listing, past or upcoming, has ever been in an area with this address. */
+  exists: boolean;
+  sources: string;
 }
 
 async function loadAreaEvents(city: string, areaSlug: string): Promise<AreaEvents> {
@@ -31,15 +35,17 @@ async function loadAreaEvents(city: string, areaSlug: string): Promise<AreaEvent
     today,
     areaName: inArea[0]?.area ?? humanizeSlug(areaSlug),
     events: upcoming(inArea, today),
+    exists: inArea.length > 0,
+    sources: describeSources(raw),
   };
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city, areaSlug } = await params;
-  const { cfg, areaName, events } = await loadAreaEvents(city, areaSlug);
+  const { cfg, areaName, events, sources } = await loadAreaEvents(city, areaSlug);
   const cityName = cfg.displayName;
   const title = `Things to do in ${areaName}, ${cityName} — tonight & this week | Where's My Vibe`;
-  const description = `Events, brunches and nightlife in ${areaName}, ${cityName} — updated daily from venues' own Instagram stories.`;
+  const description = `Events, brunches and nightlife in ${areaName}, ${cityName} — updated daily from ${sources}.`;
 
   return {
     title,
@@ -53,17 +59,23 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AreaListPage({ params }: Props) {
   const { city, areaSlug } = await params;
-  const { cfg, today, areaName, events } = await loadAreaEvents(city, areaSlug);
+  const { cfg, today, areaName, events, exists, sources } = await loadAreaEvents(city, areaSlug);
+  // /dubai/area/anything used to render "Things to do in Anything, Dubai" with a 200.
+  if (!exists) notFound();
   const itemList = buildItemListSchema(events.map((e) => e.raw), city, `Things to do in ${areaName}`);
-  const answer = events.length > 0
-    ? `Where's My Vibe lists ${events.length} things to do in ${areaName}, ${cfg.displayName} from today onward, read from venues' own Instagram posts and updated on ${formatLongDate(today)}.`
-    : `Where's My Vibe has nothing listed in ${areaName}, ${cfg.displayName} right now. The list is rebuilt every day from venues' own Instagram posts.`;
+  // {count} is filled in by the client so the sentence and the header agree.
+  const answerWithCount = `Where's My Vibe lists {count} things to do in ${areaName}, ${cfg.displayName} from today onward, read from ${sources} and updated on ${formatLongDate(today)}.`;
+  const answerEmpty = `Where's My Vibe has nothing listed in ${areaName}, ${cfg.displayName} right now. The list is rebuilt every day from ${sources}.`;
 
   return (
     <>
       {itemList && <JsonLd data={itemList} />}
       <AreaListClient
-        intro={<SeoIntro heading={`Things to do in ${areaName}, ${cfg.displayName}`} answer={answer} />}
+        heading={`Things to do in ${areaName}, ${cfg.displayName}`}
+        answerWithCount={answerWithCount}
+        answerEmpty={answerEmpty}
+        serverCount={events.length}
+        cityName={cfg.displayName}
         serverList={<ServerEventList events={events} city={city} />}
       />
     </>

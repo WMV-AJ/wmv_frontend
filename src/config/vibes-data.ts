@@ -12,6 +12,10 @@ export interface VibeData {
   color: string;
   keywords: string[];
   categories: string[];
+  /** 'category' (default when categories exist): the event must carry one of
+   *  `categories`. 'either': a keyword in the vibe/venue text also counts, for
+   *  vibes that have no category of their own (rooftops, beach clubs). */
+  match?: 'category' | 'either';
   /** Plural noun used in SEO titles, e.g. "Brunches in Dubai". */
   seoNoun: string;
   /** One-line feeling, shown on the home page's vibe fan. */
@@ -25,11 +29,11 @@ export const VIBES_DATA: VibeData[] = [
     description: 'A floor to disappear into. One more song before you leave.', fallbackImage: '/home3/club-entry.webp' },
   { id: 'brunch',  label: 'Brunch',       color: '#34d399', keywords: ['brunch'],                     categories: ['Brunch'],                           seoNoun: 'Brunches',
     description: 'A long table, good company, and nowhere else to be.', fallbackImage: '/home3/brunch.webp' },
-  { id: 'rooftops',label: 'Rooftops',     color: '#f472b6', keywords: ['rooftop', 'terrace'],         categories: [],                                   seoNoun: 'Rooftop nights',
+  { id: 'rooftops',label: 'Rooftops',     color: '#f472b6', keywords: ['rooftop', 'terrace'],         categories: [], match: 'either',                                  seoNoun: 'Rooftop nights',
     description: 'Go a little higher. See the evening differently.', fallbackImage: '/home3/rooftop.webp' },
   { id: 'ladies',  label: 'Ladies Night', color: '#ec4899', keywords: ['ladies night', 'ladies'],     categories: ['Ladies Night'],                     seoNoun: 'Ladies nights',
     description: 'The right room. The right people. Your kind of night.', fallbackImage: '/home3/friends-night.webp' },
-  { id: 'beach',   label: 'Beach Clubs',  color: '#22d3ee', keywords: ['beach', 'pool'],              categories: ['Pool Party'],                       seoNoun: 'Beach club days',
+  { id: 'beach',   label: 'Beach Clubs',  color: '#22d3ee', keywords: ['beach', 'pool'],              categories: ['Pool Party'], match: 'either',                      seoNoun: 'Beach club days',
     description: 'Sea air, warm lights, and plans that stretch past sunset.', fallbackImage: '/home3/beach-terrace.webp' },
   { id: 'happy',   label: 'Happy Hour',   color: '#f59e0b', keywords: ['happy hour'],                 categories: ['Happy Hour'],                       seoNoun: 'Happy hours',
     description: 'A good drink, an easy conversation, another round.', fallbackImage: '/home3/cocktails.webp' },
@@ -48,7 +52,7 @@ export function getVibeDataById(id: string | null | undefined): VibeData | undef
 // from the homepage: keyword match against event_vibe + venue category +
 // venue_highlights, OR an event_categories primary match.
 /* eslint-disable @typescript-eslint/no-explicit-any */
-export function matchesVibe(venue: any, vibe: Pick<VibeData, 'keywords' | 'categories'>): boolean {
+export function matchesVibe(venue: any, vibe: Pick<VibeData, 'keywords' | 'categories' | 'match'>): boolean {
   const vibeArr: string[] = Array.isArray(venue.event_vibe) ? venue.event_vibe : [];
   const catArr: string[] = Array.isArray(venue.venue_category)
     ? venue.venue_category
@@ -63,7 +67,8 @@ export function matchesVibe(venue: any, vibe: Pick<VibeData, 'keywords' | 'categ
   })();
 
   const haystack = [...vibeArr, ...catArr, highlightsText].join(' ').toLowerCase();
-  const keywordMatch = vibe.keywords.some(kw => haystack.includes(kw));
+  // Whole words only, so "club" no longer matches inside "clubhouse".
+  const keywordMatch = vibe.keywords.some(kw => new RegExp(`(^|[^a-z])${kw.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-z]|$)`).test(haystack));
 
   const evCats = (() => {
     try {
@@ -74,5 +79,9 @@ export function matchesVibe(venue: any, vibe: Pick<VibeData, 'keywords' | 'categ
   })();
   const categoryMatch = vibe.categories.length > 0 && evCats.some((p: string) => vibe.categories.includes(p));
 
-  return keywordMatch || categoryMatch;
+  // A vibe with its own category is that category: the Clubs page listed
+  // brunches held at venues whose description mentions "club", and its two
+  // counts disagreed. Keywords decide only for vibes without a category.
+  const byCategoryOnly = vibe.categories.length > 0 && vibe.match !== 'either';
+  return byCategoryOnly ? categoryMatch : (keywordMatch || categoryMatch);
 }

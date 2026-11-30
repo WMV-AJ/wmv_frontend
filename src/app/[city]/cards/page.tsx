@@ -15,6 +15,7 @@ import FilterBottomSheet from '@/components/filters/FilterBottomSheet';
 import { useFilterOptions } from '@/hooks/useFilterOptions';
 import {
   getCategoryColorForStackedCards,
+  sortCardsByDate,
   transformVenueDataToStackedCards
 } from '@/lib/stacked-card-adapter';
 import { getCityConfig } from '@/config/cities.config';
@@ -22,7 +23,6 @@ import { useTheme } from '@/contexts/ThemeContext';
 import { getCityDateString } from '@/lib/city-date';
 import { getVibeDataById } from '@/config/vibes-data';
 import { FRAME_MAX_WIDTH } from '@/lib/theme/tokens';
-import { parseTimeString } from '@/lib/time-utils';
 import { X } from 'lucide-react';
 
 function CardsInner() {
@@ -181,16 +181,7 @@ function CardsInner() {
         eventMap.set(card.event.id, card);
       }
     });
-    // Soonest first: by date, then start time, then venue. The data arrives
-    // sorted by venue name, which put a 25 Dec event above today's.
-    const startMinutes = (time?: string) => {
-      const minutes = time ? parseTimeString(time) : -1;
-      return minutes < 0 ? 24 * 60 : minutes;
-    };
-    return Array.from(eventMap.values()).sort((a, b) =>
-      (a.event.event_date || '').localeCompare(b.event.event_date || '')
-      || startMinutes(a.event.event_time_start) - startMinutes(b.event.event_time_start)
-      || (a.venue.venue_name || '').localeCompare(b.venue.venue_name || ''));
+    return sortCardsByDate(Array.from(eventMap.values()));
   }, [filteredVenues]);
 
   const searchText = filters.searchQuery?.trim() ?? '';

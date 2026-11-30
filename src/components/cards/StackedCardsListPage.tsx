@@ -84,10 +84,12 @@ interface StackedCardsListPageProps {
   intro?: React.ReactNode;
   /** Server-rendered plain list, shown until the interactive cards have loaded. */
   serverList?: React.ReactNode;
+  /** Categories this page is about; a matching card shows that tag. */
+  highlightCategories?: readonly string[];
 }
 
 export default function StackedCardsListPage({
-  city, header, cards, isLoading, emptyState, mastheadFrom = 'list', intro, serverList,
+  city, header, cards, isLoading, emptyState, mastheadFrom = 'list', intro, serverList, highlightCategories,
 }: StackedCardsListPageProps) {
   // Size the shell to the *actual visible* viewport (not 100vh / inset:0) so on
   // mobile the bottom sits at the real visible bottom, not behind the toolbar.
@@ -205,7 +207,7 @@ export default function StackedCardsListPage({
               emptyState ?? defaultEmpty
             ) : (
               <div style={{ paddingBottom: 24 }}>
-                <StackedEventCards cards={cards} getCategoryColor={getCategoryColorForStackedCards} />
+                <StackedEventCards cards={cards} getCategoryColor={getCategoryColorForStackedCards} highlightCategories={highlightCategories} />
               </div>
             )}
           </div>

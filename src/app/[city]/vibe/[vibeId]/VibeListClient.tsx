@@ -11,6 +11,8 @@ import { isUpcomingInCity } from '@/lib/city-date';
 import { getVibeById, matchesVibe } from '@/config/vibes';
 import StackedCardsListPage, { ListPageHeader } from '@/components/cards/StackedCardsListPage';
 import { displayFont, bodyFont } from '@/lib/theme/tokens';
+import { SeoIntro } from '@/components/seo/ServerEventList';
+import { sortCardsByDate } from '@/lib/stacked-card-adapter';
 
 // No filters — we want ALL venues from context, then filter by vibe ourselves
 // so the count matches the homepage "Pick your vibe" pill exactly.
@@ -28,13 +30,21 @@ const EMPTY_FILTERS: HierarchicalFilterState = {
 
 
 interface ServerContentProps {
-  /** Server-rendered heading and answer sentence. */
-  intro?: ReactNode;
+  /** Page heading, e.g. "Club nights in Dubai". */
+  heading?: string;
+  /** The answer sentence with {count} where the number goes. */
+  answerWithCount?: string;
+  /** The sentence to show when there is nothing listed. */
+  answerEmpty?: string;
+  /** The server's count, shown until the cards have loaded. */
+  serverCount?: number;
+  /** The city's display name from the server (the client config can lag). */
+  cityName?: string;
   /** Server-rendered plain list, shown until the cards load. */
   serverList?: ReactNode;
 }
 
-export default function VibeListingPage({ intro, serverList }: ServerContentProps) {
+export default function VibeListingPage({ heading, answerWithCount, answerEmpty, serverCount = 0, cityName, serverList }: ServerContentProps) {
   const router = useRouter();
   const params = useParams();
   const city = (params?.city as string) || 'dubai';
@@ -60,8 +70,17 @@ export default function VibeListingPage({ intro, serverList }: ServerContentProp
         eventMap.set(card.event.id, card);
       }
     });
-    return Array.from(eventMap.values());
+    return sortCardsByDate(Array.from(eventMap.values()));
   }, [allVenues, vibe]);
+
+  // One number for the header and the sentence: the cards on screen.
+  const shownCount = isLoading ? serverCount : cards.length;
+  const intro = heading ? (
+    <SeoIntro
+      heading={heading}
+      answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
+    />
+  ) : undefined;
 
   const Icon = vibe?.Icon;
 
@@ -74,7 +93,7 @@ export default function VibeListingPage({ intro, serverList }: ServerContentProp
       title={vibe ? vibe.label : 'Vibe not found'}
       subtitle={
         !vibe ? '' : isLoading ? 'Loading…'
-        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${getCityConfig(city).displayName}`
+        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
       }
     />
   );
@@ -98,6 +117,7 @@ export default function VibeListingPage({ intro, serverList }: ServerContentProp
       isLoading={!!vibe && isLoading}
       emptyState={emptyState}
       mastheadFrom="vibe"
+      highlightCategories={vibe?.categories}
       intro={intro}
       serverList={serverList}
     />

@@ -6,7 +6,7 @@ import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
-import { formatLongDate, onDates, weekendDates, type SeoEvent } from '@/lib/seo-events';
+import { formatLongDate, onDates, weekendDates, type SeoEvent, describeSources } from '@/lib/seo-events';
 
 const TODAY_LIST_LIMIT = 20;
 
@@ -37,7 +37,7 @@ export default function CitySummary({ cfg, today, events }: Props) {
       </h2>
       <p style={{ fontSize: 13, lineHeight: 1.5, color: muted, margin: '6px 0 12px' }}>
         Where&rsquo;s My Vibe lists {tonight.length} things on in {cfg.displayName} today and {events.length} from
-        today onward, read from venues&rsquo; own Instagram posts and updated on {formatLongDate(today)}.
+        today onward, read from {describeSources(events.map((e) => e.raw))} and updated on {formatLongDate(today)}.
       </p>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
         <li><Link href={`/${city}/tonight`} style={linkStyle}>Tonight ({tonight.length})</Link></li>

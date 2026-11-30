@@ -12,8 +12,7 @@ import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib
 import { buildItemListSchema } from '@/lib/seo-schema';
 import {
   cityToday, formatDay, formatLongDate, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates,
-  type SeoEvent,
-} from '@/lib/seo-events';
+  type SeoEvent, describeSources } from '@/lib/seo-events';
 import { T } from '@/lib/theme/tokens';
 
 export type AnswerKind = 'tonight' | 'this-weekend' | 'free-events';
@@ -51,15 +50,17 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   const name = cfg.displayName;
   const count = events.length;
   const venues = new Set(events.map((e) => e.venue).filter(Boolean)).size;
-  const source = `read from venues' own Instagram posts and updated on ${formatLongDate(today)}`;
+  // Worded from where this city's listings really come from (Delhi is ticketing sites only).
+  const from = describeSources(data.allUpcoming.map((e) => e.raw));
+  const source = `read from ${from} and updated on ${formatLongDate(today)}`;
 
   if (kind === 'tonight') {
     return {
       heading: `What's on in ${name} tonight`,
       title: `What's on in ${name} tonight | Where's My Vibe`,
-      description: `Everything on in ${name} today: club nights, live music, brunches, comedy and happy hours, read daily from venues' own Instagram posts.`,
+      description: `Everything on in ${name} today: club nights, live music, brunches, comedy and happy hours, read daily from ${from}.`,
       answer: `Where's My Vibe lists ${count} things on in ${name} today, ${formatDay(today)}, across ${venues} venues, ${source}.`,
-      empty: `Where's My Vibe has nothing listed in ${name} for today yet. The list is rebuilt every day from venues' own Instagram posts.`,
+      empty: `Where's My Vibe has nothing listed in ${name} for today yet. The list is rebuilt every day from ${from}.`,
       listName: `What's on in ${name} tonight`,
     };
   }
@@ -69,7 +70,7 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
     return {
       heading: `What's on in ${name} this weekend`,
       title: `What's on in ${name} this weekend | Where's My Vibe`,
-      description: `Everything on in ${name} this weekend, Friday to Sunday: club nights, brunches, live music and more, read daily from venues' own Instagram posts.`,
+      description: `Everything on in ${name} this weekend, Friday to Sunday: club nights, brunches, live music and more, read daily from ${from}.`,
       answer: `Where's My Vibe lists ${count} things on in ${name} this weekend, ${span}, across ${venues} venues, ${source}.`,
       empty: `Where's My Vibe has nothing listed in ${name} for this weekend yet. Venues usually post their weekend plans from Wednesday.`,
       listName: `What's on in ${name} this weekend`,
@@ -78,8 +79,8 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   return {
     heading: `Free events in ${name}`,
     title: `Free events in ${name}: free-entry nights this week | Where's My Vibe`,
-    description: `Events in ${name} that venues list as free entry, read daily from their own Instagram posts.`,
-    answer: `Where's My Vibe lists ${count} events in ${name} that the venue describes as free entry, ${source}. Check the venue's post before you go, as free entry often has a cut-off time.`,
+    description: `Events in ${name} that venues list as free entry, read daily from ${from}.`,
+    answer: `Where's My Vibe lists ${count} events in ${name} that the venue describes as free entry, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
     empty: `Where's My Vibe has no events in ${name} marked as free entry right now. Venues do not always state the price, so the tonight list may still include free nights.`,
     listName: `Free events in ${name}`,
   };

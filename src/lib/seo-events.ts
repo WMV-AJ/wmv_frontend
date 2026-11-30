@@ -122,3 +122,24 @@ export function formatLongDate(date: string): string {
     day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC',
   });
 }
+
+
+/**
+ * Where a city's listings come from, in words. Delhi is ticketing sites only,
+ * and every page used to say "read from venues' own Instagram posts".
+ */
+/* eslint-disable-next-line @typescript-eslint/no-explicit-any */
+export function describeSources(rawEvents: readonly any[]): string {
+  let instagram = false;
+  let websites = false;
+  for (const row of rawEvents) {
+    const source = String(row?.source_type ?? '').toLowerCase();
+    if (source.startsWith('instagram')) instagram = true;
+    else if (source.startsWith('website')) websites = true;
+    if (instagram && websites) break;
+  }
+  if (instagram && websites) return "venues' Instagram posts and ticketing sites";
+  if (websites) return 'ticketing sites';
+  if (instagram) return "venues' own Instagram posts";
+  return "venues' posts and ticketing sites";
+}

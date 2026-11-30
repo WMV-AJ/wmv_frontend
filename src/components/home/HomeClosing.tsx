@@ -81,9 +81,12 @@ export function VenueCta({ accent, onClick }: { accent: CardAccent; onClick: () 
 }
 
 // ── Footer ────────────────────────────────────────────────────────────
-export function HomeFooter({ city, cities, accent, onBackToTop }: {
+export function HomeFooter({ city, cities, vibeIds, accent, onBackToTop }: {
   city: string;
   cities: Array<[string, string]>;
+  /** Vibes that have something on in this city; the rest are left out
+   *  (Delhi has no beach clubs). Undefined while loading: show all. */
+  vibeIds?: readonly string[];
   accent: CardAccent;
   onBackToTop: () => void;
 }) {
@@ -115,7 +118,7 @@ export function HomeFooter({ city, cities, accent, onBackToTop }: {
         </nav>
         <nav className="flex flex-col gap-2.5" aria-label="Vibes">
           <span className={colHead}>Vibes</span>
-          {VIBES_DATA.map((v) => (
+          {VIBES_DATA.filter((v) => !vibeIds || vibeIds.includes(v.id)).map((v) => (
             <Link key={v.id} href={`/${city}/vibe/${v.id}`} className={linkCls}>{v.label}</Link>
           ))}
         </nav>
