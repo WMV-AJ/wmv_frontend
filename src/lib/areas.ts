@@ -30,3 +30,37 @@ export function humanizeSlug(slug: string): string {
     .map(w => w.charAt(0).toUpperCase() + w.slice(1))
     .join(' ');
 }
+
+
+/**
+ * The name to show for an area.
+ *
+ * Area values come straight from Google and from ticketing sites, so the same
+ * place arrives as "Nakhlat Jumeira", "Nakhlat Jumeira - Jumeirah" and "Palm
+ * Jumeirah", and the filter listed "Trade Centre - Trade Centre 1" beside
+ * "Trade Center First - Trade Centre 1". Applied where events enter the front
+ * end, so counts, filters, links and labels all use the one name.
+ */
+const AREA_ALIASES: ReadonlyArray<[RegExp, string]> = [
+  [/^nakhlat jumeira\b/i, 'Palm Jumeirah'],
+  [/jumeirah beach residence|\bjbr\b/i, 'JBR'],
+  [/^marsa dubai$/i, 'Dubai Marina'],
+];
+
+function aliasFor(text: string): string | undefined {
+  return AREA_ALIASES.find(([pattern]) => pattern.test(text))?.[1];
+}
+
+export function displayArea(raw: string | null | undefined): string {
+  const text = (raw ?? '').replace(/\s+/g, ' ').trim();
+  if (!text) return '';
+  const whole = aliasFor(text);
+  if (whole) return whole;
+  // "District - Neighbourhood" and "Street, Block, Neighbourhood": the last
+  // part is the name people use. Skip filler parts such as "...".
+  const parts = text.split(/\s+-\s+|,/).map((part) => part.trim()).filter((part) => /[a-z0-9]/i.test(part));
+  const last = parts[parts.length - 1] ?? text;
+  return (aliasFor(last) ?? last)
+    .replace(/\bJumeira\b/g, 'Jumeirah')
+    .replace(/\bTrade Center\b/gi, 'Trade Centre');
+}

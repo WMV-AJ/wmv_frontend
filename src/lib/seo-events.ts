@@ -2,6 +2,7 @@
 // search-facing pages render as HTML (vibe, area, tonight, weekend, free).
 // One place decides which records are good enough to show a crawler.
 import type { CityServerConfig } from '@/lib/server-data';
+import { displayArea } from '@/lib/areas';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -66,7 +67,9 @@ function describePrice(raw: any, currency: string): { price: string | null; free
   const amount = Number(ticket);
   // A bare 0 is usually a missing price, not a confirmed free night.
   if (Number.isFinite(amount)) return { price: amount > 0 ? `${currency} ${amount}` : null, free: false };
-  return { price: /[a-z₹]/i.test(ticket) ? ticket : `${currency} ${ticket}`, free: false };
+  // Add the currency unless the text already names one: "250 onwards" used to
+  // go out bare because it contains letters.
+  return { price: /^(aed|inr|usd|rs\.?|₹|\$|free)/i.test(ticket) ? ticket : `${currency} ${ticket}`, free: false };
 }
 
 /**
@@ -91,7 +94,7 @@ export function toSeoEvents(events: any[], cfg: CityServerConfig): SeoEvent[] {
       id: String(id),
       name,
       venue,
-      area: cleanText(raw.venue_area),
+      area: displayArea(cleanText(raw.venue_area)) || null,
       date,
       time: cleanTime(raw.event_time),
       ...describePrice(raw, cfg.currency),

@@ -7,6 +7,7 @@ import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { cleanEventCategories } from '@/lib/clean-categories';
 import { cleanMediaUrl } from '@/lib/media-url';
+import { displayArea } from '@/lib/areas';
 
 interface VenueResponse {
   venue_id: number;
@@ -175,7 +176,7 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
       return {
       venue_id: record.venue_id,
       name: record.venue_name || record.venue_name_original, // Use venue_name (matches events-bulk API), fallback to venue_name_original
-      area: record.venue_area,
+      area: displayArea(record.venue_area),
       address: record.venue_address,
       country: record.venue_country || 'UAE',
       lat: record.venue_lat,

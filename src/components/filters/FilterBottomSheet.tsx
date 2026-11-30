@@ -8,6 +8,7 @@ import FilterSection from './FilterSection';
 import FilterActionBar from './FilterActionBar';
 import { trackEvent } from '@/lib/analytics/track';
 import { isAllCitySentinel } from '@/lib/city-helpers';
+import { formatDayShort } from '@/lib/time-utils';
 
 interface FilterBottomSheetProps {
   isOpen: boolean;
@@ -268,7 +269,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
     // Dates
     tempFilters.activeDates.forEach(date => {
       selected.push({
-        label: date,
+        label: formatDayShort(date),
         type: 'date',
         color: 'bg-cyan-500/80 border-cyan-400',
         onRemove: () => {

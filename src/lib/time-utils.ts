@@ -159,7 +159,9 @@ export function formatTimeClean(timeStr: string): string {
 // ===== Format date for display =====
 
 /**
- * Format date for display: "Today", "Tomorrow", or "Fri, Feb 27"
+ * Format date for display: "Today", "Tomorrow", or "Fri 27 Feb".
+ * Day first, the one short date form used across the app (the home and the
+ * tonight/weekend pages already wrote dates this way).
  */
 export function formatDateLabel(dateStr: string, city?: string): string {
   if (!dateStr) return '';
@@ -174,14 +176,14 @@ export function formatDateLabel(dateStr: string, city?: string): string {
       if (day === today) return 'Today';
       if (day === addDays(today, 1)) return 'Tomorrow';
       const date = new Date(`${day}T00:00:00Z`);
-      return `${DAY_NAMES[date.getUTCDay()]}, ${MONTH_NAMES[date.getUTCMonth()]} ${date.getUTCDate()}`;
+      return `${DAY_NAMES[date.getUTCDay()]} ${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()]}`;
     }
   }
   if (isToday(dateStr)) return 'Today';
   if (isTomorrow(dateStr)) return 'Tomorrow';
   try {
     const date = new Date(dateStr);
-    return `${DAY_NAMES[date.getDay()]}, ${MONTH_NAMES[date.getMonth()]} ${date.getDate()}`;
+    return `${DAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
   } catch {
     return dateStr;
   }
@@ -314,4 +316,18 @@ export function formatEventTimeLabel(raw: string | null | undefined): string {
   if (/\bonwards?\b/i.test(s)) return `${tokens[0]} onwards`;
   if (/\blate\b/i.test(s)) return `${tokens[0]} – late`;
   return tokens[0];
+}
+
+/** "Fri 27 Feb" for any parseable date text; the text itself when it is not a date. */
+export function formatDayShort(dateStr: string | null | undefined): string {
+  if (!dateStr) return '';
+  const key = toDayKey(dateStr);
+  if (!key) return dateStr;
+  // A date-only value is a calendar day, read as UTC so no timezone moves it.
+  // Anything longer ("Tue Dec 01 2026") was written in local time.
+  const dateOnly = /^\d{4}-\d{2}-\d{2}/.test(dateStr.trim());
+  const date = dateOnly ? new Date(`${key}T00:00:00Z`) : new Date(dateStr);
+  return dateOnly
+    ? `${DAY_NAMES[date.getUTCDay()]} ${date.getUTCDate()} ${MONTH_NAMES[date.getUTCMonth()]}`
+    : `${DAY_NAMES[date.getDay()]} ${date.getDate()} ${MONTH_NAMES[date.getMonth()]}`;
 }

@@ -2,11 +2,11 @@
 // Renders the heading, a one-sentence answer and the event list as HTML, plus
 // ItemList JSON-LD. The interactive cards live in ./AreaListClient.tsx.
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import AreaListClient from './AreaListClient';
 import JsonLd from '@/components/seo/JsonLd';
 import ServerEventList from '@/components/seo/ServerEventList';
-import { humanizeSlug, slugifyArea } from '@/lib/areas';
+import { humanizeSlug, slugifyArea, displayArea } from '@/lib/areas';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
 import { cityToday, describeSources, formatLongDate, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, type SeoEvent } from '@/lib/seo-events';
@@ -60,8 +60,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AreaListPage({ params }: Props) {
   const { city, areaSlug } = await params;
   const { cfg, today, areaName, events, exists, sources } = await loadAreaEvents(city, areaSlug);
-  // /dubai/area/anything used to render "Things to do in Anything, Dubai" with a 200.
-  if (!exists) notFound();
+  if (!exists) {
+    // An address made from the area's old raw name ("nakhlat-jumeira") moves
+    // to the cleaned name's page; anything else is a real 404 (it used to
+    // render "Things to do in Anything, Dubai" with a 200).
+    const raw = await getCityEvents(city);
+    const old = raw.find((row) => typeof row?.venue_area === 'string' && slugifyArea(row.venue_area) === areaSlug);
+    const target = old ? slugifyArea(displayArea(old.venue_area)) : '';
+    if (target && target !== areaSlug) permanentRedirect(`/${city}/area/${target}`);
+    notFound();
+  }
   const itemList = buildItemListSchema(events.map((e) => e.raw), city, `Things to do in ${areaName}`);
   // {count} is filled in by the client so the sentence and the header agree.
   const answerWithCount = `Where's My Vibe lists {count} things to do in ${areaName}, ${cfg.displayName} from today onward, read from ${sources} and updated on ${formatLongDate(today)}.`;

@@ -120,7 +120,7 @@ import {
   getCardAccent,
   useRatingWrap,
 } from '@/components/shared/card-style';
-import { formatDateLabel } from '@/lib/time-utils';
+import { formatDateLabel, formatDayShort } from '@/lib/time-utils';
 import { toSafeUrl } from '@/lib/safe-url';
 const PLACEHOLDER_IMAGES = [PLACEHOLDER_IMAGE];
 
@@ -286,7 +286,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
     try {
       const d = new Date(dateStr);
       const day = d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase();
-      const date = d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+      const date = `${d.getDate()} ${d.toLocaleDateString('en-US', { month: 'short' })}`;
       return { day, date };
     } catch {
       return { day: '', date: dateStr };
@@ -300,7 +300,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
     try {
       const d = new Date(dateStr);
       if (isNaN(d.getTime())) return dateStr;
-      return d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+      return formatDayShort(event.event_date);
     } catch {
       return dateStr;
     }
@@ -748,7 +748,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
         eventName={event.event_name}
         venueName={venue.venue_name}
         dateLabel={[
-          event.event_date ? new Date(event.event_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '',
+          formatDayShort(event.event_date),
           event.event_time_start ? `at ${event.event_time_start}` : '',
           event.event_time_end ? `- ${event.event_time_end}` : '',
         ].filter(Boolean).join(' ')}
@@ -969,7 +969,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
       eventName={event.event_name}
       venueName={venue.venue_name}
       dateLabel={[
-        event.event_date ? new Date(event.event_date).toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' }) : '',
+        formatDayShort(event.event_date),
         event.event_time_start ? `at ${event.event_time_start}` : '',
         event.event_time_end ? `- ${event.event_time_end}` : '',
       ].filter(Boolean).join(' ')}

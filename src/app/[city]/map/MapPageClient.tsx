@@ -682,7 +682,7 @@ export default function CityMapPage() {
         const first = dateEntries[0];
         dateOptions.push({
           day: first.d.toLocaleDateString('en-US', { weekday: 'short' }).toUpperCase(),
-          date: first.d.toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
+          date: `${first.d.getDate()} ${first.d.toLocaleDateString('en-US', { month: 'short' })}`,
           dateKey,
           isToday: first.d.toDateString() === todayKey,
         });
