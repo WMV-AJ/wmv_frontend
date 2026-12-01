@@ -174,7 +174,9 @@
   padding: 0 18px;
   box-sizing: border-box;
   border-radius: 9999px;
-  background: var(--wmv-action-bg);
+  /* Gold, like Book on the event page and the map card. */
+  background: #f4c430;
+  color: #0b0b0b;
   box-shadow: 0 2px 8px var(--wmv-shadow);
   border: 0;
   cursor: pointer;
@@ -185,7 +187,7 @@
 .stacked-card-book-btn span {
   font-size: 13px;
   font-weight: 600;
-  color: var(--wmv-ink);
+  color: #0b0b0b;
   white-space: nowrap;
 }
 
@@ -200,5 +202,26 @@
 @media (max-width: 1023px) {
   .stacked-cards-stack {
     padding-bottom: max(calc(100vh - 250px), 120px);
+  }
+}
+
+/* Wide screens: the list is a grid, so cards no longer overlap one another.
+   Height is the part of a stacked card that was visible on a phone. */
+@media (min-width: 1024px) {
+  .stacked-cards-stack {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+    gap: 16px;
+    align-items: start;
+    padding-bottom: 120px;
+  }
+  .stacked-card,
+  .stacked-cards-stack > div:first-child .stacked-card {
+    margin-top: 0;
+    height: 208px;
+  }
+  .stacked-card.expanded {
+    height: auto;
+    margin-bottom: 0;
   }
 }

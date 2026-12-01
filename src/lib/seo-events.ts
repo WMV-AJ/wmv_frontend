@@ -4,6 +4,7 @@
 import type { CityServerConfig } from '@/lib/server-data';
 import { displayArea } from '@/lib/areas';
 import { isPlausibleEventDate } from '@/lib/event-date';
+import { isMisplacedForeignEvent, isZeroDollarPrice } from '@/lib/price';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 
@@ -65,6 +66,7 @@ function describePrice(raw: any, currency: string): { price: string | null; free
     return { price: 'Free entry', free: true };
   }
   if (!ticket) return { price: null, free: false };
+  if (isZeroDollarPrice(ticket)) return { price: 'Free entry', free: true };
   const amount = Number(ticket);
   // A bare 0 is usually a missing price, not a confirmed free night.
   if (Number.isFinite(amount)) return { price: amount > 0 ? `${currency} ${amount}` : null, free: false };
@@ -87,6 +89,7 @@ export function toSeoEvents(events: any[], cfg: CityServerConfig): SeoEvent[] {
     const date = cleanText(raw?.event_date)?.slice(0, 10);
     if (id == null || !name || !date) continue;
     if (Number(raw.confidence_score) < MIN_CONFIDENCE) continue;
+    if (isMisplacedForeignEvent(raw)) continue;
     const venue = cleanText(raw.venue_name);
     const key = `${venue ?? ''}|${name}|${date}`.toLowerCase();
     if (seen.has(key)) continue;

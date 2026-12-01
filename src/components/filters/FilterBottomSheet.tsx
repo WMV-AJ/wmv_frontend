@@ -54,11 +54,11 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
    * Rating were off the bottom of the sheet, so the only way to reach a filter
    * was to close the one you were already using.
    *
-   * Special Offers opens first: it is the shortest list, every entry is a
-   * reason to go out tonight, and it is the one filter that changes what you
-   * find rather than just where.
+   * The sheet opens on the first tab, Areas, like every other tabbed sheet.
+   * It used to open on Special Offers, the third tab, which read as a mistake:
+   * the highlighted tab was in the middle of the row for no visible reason.
    */
-  const [activeSection, setActiveSection] = useState<string>('activeOffers');
+  const [activeSection, setActiveSection] = useState<string>('selectedAreas');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
 
   // Escape closes the sheet, like the other sheets and menus.
@@ -330,7 +330,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
               stiffness: 300,
               duration: 0.3
             }}
-            className="fixed left-0 right-0 z-40"
+            className="wmv-filter-sheet fixed left-0 right-0 z-40"
             style={{ top: '180px', bottom: 0 }}
           >
             <div className="filter-bottom-sheet rounded-t-3xl shadow-2xl relative h-full flex flex-col">

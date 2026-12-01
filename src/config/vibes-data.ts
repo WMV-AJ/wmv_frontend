@@ -48,6 +48,19 @@ export function getVibeDataById(id: string | null | undefined): VibeData | undef
   return VIBES_DATA.find(v => v.id === id);
 }
 
+/**
+ * The vibe page that lists exactly these categories, if there is one. The home
+ * tiles use it so that "Clubs" on a tile and "Clubs" in the footer open the
+ * same page; a tile with no matching vibe page opens the filtered list.
+ */
+export function getVibeForCategories(categories: readonly string[]): VibeData | undefined {
+  const wanted = new Set(categories);
+  return VIBES_DATA.find((vibe) =>
+    vibe.match !== 'either'
+    && vibe.categories.length === wanted.size
+    && vibe.categories.every((category) => wanted.has(category)));
+}
+
 // Does a venue/event record match a vibe? Mirrors the original inline logic
 // from the homepage: keyword match against event_vibe + venue category +
 // venue_highlights, OR an event_categories primary match.

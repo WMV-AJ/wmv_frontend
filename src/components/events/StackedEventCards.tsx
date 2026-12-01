@@ -550,7 +550,7 @@ const EventCard: React.FC<EventCardProps> = ({
             className="stacked-card-book-btn"
             onClick={handleBookClick}
           >
-            <Ticket className="w-4 h-4" style={{ color: '#E1306C' }} />
+            <Ticket className="w-4 h-4" />
             <span>Book</span>
           </button>
         )}

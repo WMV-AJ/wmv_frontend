@@ -379,7 +379,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
     return (
       <>
       <div
-        className="fixed z-[60] flex flex-col rounded-2xl overflow-hidden font-inter antialiased"
+        className="wmv-detail-panel fixed z-[60] flex flex-col rounded-2xl overflow-hidden font-inter antialiased"
         style={darkMode ? {
           background: 'rgba(12, 12, 28, 0.96)',
           backdropFilter: 'blur(20px)',
@@ -717,14 +717,15 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
             {bookingUrl && (
               <button
                 className="flex items-center justify-center gap-2 px-5 h-10 rounded-full text-[13px] font-semibold transition-all active:scale-95 flex-shrink-0 whitespace-nowrap"
+                // Gold, like Book on the event page: one primary action, one look.
                 style={{
-                  background: 'var(--wmv-action-bg)',
+                  background: '#f4c430',
                   boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)',
-                  color: 'var(--wmv-ink)',
+                  color: '#0b0b0b',
                 }}
                 onClick={handleBookClick}
               >
-                <Ticket className="w-4 h-4" style={{ color: '#E1306C' }} />
+                <Ticket className="w-4 h-4" />
                 <span>Book</span>
               </button>
             )}

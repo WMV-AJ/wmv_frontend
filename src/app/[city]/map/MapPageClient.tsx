@@ -38,7 +38,6 @@ import {
 } from '@/lib/mapcn-config';
 import { getCityConfig } from '@/config/cities.config';
 import { getCityDateString, getPastCutoff } from '@/lib/city-date';
-import { FRAME_MAX_WIDTH } from '@/lib/theme/tokens';
 
 type MapPadding = { top: number; bottom: number; left: number; right: number };
 
@@ -57,7 +56,10 @@ function GlowingMarker({
   isActive: boolean;
   dimmed: boolean;
 }) {
-  const size = isHighlighted ? 22 : isActive ? 24 : 12;
+  // Unselected dots were 12px at 35% opacity whenever a card was open, which
+  // is always: on the grey basemap most of them could not be seen. 14px, a
+  // thin dark rim and 75% keep the selected venue dominant and the rest legible.
+  const size = isHighlighted ? 22 : isActive ? 24 : 14;
   const glowSize = isHighlighted ? 44 : isActive ? 48 : 24;
 
   return (
@@ -66,7 +68,7 @@ function GlowingMarker({
       style={{
         width: glowSize,
         height: glowSize,
-        opacity: dimmed ? 0.35 : 1,
+        opacity: dimmed ? 0.75 : 1,
         zIndex: isHighlighted ? 999 : isActive ? 998 : 1,
         transition: 'opacity 0.3s ease',
       }}
@@ -128,6 +130,7 @@ function GlowingMarker({
           height: 12,
           backgroundColor: color,
           boxShadow: (isHighlighted || isActive) ? `0 0 ${isHighlighted ? 14 : 10}px ${color}80` : 'none',
+          outline: (isHighlighted || isActive) ? 'none' : '1px solid rgba(11, 11, 11, 0.7)',
           transform: `scale(${size / 12})`,
           transition: 'transform 0.3s ease',
         }}
@@ -862,8 +865,7 @@ export default function CityMapPage() {
           display: none !important;
         }
       `}</style>
-      <div className="wmv-phone-frame" style={{
-        maxWidth: FRAME_MAX_WIDTH,
+      <div className="wmv-phone-frame wmv-frame-map" style={{
         margin: '0 auto',
         height: '100dvh',
         overflow: 'hidden',

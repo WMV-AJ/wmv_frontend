@@ -9,6 +9,7 @@ import { cleanEventCategories } from '@/lib/clean-categories';
 import { cleanMediaUrl } from '@/lib/media-url';
 import { displayArea } from '@/lib/areas';
 import { isPlausibleEventDate } from '@/lib/event-date';
+import { isMisplacedForeignEvent } from '@/lib/price';
 
 interface VenueResponse {
   venue_id: number;
@@ -105,6 +106,8 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
         r.venue_id != null && r.venue_lat != null && r.venue_lng != null
         // A date years ahead is a source mistake (see lib/event-date).
         && isPlausibleEventDate(r.event_date)
+        // A dollar-priced story belongs to a venue abroad (see lib/price).
+        && !isMisplacedForeignEvent(r)
       )
       .sort((a, b) => {
         const an: string = a.venue_name || a.venue_name_original || '';

@@ -126,7 +126,9 @@ const CarouselSlot = React.memo<CarouselSlotProps>(function CarouselSlot({
       ref={(el) => registerRef(card.event.id, el)}
       className="flex-shrink-0 flex"
       style={{
-        width: isSingle ? '92%' : '85%',
+        // A share of the strip on a phone; capped so that on a wide screen the
+        // cards stay card-sized and several sit side by side.
+        width: isSingle ? 'min(92%, 420px)' : 'min(85%, 400px)',
         scrollSnapAlign: 'center',
       }}
     >

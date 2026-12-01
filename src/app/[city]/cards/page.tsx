@@ -22,7 +22,6 @@ import { getCityConfig } from '@/config/cities.config';
 import { useTheme } from '@/contexts/ThemeContext';
 import { getCityDateString } from '@/lib/city-date';
 import { getVibeDataById } from '@/config/vibes-data';
-import { FRAME_MAX_WIDTH } from '@/lib/theme/tokens';
 import { X } from 'lucide-react';
 
 function CardsInner() {
@@ -251,8 +250,7 @@ function CardsInner() {
   return (
     <>
       <style>{`#cards-scroll-container::-webkit-scrollbar { display: none; }`}</style>
-      <div className="wmv-phone-frame" style={{
-        maxWidth: FRAME_MAX_WIDTH,
+      <div className="wmv-phone-frame wmv-frame-list" style={{
         margin: '0 auto',
         height: '100dvh',
         overflow: 'hidden',

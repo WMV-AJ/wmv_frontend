@@ -1,3 +1,4 @@
+import { isZeroDollarPrice } from '@/lib/price';
 /**
  * Frontend mirror of `backend/src/config/cities.config.ts` plus the UI-only
  * fields (map center / bounds / areas / currency symbol).
@@ -257,5 +258,7 @@ export function formatPrice(price: number | string | null | undefined, city: Cit
   const symbol = getCityConfig(city).currencySymbol;
   // Numbers render as `${symbol} ${num}`; pre-formatted strings get the symbol prepended only if missing
   if (typeof price === 'number') return `${symbol} ${price}`;
+  // "$0 onwards" is how one ticketing site writes a free listing.
+  if (isZeroDollarPrice(price)) return 'Free';
   return /^(aed|inr|₹|\$)/i.test(price) ? price : `${symbol} ${price}`;
 }

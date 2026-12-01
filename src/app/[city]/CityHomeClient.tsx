@@ -5,7 +5,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useVenueData } from '@/contexts/VenueDataContext';
 import { useCitiesVersion } from '@/contexts/CitiesProvider';
 import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/saved-events';
-import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
+import { VIBES_DATA, getVibeForCategories, matchesVibe } from '@/config/vibes-data';
 import { ALL_CITIES, getCityConfig, type CitySlug } from '@/config/cities.config';
 import { getCityDateString } from '@/lib/city-date';
 import { ArrowUpRight } from 'lucide-react';
@@ -343,6 +343,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
       .map(([id, a]) => {
         const cats = Array.from(a.cats);
         const photoRow = [...a.firstRows, ...a.anyRows].find((r) => photoOf(r));
+        const vibePage = getVibeForCategories(cats);
         return {
           id,
           label: a.label,
@@ -351,7 +352,11 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
           photo: photoRow ? photoOf(photoRow) : null,
           fallbackImage: getCategoryFallbackImage(cats[0]),
           accent: getCardAccent(cats[0]),
-          href: `/${city}/cards?date=all&${cats.map((c) => `cat=${encodeURIComponent(c)}`).join('&')}`,
+          // Same destination as the footer's vibe link when a vibe page
+          // covers exactly these categories; otherwise the filtered list.
+          href: vibePage
+            ? `/${city}/vibe/${vibePage.id}`
+            : `/${city}/cards?date=all&${cats.map((c) => `cat=${encodeURIComponent(c)}`).join('&')}`,
         };
       });
   }, [venues, city]);

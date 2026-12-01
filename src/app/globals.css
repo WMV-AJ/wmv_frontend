@@ -950,3 +950,27 @@
 .wmv-map-moving .maplibregl-popup {
   transition: none !important;
 }
+
+/* The app frame. A phone-width column on small screens; on a wide screen the
+   map fills the window and the list becomes a grid. Fixed children stay
+   inside the frame because it sets a transform. */
+.wmv-phone-frame {
+  width: 100%;
+  max-width: 430px;
+}
+@media (min-width: 1024px) {
+  .wmv-phone-frame.wmv-frame-map { max-width: none; }
+  .wmv-phone-frame.wmv-frame-list { max-width: 1320px; }
+  /* An opened card is a panel down the right side, so the map stays in view. */
+  .wmv-frame-map .wmv-detail-panel {
+    left: auto !important;
+    right: 12px !important;
+    width: 460px;
+  }
+  /* The filter sheet stays sheet-sized instead of spanning the window. */
+  .wmv-filter-sheet {
+    left: calc(50% - 340px) !important;
+    right: auto !important;
+    width: 680px;
+  }
+}

@@ -233,7 +233,7 @@ const MobileMarkerCard: React.FC<MobileMarkerCardProps> = ({
   if (isFullScreen) {
     return (
       <div
-        className="fixed inset-0 z-[60] flex flex-col"
+        className="wmv-detail-panel fixed inset-0 z-[60] flex flex-col"
         style={{ background: 'rgba(10, 10, 26, 0.99)' }}
         onClick={(e) => e.stopPropagation()}
       >
