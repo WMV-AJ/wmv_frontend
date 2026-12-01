@@ -6,7 +6,7 @@
 import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { cleanEventCategories } from '@/lib/clean-categories';
-import { cleanMediaUrl } from '@/lib/media-url';
+import { usableMedia } from '@/lib/media-url';
 import { displayArea } from '@/lib/areas';
 import { isPlausibleEventDate } from '@/lib/event-date';
 import { isMisplacedForeignEvent } from '@/lib/price';
@@ -177,8 +177,14 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
 
     // Transform data but don't deduplicate yet - we need to filter first
     let venues = data?.map((record: any) => {
-      const mediaUrls: string[]  = Array.isArray(record.media_urls)  ? record.media_urls  : [];
-      const mediaTypes: string[] = Array.isArray(record.media_types) ? record.media_types : [];
+      // Stored list first, then the three numbered columns; dead links are
+      // skipped so a surviving later file moves up into the first slot.
+      const listedUrls: unknown[]  = Array.isArray(record.media_urls)  ? record.media_urls  : [];
+      const listedTypes: unknown[] = Array.isArray(record.media_types) ? record.media_types : [];
+      const media = usableMedia(
+        listedUrls.length > 0 ? listedUrls : [record.media_url_1, record.media_url_2, record.media_url_3],
+        listedUrls.length > 0 ? listedTypes : [record.media_type_1, record.media_type_2, record.media_type_3],
+      );
       return {
       venue_id: record.venue_id,
       name: record.venue_name || record.venue_name_original, // Use venue_name (matches events-bulk API), fallback to venue_name_original
@@ -215,10 +221,10 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
       metadata: record.metadata,
       // Only pass the two media URLs we actually render. Dropping the full
       // arrays saves ~180 KB on the wire per response.
-      media_url_1: cleanMediaUrl(mediaUrls[0] ?? record.media_url_1),
-      media_type_1: mediaTypes[0] ?? record.media_type_1 ?? null,
-      media_url_2: cleanMediaUrl(mediaUrls[1] ?? record.media_url_2),
-      media_type_2: mediaTypes[1] ?? record.media_type_2 ?? null,
+      media_url_1: media[0]?.url ?? null,
+      media_type_1: media[0]?.type ?? null,
+      media_url_2: media[1]?.url ?? null,
+      media_type_2: media[1]?.type ?? null,
       deals: record.deals || null,
       scrape_date: record.scrape_date || null,
       swipe_link_url: record.swipe_link_url || null,

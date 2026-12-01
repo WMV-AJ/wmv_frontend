@@ -37,17 +37,49 @@ export function cleanMediaUrl(value: unknown): string | null {
   return url;
 }
 
-const MEDIA_FIELDS = ['media_url_1', 'media_url_2', 'media_url_3'] as const;
+export interface MediaItem {
+  url: string;
+  type: string | null;
+}
 
-/** Clean the media fields of a raw event record; other fields pass through untouched. */
+/**
+ * The usable files of an event, in stored order, each with its type. A dead or
+ * malformed link is skipped rather than left as a gap, so an event whose first
+ * files were lost still shows the one that survives.
+ */
+export function usableMedia(urls: unknown[], types: unknown[]): MediaItem[] {
+  const items: MediaItem[] = [];
+  urls.forEach((value, index) => {
+    const url = cleanMediaUrl(value);
+    if (!url || items.some((item) => item.url === url)) return;
+    const type = types[index];
+    items.push({ url, type: typeof type === 'string' ? type : null });
+  });
+  return items;
+}
+
+const MEDIA_SLOTS = [1, 2, 3] as const;
+
+/**
+ * Clean the media fields of a raw event record; other fields pass through
+ * untouched. The usable files are moved up into the numbered slots in order,
+ * so a page that reads `media_url_1` gets the first file that still loads.
+ */
 export function cleanEventMedia<T>(record: T): T {
   if (!record || typeof record !== 'object') return record;
   const out: Record<string, unknown> = { ...(record as Record<string, unknown>) };
-  for (const field of MEDIA_FIELDS) {
-    if (field in out) out[field] = cleanMediaUrl(out[field]);
-  }
+  const listed = Array.isArray(out.media_urls) && out.media_urls.length > 0;
+  const media = listed
+    ? usableMedia(out.media_urls as unknown[], Array.isArray(out.media_types) ? out.media_types : [])
+    : usableMedia(MEDIA_SLOTS.map((n) => out[`media_url_${n}`]), MEDIA_SLOTS.map((n) => out[`media_type_${n}`]));
+  MEDIA_SLOTS.forEach((n, index) => {
+    const item = media[index];
+    if (`media_url_${n}` in out) out[`media_url_${n}`] = item?.url ?? null;
+    if (item && `media_type_${n}` in out) out[`media_type_${n}`] = item.type ?? out[`media_type_${n}`];
+  });
   if (Array.isArray(out.media_urls)) {
-    out.media_urls = out.media_urls.map(cleanMediaUrl);
+    out.media_urls = media.map((item) => item.url);
+    if (Array.isArray(out.media_types)) out.media_types = media.map((item) => item.type);
   }
   return out as T;
 }
