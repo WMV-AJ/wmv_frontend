@@ -4,6 +4,7 @@ import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/serve
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
 import { cityToday, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
+import { eventPath } from '@/lib/event-link';
 
 // Re-generate at most hourly; event and area sets change through the day.
 export const revalidate = 3600;
@@ -73,7 +74,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     for (const event of events) {
       const updated = event.raw.event_updated_at || event.raw.event_created_at;
       const lastModified = updated && !Number.isNaN(new Date(updated).getTime()) ? new Date(updated) : now;
-      entries.push({ url: `${BASE}/${slug}/event/${event.id}`, lastModified, changeFrequency: 'weekly', priority: 0.5 });
+      entries.push({ url: `${BASE}${eventPath(slug, event.raw) ?? `/${slug}/event/${event.id}`}`, lastModified, changeFrequency: 'weekly', priority: 0.5 });
     }
   }
 

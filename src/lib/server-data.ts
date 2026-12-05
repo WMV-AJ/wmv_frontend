@@ -147,19 +147,47 @@ export async function getCityEvents(city: string): Promise<any[]> {
   }
 }
 
-/** Single event by id. Cached 60s/10min. Null on failure. */
-export async function getEventById(city: string, id: string): Promise<any | null> {
+/** What a link key points at: a published event, one that is no longer listed, or nothing. */
+export type EventLookup =
+  | { status: 'live'; event: any }
+  | { status: 'ended' }
+  | { status: 'unknown' };
+
+class EventMiss extends Error {
+  constructor(readonly kind: 'ended' | 'unknown') {
+    super(`event ${kind}`);
+  }
+}
+
+/**
+ * The event behind a link key — the permanent key or an old number; the
+ * backend follows a number to today's record. Only a published event is
+ * cached (60s/10min), so probing for addresses that do not exist cannot fill
+ * the cache. A backend failure reads as 'unknown'.
+ */
+export async function findEvent(city: string, key: string): Promise<EventLookup> {
   try {
-    return await getCached(`seo:event:${city}:${id}`, 60_000, 10 * 60_000, async () => {
+    const event = await getCached(`seo:event:${city}:${key}`, 60_000, 10 * 60_000, async () => {
       const r = await fetch(
-        `${BACKEND}/api/event/${encodeURIComponent(id)}?city=${encodeURIComponent(city)}`,
+        `${BACKEND}/api/event/${encodeURIComponent(key)}?city=${encodeURIComponent(city)}`,
         { cache: 'no-store' },
       );
+      if (r.status === 410) throw new EventMiss('ended');
+      if (r.status === 404) throw new EventMiss('unknown');
       if (!r.ok) throw new Error(`event upstream ${r.status}`);
       const j = await r.json();
-      return cleanEventRecord(j?.data?.event ?? j?.event ?? j?.data ?? null);
+      const record = cleanEventRecord(j?.data?.event ?? j?.event ?? j?.data ?? null);
+      if (!record) throw new EventMiss('unknown');
+      return record;
     });
-  } catch {
-    return null;
+    return { status: 'live', event };
+  } catch (err) {
+    return err instanceof EventMiss ? { status: err.kind } : { status: 'unknown' };
   }
+}
+
+/** Single published event by link key or number. Null when there is none. */
+export async function getEventById(city: string, id: string): Promise<any | null> {
+  const found = await findEvent(city, id);
+  return found.status === 'live' ? found.event : null;
 }

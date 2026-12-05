@@ -203,6 +203,7 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
       created_at: record.venue_created_at,
       final_instagram: record.venue_final_instagram,
       event_id: record.event_id,
+      event_slug: record.event_slug,
       event_date: record.event_date,
       event_name: record.event_name,
       event_time: record.event_time,

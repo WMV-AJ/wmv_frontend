@@ -7,6 +7,7 @@ interface EventRecord {
   event_date?: string | null;
   id?: number;
   event_id?: number | string | null;
+  event_slug?: string | null;
   venue_id?: number | null;
   venue_name?: string | null;
   event_name?: string | null;
@@ -161,6 +162,7 @@ export async function POST(request: Request) {
 
     const transformed = records.map((r) => ({
       id: r.event_id,
+      event_slug: r.event_slug,
       created_at: r.event_created_at,
       event_date: r.event_date,
       event_time: r.event_time,

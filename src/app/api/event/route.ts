@@ -27,6 +27,10 @@ export async function GET(request: NextRequest) {
       next: { revalidate: 60 },
     });
 
+    if (upstream.status === 410) {
+      // Was an event, no longer listed. The page sends the visitor to the map.
+      return NextResponse.json({ error: 'Event no longer listed', ended: true }, { status: 410 });
+    }
     if (!upstream.ok) {
       const status = upstream.status === 404 ? 404 : 500;
       return NextResponse.json(

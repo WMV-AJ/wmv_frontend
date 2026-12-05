@@ -1,6 +1,7 @@
 // ── schema.org JSON-LD builders ──────────────────────────────────────
 // Server-side only. Consumed by the server page wrappers via <JsonLd/>.
 import { getCityConfig } from '@/config/cities.config';
+import { eventPath } from '@/lib/event-link';
 
 const BASE = 'https://wheresmyvibe.com';
 
@@ -43,7 +44,7 @@ export function buildEventSchema(event: any, city: string, cityDisplayName: stri
     startDate,
     eventStatus: 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
-    url: `${BASE}/${city}/event/${event.event_id ?? event.id}`,
+    url: `${BASE}${eventPath(city, event)}`,
   };
 
   if (event.venue_name || event.venue_lat) {
@@ -109,7 +110,7 @@ export function buildItemListSchema(
       '@type': 'ListItem',
       position: i + 1,
       name: e.event_name || e.venue_name,
-      url: `${BASE}/${city}/event/${e.event_id ?? e.id}`,
+      url: `${BASE}${eventPath(city, e)}`,
     })),
   };
 }

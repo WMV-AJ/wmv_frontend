@@ -51,6 +51,7 @@ interface EventRecord {
   venue_atmosphere: string;
   venue_final_instagram: string;
   event_id: string;
+  event_slug?: string | null;
   event_date: string;
   event_name: string;
   event_time: string;
@@ -75,6 +76,7 @@ interface EventRecord {
 
 interface RelatedEvent {
   event_id: string;
+  event_slug?: string | null;
   event_name: string;
   event_date: string;
   event_time: string;
@@ -183,6 +185,11 @@ export default function EventDetailPage({ initialEvent = null }: EventDetailPage
       if (!initialEvent) setIsLoading(true);
       try {
         const res = await fetch(`/api/event?id=${encodeURIComponent(eventId)}&city=${encodeURIComponent(city)}`);
+        if (res.status === 410) {
+          // No longer listed (it ended while the page was open): the city's map.
+          router.replace(`/${city}/map`);
+          return;
+        }
         if (!res.ok) {
           setError(res.status === 404 ? 'Event not found' : 'Failed to load event');
           return;

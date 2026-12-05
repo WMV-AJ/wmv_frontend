@@ -5,6 +5,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { formatDay, type SeoEvent } from '@/lib/seo-events';
 
+import { eventPath } from '@/lib/event-link';
 const MAX_LISTED = 60;
 
 const ink = 'var(--wmv-ink)';
@@ -50,7 +51,7 @@ export default function ServerEventList({ events, city }: ListProps) {
     <ul style={{ listStyle: 'none', margin: 0, padding: '8px 16px 24px' }}>
       {shown.map((event) => (
         <li key={event.id} style={{ padding: '10px 0', borderBottom: '1px solid var(--wmv-line, rgba(128,128,128,0.2))' }}>
-          <Link href={`/${city}/event/${event.id}`} style={{ color: ink, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
+          <Link href={eventPath(city, event.raw) ?? `/${city}/event/${event.id}`} style={{ color: ink, fontSize: 14, fontWeight: 600, textDecoration: 'none' }}>
             {event.name}
           </Link>
           <div style={{ color: muted, fontSize: 12, marginTop: 2 }}>{detailLine(event)}</div>

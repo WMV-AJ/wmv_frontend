@@ -1,0 +1,42 @@
+// One place that decides what an event's address is.
+//
+// An event's number changes on every daily rebuild, so a link built from it
+// dies within a day. The backend also gives every event a permanent key made
+// of venue, date and a number ("phoenix-palladium-4-dec-2026-1"), and that is
+// what links use. The number stays as the fallback for a record that has no
+// key yet; the event page accepts both and forwards a number to the key.
+
+interface Linkable {
+  event_slug?: unknown;
+  event_id?: unknown;
+  id?: unknown;
+}
+
+const KEY_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const NUMBER_PATTERN = /^\d+$/;
+
+/** True for an old numeric event address. */
+export function isEventNumber(key: string): boolean {
+  return NUMBER_PATTERN.test(key);
+}
+
+/** True for anything the event page should try to look up. */
+export function isEventKey(key: string): boolean {
+  return key.length <= 80 && KEY_PATTERN.test(key);
+}
+
+/** The key to put in a link: the permanent one when the record has it, else its number. */
+export function eventKey(event: Linkable | null | undefined): string | null {
+  if (!event) return null;
+  const slug = typeof event.event_slug === 'string' ? event.event_slug.trim() : '';
+  if (slug && isEventKey(slug)) return slug;
+  const number = event.event_id ?? event.id;
+  if (number == null || number === '') return null;
+  return String(number);
+}
+
+/** `/dubai/event/phoenix-palladium-4-dec-2026-1`, or null when the record cannot be linked. */
+export function eventPath(city: string, event: Linkable | null | undefined): string | null {
+  const key = eventKey(event);
+  return key ? `/${city}/event/${encodeURIComponent(key)}` : null;
+}

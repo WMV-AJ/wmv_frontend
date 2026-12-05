@@ -34,6 +34,7 @@ import {
   NumberedRow,
   RailEndTile,
 } from '@/components/home/HomeParts';
+import { eventPath } from '@/lib/event-link';
 
 // Type, colour and components follow the map tile / list page system
 // (@/components/shared/card-style, @/components/home/*). Fonts: Inter /
@@ -416,7 +417,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
   const openEvent = (e: any, source: string) => {
     if (!e.event_id) return;
     trackEvent('view_event', { event_id: e.event_id, venue_id: e.venue_id, place_id: e.place_id, event_date: e.event_date, source });
-    router.push(`/${city}/event/${e.event_id}`);
+    router.push(eventPath(city, e) ?? `/${city}`);
   };
 
   const goMap = (source: string, query = '') => {
@@ -511,7 +512,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
                   {todayEvents.slice(0, RAIL_LIMIT).map((e) => (
                     <EventTile key={e.event_id || e.venue_id} event={e} width="48%" sizes="(max-width: 430px) 48vw, 206px"
                       liked={liked.has(String(e.event_id))} onLike={e.event_id ? () => toggle(String(e.event_id)) : undefined}
-                      href={e.event_id ? `/${city}/event/${e.event_id}` : undefined}
+                      href={eventPath(city, e) ?? undefined}
                       onOpen={() => openEvent(e, 'today_scroller')} />
                   ))}
                   <RailEndTile width="48%" onMap={() => goMap('today_rail_end', '?date=today')} onList={() => goList('today_rail_end', '?date=today')} />
@@ -557,7 +558,7 @@ export default function CityHome({ serverSummary }: CityHomeProps) {
                     {events.slice(0, RAIL_LIMIT).map((e: any) => (
                       <EventTile key={`${e.venue_id}-${ds}`} event={e} width={180} sizes="(max-width: 430px) 40vw, 172px"
                         liked={liked.has(String(e.event_id))} onLike={e.event_id ? () => toggle(String(e.event_id)) : undefined}
-                        href={e.event_id ? `/${city}/event/${e.event_id}` : undefined}
+                        href={eventPath(city, e) ?? undefined}
                         onOpen={() => openEvent(e, 'weekend_rail')} />
                     ))}
                     <RailEndTile width={180} onMap={() => goMap('weekend_rail_end', `?date=${ds}`)} onList={() => goList('weekend_rail_end', `?date=${ds}`)} />

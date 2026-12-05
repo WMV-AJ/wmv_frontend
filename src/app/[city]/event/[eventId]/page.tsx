@@ -2,10 +2,11 @@
 // schema.org Event JSON-LD. The interactive page lives in
 // ./EventPageClient.tsx ('use client').
 import type { Metadata } from 'next';
-import { notFound } from 'next/navigation';
+import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import EventPageClient from './EventPageClient';
 import JsonLd from '@/components/seo/JsonLd';
-import { getCityDisplayName, getEventById } from '@/lib/server-data';
+import { findEvent, getCityDisplayName, getEventById } from '@/lib/server-data';
+import { eventPath, isEventKey } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
 
 interface Props {
@@ -26,6 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     };
   }
 
+  // The address search engines should keep is the permanent one, whichever
+  // one this request came in on.
+  const canonical = eventPath(city, event) ?? `/${city}/event/${eventId}`;
   const eventName = event.event_name || event.venue_name || 'Event';
   const venuePart = event.venue_name && event.event_name ? ` at ${event.venue_name}` : '';
   const title = `${eventName}${venuePart} — ${cityName} | Where's My Vibe`;
@@ -51,19 +55,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   return {
     title,
     description,
-    alternates: { canonical: `/${city}/event/${eventId}` },
-    openGraph: { title, description, url: `/${city}/event/${eventId}`, type: 'website', images: [ogImage] },
+    alternates: { canonical },
+    openGraph: { title, description, url: canonical, type: 'website', images: [ogImage] },
     twitter: { card: 'summary_large_image', title, description, images: [ogImage] },
   };
 }
 
 export default async function EventPage({ params }: Props) {
   const { city, eventId } = await params;
-  const [event, cityName] = await Promise.all([
-    getEventById(city, eventId),
+  if (!isEventKey(eventId)) notFound();
+  const [found, cityName] = await Promise.all([
+    findEvent(city, eventId),
     getCityDisplayName(city),
   ]);
-  if (!event) notFound();
+  if (found.status === 'unknown') notFound();
+  // A link to an event that is no longer listed (it has passed, or the venue
+  // took it down) goes to the city's map instead of a dead end.
+  if (found.status === 'ended') redirect(`/${city}/map`);
+  const event = found.event;
+  // An old numeric address, or any other spelling, moves to the permanent
+  // one so every event has exactly one address.
+  const canonical = eventPath(city, event);
+  if (canonical && canonical !== `/${city}/event/${eventId}`) permanentRedirect(canonical);
   const schema = buildEventSchema(event, city, cityName);
 
   return (

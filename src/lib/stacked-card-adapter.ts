@@ -41,6 +41,8 @@ export function getCategoryColorForStackedCards(
 export interface SupabaseVenueEvent {
   // Event fields
   event_id?: string;
+  /** Permanent link key (venue-date-number); see lib/event-link.ts. */
+  event_slug?: string | null;
   event_name?: string;
   artist?: string;
   event_time?: string;
@@ -227,6 +229,7 @@ export function transformVenueDataToStackedCards(
     return {
       event: {
         id: venue.event_id || `event-${venue.venue_id}-${index}`,
+        event_slug: venue.event_slug ?? undefined,
         venue_id: venue.venue_id?.toString() || '',
         event_name: selectBestTitle(venue.event_name, venue.artist, venue.name),
         event_subtitle,

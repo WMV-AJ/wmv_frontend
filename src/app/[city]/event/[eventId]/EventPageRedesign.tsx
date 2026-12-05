@@ -48,6 +48,7 @@ import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
 import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/saved-events';
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
+import { eventPath } from '@/lib/event-link';
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
 
 export interface EventRecord {
@@ -65,6 +66,7 @@ export interface EventRecord {
   venue_atmosphere: string;
   venue_final_instagram: string;
   event_id: string;
+  event_slug?: string | null;
   event_date: string;
   event_name: string;
   event_time: string;
@@ -94,6 +96,7 @@ export interface EventRecord {
 
 export interface RelatedEvent {
   event_id: string;
+  event_slug?: string | null;
   event_name: string;
   event_date: string;
   event_time: string;
@@ -781,7 +784,7 @@ export default function EventPageRedesign({
                   return (
                     <Link
                       key={r.event_id}
-                      href={`/${city}/event/${r.event_id}`}
+                      href={eventPath(city, r) ?? `/${city}`}
                       style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${T.lineFaint}`, textDecoration: 'none', color: 'inherit' }}
                     >
                       {/* Thumbnail (as on the old page) */}

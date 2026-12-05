@@ -45,6 +45,7 @@ import type { LucideIcon } from 'lucide-react';
 import './StackedEventCards.css';
 import { displayUrl, formatPhone, toPhoneHref, toSafeUrl } from '@/lib/safe-url';
 
+import { eventPath } from '@/lib/event-link';
 // ===========================================
 // TYPE DEFINITIONS
 // ===========================================
@@ -69,6 +70,7 @@ interface Venue {
 
 interface Event {
   id: string;
+  event_slug?: string;
   venue_id: string;
   event_name: string;
   event_subtitle: string;
@@ -570,7 +572,7 @@ const EventCard: React.FC<EventCardProps> = ({
     <ShareModal
       isOpen={showShareModal}
       onClose={() => setShowShareModal(false)}
-      shareUrl={typeof window !== 'undefined' ? `${window.location.origin}/${city}/event/${event.id}` : `/${city}/event/${event.id}`}
+      shareUrl={`${typeof window !== 'undefined' ? window.location.origin : ''}${eventPath(city, event) ?? `/${city}`}`}
       eventName={event.event_name}
       venueName={venue.venue_name}
       dateLabel={[

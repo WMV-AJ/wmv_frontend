@@ -51,6 +51,7 @@ interface EventRecord {
   venue_atmosphere: string;
   venue_final_instagram: string;
   event_id: string;
+  event_slug?: string | null;
   event_date: string;
   event_name: string;
   event_time: string;
@@ -75,6 +76,7 @@ interface EventRecord {
 
 interface RelatedEvent {
   event_id: string;
+  event_slug?: string | null;
   event_name: string;
   event_date: string;
   event_time: string;

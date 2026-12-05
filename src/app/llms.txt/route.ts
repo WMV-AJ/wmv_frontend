@@ -30,7 +30,7 @@ export async function GET(): Promise<Response> {
     `- ${BASE}/{city}/free-events — events the venue lists as free entry`,
     `- ${BASE}/{city}/vibe/{vibe} — one type of night; vibe is one of: ${vibeIds}`,
     `- ${BASE}/{city}/area/{area} — one neighbourhood, e.g. ${BASE}/dubai/area/dubai-marina`,
-    `- ${BASE}/{city}/event/{id} — one event`,
+    `- ${BASE}/{city}/event/{venue-date-number} — one event (the address does not change from day to day)`,
     `- ${BASE}/{city}/map — the interactive map`,
     `- {city} is one of: ${cities.map((c) => c.slug).join(', ')}`,
     '',

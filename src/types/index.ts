@@ -207,6 +207,7 @@ export interface Final1Record {
   id: number;
   // Event fields
   event_id?: string;
+  event_slug?: string | null;
   instagram_id?: string;
   event_date?: string;
   event_time?: string;
