@@ -2,6 +2,7 @@ import type { MetadataRoute } from 'next';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { isInTown, slugifyArea, townsFor } from '@/lib/areas';
+import { groupVenues, VENUE_INDEX_MIN_EVENTS, venuePath } from '@/lib/seo-venues';
 import { COMPARISONS } from '@/content/compare';
 import {
   addDays, cityToday, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekDates, weekendDates,
@@ -82,6 +83,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       if (perArea.has(town.slug)) continue;
       const count = events.filter((e) => isInTown(town, e.raw?.venue_address)).length;
       entries.push(...listEntry(`${BASE}/${slug}/area/${town.slug}`, count, now, 0.8));
+    }
+
+    // Full lists, and a page per venue with enough on to be worth indexing.
+    // The venue page applies the same count to its own robots tag.
+    const venues = groupVenues(events);
+    entries.push(
+      ...listEntry(`${BASE}/${slug}/events`, events.length, now, 0.7),
+      ...listEntry(`${BASE}/${slug}/venues`, venues.length, now, 0.7),
+    );
+    for (const venue of venues) {
+      if (venue.events.length < VENUE_INDEX_MIN_EVENTS) continue;
+      entries.push({ url: `${BASE}${venuePath(slug, venue.slug)}`, lastModified: now, changeFrequency: 'daily', priority: 0.6 });
     }
 
     // One page per upcoming event. Past events drop out on their own.

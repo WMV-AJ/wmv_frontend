@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
 import { isInTown, townsFor } from '@/lib/areas';
+import { groupVenues } from '@/lib/seo-venues';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
 import {
@@ -67,6 +68,8 @@ export default function CitySummary({ cfg, today, events }: Props) {
         {christmas.length > 0 && (
           <li><Link href={`/${city}/christmas`} style={linkStyle}>Christmas events ({christmas.length})</Link></li>
         )}
+        <li><Link href={`/${city}/events`} style={linkStyle}>All events ({events.length})</Link></li>
+        <li><Link href={`/${city}/venues`} style={linkStyle}>All venues ({groupVenues(events).length})</Link></li>
         {townLinks.map(({ town, count }) => (
           <li key={town.slug}>
             <Link href={`/${city}/area/${town.slug}`} style={linkStyle}>{town.name} ({count})</Link>

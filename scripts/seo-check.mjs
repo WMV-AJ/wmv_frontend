@@ -117,6 +117,20 @@ async function checkCity(city) {
     check(![...links].some((link) => /\/event\/\d+$/.test(link)), `/${city}/${kind} has no numeric event links`);
   }
 
+  // Full lists and a venue page: every venue and event is reachable from the city page.
+  check(home.includes(`href="/${city}/events"`) && home.includes(`href="/${city}/venues"`), `/${city} links the full event and venue lists`);
+  const allEvents = await checkPage(`/${city}/events`, { minText: 300, mustInclude: ["Where's My Vibe"] });
+  if (allEvents) check(new RegExp(`href="/${city}/event/[a-z0-9-]+"`).test(allEvents), `/${city}/events lists events as links in the HTML`);
+  await checkStatus(`/${city}/events?page=9999`, 404);
+  const allVenues = await checkPage(`/${city}/venues`, { minText: 300, mustInclude: ["Where's My Vibe"] });
+  const venuePagePath = allVenues?.match(new RegExp(`href="(/${city}/venue/[a-z0-9-]+)"`))?.[1];
+  check(Boolean(venuePagePath), `/${city}/venues links venue pages`);
+  if (venuePagePath) {
+    const venueHtml = await checkPage(venuePagePath, { minText: 150, types: ['Place'], mustInclude: ["Where's My Vibe"] });
+    if (venueHtml) check(/offers, events/.test(venueHtml.match(/<title>[^<]*/)?.[0] ?? '') === venueHtml.includes('This week at '), `${venuePagePath} says "offers" in the title only when it shows one`);
+  }
+  await checkStatus(`/${city}/venue/not-a-real-venue-zz`, 404);
+
   const vibe = await checkPage(`/${city}/vibe/live`, { minText: 150, mustInclude: ["Where's My Vibe"] });
   if (vibe && !isNoindex(vibe)) {
     check(/href="\/[a-z]+\/event\/[a-z0-9-]+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);

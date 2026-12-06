@@ -49,6 +49,7 @@ import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/sa
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
 import { eventPath } from '@/lib/event-link';
+import { venuePath, venueSlugOf } from '@/lib/seo-venues';
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
 
 export interface EventRecord {
@@ -285,6 +286,7 @@ export default function EventPageRedesign({
   const time = parseTime(event.event_time);
   const isLive = mounted && isEventHappeningNow(time.start, time.end, event.event_date);
   const venueName = event.venue_name_original || event.venue_name || 'Venue';
+  const venueSlug = venueSlugOf(event as { event_slug?: unknown });
   const handle = (event.venue_final_instagram || venueName).replace(/^@/, '').toLowerCase();
 
   const heroUrl = event.media_url_1 || event.media_url_2;
@@ -500,7 +502,9 @@ export default function EventPageRedesign({
                 {/* venue + rating + review count */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
                   <span style={{ fontSize: 13, color: T.inkMuted }}>
-                    at <span style={{ color: T.ink, fontWeight: 600 }}>{venueName}</span>
+                    at {venueSlug
+                      ? <Link href={venuePath(city, venueSlug)} style={{ color: T.ink, fontWeight: 600, textDecoration: 'none' }}>{venueName}</Link>
+                      : <span style={{ color: T.ink, fontWeight: 600 }}>{venueName}</span>}
                   </span>
                   {event.venue_rating > 0 && (
                     <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: 'var(--wmv-raised)', border: '1px solid var(--wmv-line)', whiteSpace: 'nowrap' }}>
