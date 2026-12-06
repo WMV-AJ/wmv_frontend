@@ -150,3 +150,75 @@ export function describeSources(rawEvents: readonly any[]): string {
   if (instagram) return "venues' own Instagram posts";
   return "venues' posts and ticketing sites";
 }
+
+// ── Seasonal lists: New Year's Eve and Christmas ───────────────────────────
+
+export type SeasonKind = 'new-years-eve' | 'christmas';
+
+const NEW_YEAR_NAME = /new\s*year|\bnye\b/i;
+const CHRISTMAS_NAME = /christmas|\bx-?mas\b|\bsanta\b|\bcarols?\b/i;
+/** Names tied to one day ("Christmas Eve dinner"), so a different date on the record is the post's date, not the night's. */
+const DAY_BOUND_NAME = /christmas (eve|day)|boxing day/i;
+
+export interface SeasonalList {
+  /** The year the dates fall in: 2026 for New Year's Eve 2026 into 2027. */
+  year: number;
+  dates: string[];
+  /** Events on the season's own dates, the ones named for it first. */
+  events: SeoEvent[];
+  /** Christmas only: markets, workshops and parties named for it and held before the 24th. */
+  earlier: SeoEvent[];
+}
+
+function namedFirst(events: SeoEvent[], pattern: RegExp): SeoEvent[] {
+  return [...events].sort((a, b) => Number(pattern.test(b.name)) - Number(pattern.test(a.name)) || a.date.localeCompare(b.date));
+}
+
+/**
+ * The season's events out of a city's upcoming list.
+ *
+ * Membership is by date. Venues announce New Year's Eve weeks ahead and about
+ * one in five of those records carries the day it was posted, so a name alone
+ * does not put an event on the 31st; and an event named for the other season
+ * is left off these dates for the same reason.
+ */
+export function seasonalList(kind: SeasonKind, upcomingEvents: SeoEvent[], today: string): SeasonalList {
+  const thisYear = Number(today.slice(0, 4));
+  if (kind === 'new-years-eve') {
+    const date = `${thisYear}-12-31`;
+    const events = upcomingEvents.filter((e) => e.date === date && !CHRISTMAS_NAME.test(e.name));
+    return { year: thisYear, dates: [date], events: namedFirst(events, NEW_YEAR_NAME), earlier: [] };
+  }
+  const year = today > `${thisYear}-12-26` ? thisYear + 1 : thisYear;
+  const dates = [`${year}-12-24`, `${year}-12-25`, `${year}-12-26`];
+  const events = upcomingEvents.filter((e) => dates.includes(e.date) && !NEW_YEAR_NAME.test(e.name));
+  const earlier = upcomingEvents.filter(
+    (e) => e.date < dates[0] && e.date >= `${year}-11-15` && CHRISTMAS_NAME.test(e.name)
+      && !DAY_BOUND_NAME.test(e.name) && !NEW_YEAR_NAME.test(e.name),
+  );
+  return { year, dates, events: namedFirst(events, CHRISTMAS_NAME), earlier };
+}
+
+export interface AreaGroup {
+  /** Null for the events left over once the named areas are taken out. */
+  area: string | null;
+  events: SeoEvent[];
+}
+
+/** Areas holding at least `min` events, largest first, then one group for the rest. */
+export function groupByArea(events: SeoEvent[], min: number): AreaGroup[] {
+  const perArea = new Map<string, SeoEvent[]>();
+  for (const event of events) {
+    if (!event.area) continue;
+    perArea.set(event.area, [...(perArea.get(event.area) ?? []), event]);
+  }
+  const named = [...perArea.entries()]
+    .filter(([, list]) => list.length >= min)
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]));
+  const taken = new Set(named.flatMap(([, list]) => list));
+  const rest = events.filter((event) => !taken.has(event));
+  return [
+    ...named.map(([area, list]): AreaGroup => ({ area, events: list })),
+    ...(rest.length > 0 ? [{ area: null, events: rest }] : []),
+  ];
+}

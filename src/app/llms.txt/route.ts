@@ -28,6 +28,8 @@ export async function GET(): Promise<Response> {
     `- ${BASE}/{city}/tonight — everything on today in that city`,
     `- ${BASE}/{city}/this-weekend — Friday to Sunday`,
     `- ${BASE}/{city}/free-events — events the venue lists as free entry`,
+    `- ${BASE}/{city}/new-years-eve — every event on 31 December`,
+    `- ${BASE}/{city}/christmas — events from 24 to 26 December and Christmas events before then`,
     `- ${BASE}/{city}/vibe/{vibe} — one type of night; vibe is one of: ${vibeIds}`,
     `- ${BASE}/{city}/area/{area} — one neighbourhood, e.g. ${BASE}/dubai/area/dubai-marina`,
     `- ${BASE}/{city}/event/{venue-date-number} — one event (the address does not change from day to day)`,

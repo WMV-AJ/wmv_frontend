@@ -11,7 +11,7 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
 import {
-  cityToday, formatDay, formatLongDate, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates,
+  cityToday, formatDay, formatLongDate, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates,
   type SeoEvent, describeSources } from '@/lib/seo-events';
 import { T } from '@/lib/theme/tokens';
 
@@ -151,6 +151,10 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: allUpcoming.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
+  const seasonal = [
+    { path: 'new-years-eve', label: `New Year parties in ${cfg.displayName}`, count: seasonalList('new-years-eve', allUpcoming, data.today).events.length },
+    { path: 'christmas', label: `Christmas events in ${cfg.displayName}`, count: seasonalList('christmas', allUpcoming, data.today).events.length },
+  ].filter((entry) => entry.count > 0);
   const siblings: Array<{ kind: AnswerKind; label: string }> = [
     { kind: 'tonight', label: `Tonight in ${cfg.displayName}` },
     { kind: 'this-weekend', label: `This weekend in ${cfg.displayName}` },
@@ -174,6 +178,9 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
           {siblings.filter((s) => s.kind !== kind).map((s) => (
             <li key={s.kind}><Link href={`/${city}/${s.kind}`} style={linkStyle}>{s.label}</Link></li>
+          ))}
+          {seasonal.map((entry) => (
+            <li key={entry.path}><Link href={`/${city}/${entry.path}`} style={linkStyle}>{entry.label} ({entry.count})</Link></li>
           ))}
           {vibeLinks.map(({ vibe, count }) => (
             <li key={vibe.id}>

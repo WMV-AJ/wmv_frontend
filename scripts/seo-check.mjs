@@ -96,7 +96,8 @@ function isNoindex(html) {
 async function checkCity(city) {
   console.log(`\n${city}`);
   const home = await checkPage(`/${city}`, { minText: 400 });
-  const eventLink = new RegExp(`href="(/${city}/event/\\d+)"`);
+  // Event addresses are the permanent key (venue-date-number); older builds used the daily number.
+  const eventLink = new RegExp(`href="(/${city}/event/[a-z0-9-]+)"`);
   // A city with nothing on today still has upcoming events on its weekend page.
   const eventPath = home.match(eventLink)?.[1] ?? (await get(`/${city}/this-weekend`)).body.match(eventLink)?.[1];
 
@@ -105,9 +106,20 @@ async function checkCity(city) {
     if (html && !isNoindex(html)) check(jsonLdTypes(html, kind).includes('ItemList'), `/${city}/${kind} has ItemList JSON-LD`);
   }
 
+  // Seasonal pages: every event on the dates is in the HTML, and none of the links is a daily number.
+  for (const kind of ['new-years-eve', 'christmas']) {
+    const html = await checkPage(`/${city}/${kind}`, { minText: 300, types: ['FAQPage'], mustInclude: ["Where's My Vibe"] });
+    if (!html || isNoindex(html)) continue;
+    check(jsonLdTypes(html, kind).includes('ItemList'), `/${city}/${kind} has ItemList JSON-LD`);
+    const claimed = Number(visibleText(html).match(/lists (\d+) /)?.[1]);
+    const links = new Set([...html.matchAll(new RegExp(`href="(/${city}/event/[a-z0-9-]+)"`, 'g'))].map((m) => m[1]));
+    check(links.size >= claimed, `/${city}/${kind} links every event it counts`, `${links.size} links for ${claimed} counted`);
+    check(![...links].some((link) => /\/event\/\d+$/.test(link)), `/${city}/${kind} has no numeric event links`);
+  }
+
   const vibe = await checkPage(`/${city}/vibe/live`, { minText: 150, mustInclude: ["Where's My Vibe"] });
   if (vibe && !isNoindex(vibe)) {
-    check(/href="\/[a-z]+\/event\/\d+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
+    check(/href="\/[a-z]+\/event\/[a-z0-9-]+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
   }
 
   if (eventPath) {

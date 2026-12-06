@@ -41,12 +41,14 @@ function detailLine(event: SeoEvent): string {
 interface ListProps {
   events: SeoEvent[];
   city: string;
+  /** How many to list before "and N more on the map". Seasonal pages list every one. */
+  limit?: number;
 }
 
 /** Plain list of events, each linking to its own page. */
-export default function ServerEventList({ events, city }: ListProps) {
+export default function ServerEventList({ events, city, limit = MAX_LISTED }: ListProps) {
   if (events.length === 0) return null;
-  const shown = events.slice(0, MAX_LISTED);
+  const shown = events.slice(0, limit);
   return (
     <ul style={{ listStyle: 'none', margin: 0, padding: '8px 16px 24px' }}>
       {shown.map((event) => (
