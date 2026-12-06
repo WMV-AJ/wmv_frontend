@@ -4,6 +4,7 @@
 // HTML names no events at all.
 import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
+import { isInTown, townsFor } from '@/lib/areas';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
 import {
@@ -34,6 +35,9 @@ export default function CitySummary({ cfg, today, events }: Props) {
   const nextWeekend = onDates(events, nextWeekendDates(today));
   const newYear = seasonalList('new-years-eve', events, today).events;
   const christmas = seasonalList('christmas', events, today).events;
+  const townLinks = townsFor(city)
+    .map((town) => ({ town, count: events.filter((e) => isInTown(town, e.raw?.venue_address)).length }))
+    .filter((entry) => entry.count > 0);
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: events.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
@@ -63,6 +67,11 @@ export default function CitySummary({ cfg, today, events }: Props) {
         {christmas.length > 0 && (
           <li><Link href={`/${city}/christmas`} style={linkStyle}>Christmas events ({christmas.length})</Link></li>
         )}
+        {townLinks.map(({ town, count }) => (
+          <li key={town.slug}>
+            <Link href={`/${city}/area/${town.slug}`} style={linkStyle}>{town.name} ({count})</Link>
+          </li>
+        ))}
         {vibeLinks.map(({ vibe, count }) => (
           <li key={vibe.id}>
             <Link href={`/${city}/vibe/${vibe.id}`} style={linkStyle}>{vibe.seoNoun} ({count})</Link>

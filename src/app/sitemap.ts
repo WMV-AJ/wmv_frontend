@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
-import { slugifyArea } from '@/lib/areas';
+import { isInTown, slugifyArea, townsFor } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
 import {
   addDays, cityToday, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekDates, weekendDates,
@@ -76,6 +76,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const [areaSlug, count] of perArea) {
       entries.push(...listEntry(`${BASE}/${slug}/area/${areaSlug}`, count, now, 0.7));
+    }
+    // Towns searched by their own name (Noida, Gurgaon), matched on address.
+    for (const town of townsFor(slug)) {
+      if (perArea.has(town.slug)) continue;
+      const count = events.filter((e) => isInTown(town, e.raw?.venue_address)).length;
+      entries.push(...listEntry(`${BASE}/${slug}/area/${town.slug}`, count, now, 0.8));
     }
 
     // One page per upcoming event. Past events drop out on their own.
