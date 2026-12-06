@@ -3,7 +3,9 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
-import { cityToday, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
+import {
+  addDays, cityToday, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekDates, weekendDates,
+} from '@/lib/seo-events';
 import { eventPath } from '@/lib/event-link';
 
 // Re-generate at most hourly; event and area sets change through the day.
@@ -48,7 +50,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${BASE}/${slug}`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
       { url: `${BASE}/${slug}/map`, lastModified: now, changeFrequency: 'daily', priority: 0.6 },
       ...listEntry(`${BASE}/${slug}/tonight`, onDates(events, [today]).length, now, 0.9),
+      ...listEntry(`${BASE}/${slug}/tomorrow`, onDates(events, [addDays(today, 1)]).length, now, 0.8),
       ...listEntry(`${BASE}/${slug}/this-weekend`, onDates(events, weekendDates(today)).length, now, 0.9),
+      ...listEntry(`${BASE}/${slug}/this-week`, onDates(events, weekDates(today)).length, now, 0.8),
+      ...listEntry(`${BASE}/${slug}/next-weekend`, onDates(events, nextWeekendDates(today)).length, now, 0.8),
       ...listEntry(`${BASE}/${slug}/free-events`, events.filter((e) => e.free).length, now, 0.8),
       // Seasonal pages drop out on their own once their dates have passed.
       ...listEntry(`${BASE}/${slug}/new-years-eve`, seasonalList('new-years-eve', events, today).events.length, now, 0.9),

@@ -44,8 +44,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city, areaSlug } = await params;
   const { cfg, areaName, events, sources } = await loadAreaEvents(city, areaSlug);
   const cityName = cfg.displayName;
-  const title = `Things to do in ${areaName}, ${cityName} — tonight & this week | Where's My Vibe`;
-  const description = `Events, brunches and nightlife in ${areaName}, ${cityName} — updated daily from ${sources}.`;
+  const venues = new Set(events.map((e) => e.venue).filter(Boolean)).size;
+  const title = `Things to do in ${areaName}, ${cityName}: events tonight and this weekend | Where's My Vibe`;
+  const description = `What's on in ${areaName}, ${cityName}: parties, live music and comedy at ${venues} venues, with times and entry details taken from ${sources}.`;
 
   return {
     title,
@@ -72,7 +73,7 @@ export default async function AreaListPage({ params }: Props) {
   }
   const itemList = buildItemListSchema(events.map((e) => e.raw), city, `Things to do in ${areaName}`);
   // {count} is filled in by the client so the sentence and the header agree.
-  const answerWithCount = `Where's My Vibe lists {count} things to do in ${areaName}, ${cfg.displayName} from today onward, read from ${sources} and updated on ${formatLongDate(today)}.`;
+  const answerWithCount = `Where's My Vibe lists {count} upcoming events in ${areaName}, ${cfg.displayName}, read from ${sources} and updated on ${formatLongDate(today)}.`;
   const answerEmpty = `Where's My Vibe has nothing listed in ${areaName}, ${cfg.displayName} right now. The list is rebuilt every day from ${sources}.`;
 
   return (

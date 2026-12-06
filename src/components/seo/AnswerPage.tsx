@@ -11,16 +11,21 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
 import {
-  cityToday, formatDay, formatLongDate, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates,
+  addDays, cityToday, formatDay, formatLongDate, formatSpan, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS,
+  toSeoEvents, upcoming, weekDates, weekendDates,
   type SeoEvent, describeSources } from '@/lib/seo-events';
 import { T } from '@/lib/theme/tokens';
 
-export type AnswerKind = 'tonight' | 'this-weekend' | 'free-events';
+export type AnswerKind = 'tonight' | 'tomorrow' | 'this-weekend' | 'this-week' | 'next-weekend' | 'free-events';
 
 interface AnswerData {
   cfg: CityServerConfig;
   today: string;
+  /** The dates the list covers; empty for the free-entry list, which is not tied to a day. */
+  dates: string[];
   events: SeoEvent[];
+  /** Free-entry list only: free nights after this week, shown under the main list. */
+  later: SeoEvent[];
   /** Every upcoming event in the city, for the links to other lists. */
   allUpcoming: SeoEvent[];
 }
@@ -34,56 +39,99 @@ interface AnswerCopy {
   listName: string;
 }
 
+function datesFor(kind: AnswerKind, today: string): string[] {
+  switch (kind) {
+    case 'tonight': return [today];
+    case 'tomorrow': return [addDays(today, 1)];
+    case 'this-weekend': return weekendDates(today);
+    case 'next-weekend': return nextWeekendDates(today);
+    default: return weekDates(today);
+  }
+}
+
 async function loadAnswerData(city: string, kind: AnswerKind): Promise<AnswerData> {
   const [cfg, raw] = await Promise.all([getCityServerConfig(city), getCityEvents(city)]);
   const today = cityToday(cfg);
   const allUpcoming = upcoming(toSeoEvents(raw, cfg), today);
-  const events =
-    kind === 'tonight' ? onDates(allUpcoming, [today])
-    : kind === 'this-weekend' ? onDates(allUpcoming, weekendDates(today))
-    : allUpcoming.filter((e) => e.free);
-  return { cfg, today, events, allUpcoming };
+  const dates = datesFor(kind, today);
+  if (kind === 'free-events') {
+    const free = allUpcoming.filter((e) => e.free);
+    return { cfg, today, dates, events: onDates(free, dates), later: free.filter((e) => !dates.includes(e.date)), allUpcoming };
+  }
+  return { cfg, today, dates, events: onDates(allUpcoming, dates), later: [], allUpcoming };
 }
 
 function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
-  const { cfg, today, events } = data;
+  const { cfg, today, dates, events, later } = data;
   const name = cfg.displayName;
   const count = events.length;
   const venues = new Set(events.map((e) => e.venue).filter(Boolean)).size;
   // Worded from where this city's listings really come from (Delhi is ticketing sites only).
   const from = describeSources(data.allUpcoming.map((e) => e.raw));
   const source = `read from ${from} and updated on ${formatLongDate(today)}`;
+  const span = formatSpan(dates);
+  const brand = "| Where's My Vibe";
 
-  if (kind === 'tonight') {
-    return {
-      heading: `What's on in ${name} tonight`,
-      title: `What's on in ${name} tonight | Where's My Vibe`,
-      description: `Everything on in ${name} today: club nights, live music, brunches, comedy and happy hours, read daily from ${from}.`,
-      answer: `Where's My Vibe lists ${count} things on in ${name} today, ${formatDay(today)}, across ${venues} venues, ${source}.`,
-      empty: `Where's My Vibe has nothing listed in ${name} for today yet. The list is rebuilt every day from ${from}.`,
-      listName: `What's on in ${name} tonight`,
-    };
+  switch (kind) {
+    case 'tonight':
+      return {
+        heading: `What's on in ${name} tonight`,
+        title: `${name} events today and tonight: parties, live music, comedy ${brand}`,
+        description: `What's on in ${name} today, ${formatDay(today)}: parties, gigs, comedy and club nights with times and entry details, taken from ${from}.`,
+        answer: `Where's My Vibe lists ${count} things on in ${name} today, ${formatDay(today)}, across ${venues} venues, ${source}.`,
+        empty: `Where's My Vibe has nothing listed in ${name} for today yet. The list is rebuilt every day from ${from}.`,
+        listName: `What's on in ${name} tonight`,
+      };
+    case 'tomorrow':
+      return {
+        heading: `Events in ${name} tomorrow`,
+        title: `Events in ${name} tomorrow, ${span} ${brand}`,
+        description: `Planning ahead? Every party, gig and show in ${name} tomorrow, ${span}, with times and entry details taken from ${from}.`,
+        answer: `Where's My Vibe lists ${count} events in ${name} tomorrow, ${span}, across ${venues} venues, ${source}.`,
+        empty: `Where's My Vibe has nothing listed in ${name} for tomorrow, ${span}, yet. Venues often announce a night only on the day itself.`,
+        listName: `Events in ${name} tomorrow`,
+      };
+    case 'this-weekend':
+      return {
+        heading: `Things to do in ${name} this weekend`,
+        title: `Events in ${name} this weekend: parties, gigs and things to do ${brand}`,
+        description: `Friday to Sunday in ${name}: club nights, live music, comedy, brunches and markets, listed by day from ${from}.`,
+        answer: `Where's My Vibe lists ${count} events in ${name} this weekend, ${span}, across ${venues} venues, ${source}.`,
+        empty: `Where's My Vibe has nothing listed in ${name} for this weekend yet. Venues usually post their weekend plans from Wednesday.`,
+        listName: `Events in ${name} this weekend`,
+      };
+    case 'next-weekend':
+      return {
+        heading: `Things to do in ${name} next weekend`,
+        title: `Events in ${name} next weekend, ${span} ${brand}`,
+        description: `Next weekend in ${name}, ${span}: club nights, live music, comedy, brunches and markets, listed by day from ${from}.`,
+        answer: `Where's My Vibe lists ${count} events in ${name} next weekend, ${span}, across ${venues} venues, ${source}.`,
+        empty: `Where's My Vibe has nothing listed in ${name} for next weekend, ${span}, yet. Most venues post their plans in the week before.`,
+        listName: `Events in ${name} next weekend`,
+      };
+    case 'this-week':
+      return {
+        heading: `Events in ${name} this week`,
+        title: `Events in ${name} this week: parties, gigs and things to do ${brand}`,
+        description: `The next seven days in ${name}, ${span}: parties, live music, comedy, brunches and markets, listed by day from ${from}.`,
+        answer: `Where's My Vibe lists ${count} events in ${name} over the next seven days, ${span}, across ${venues} venues, ${source}.`,
+        empty: `Where's My Vibe has nothing listed in ${name} for the next seven days yet. The list is rebuilt every day from ${from}.`,
+        listName: `Events in ${name} this week`,
+      };
+    default: {
+      const more = later.length > 0 ? `, and ${later.length} more after that` : '';
+      return {
+        heading: `Free entry events in ${name} this week`,
+        title: `Free events in ${name} this week: free entry clubs, pubs and gigs ${brand}`,
+        description: `Nights in ${name} where the venue itself posted "free entry", listed by day. Check the venue's post for any conditions before you go.`,
+        answer: `Where's My Vibe lists ${count} events in ${name} this week where the venue wrote "free entry"${more}, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
+        empty: later.length > 0
+          ? `Where's My Vibe has no free-entry events in ${name} in the next seven days, and ${later.length} after that, ${source}.`
+          : `Where's My Vibe has no events in ${name} marked as free entry right now. Venues do not always state the price, so the tonight list may still include free nights.`,
+        listName: `Free entry events in ${name}`,
+      };
+    }
   }
-  if (kind === 'this-weekend') {
-    const days = weekendDates(today);
-    const span = days.length > 1 ? `${formatDay(days[0])} to ${formatDay(days[days.length - 1])}` : formatDay(days[0]);
-    return {
-      heading: `What's on in ${name} this weekend`,
-      title: `What's on in ${name} this weekend | Where's My Vibe`,
-      description: `Everything on in ${name} this weekend, Friday to Sunday: club nights, brunches, live music and more, read daily from ${from}.`,
-      answer: `Where's My Vibe lists ${count} things on in ${name} this weekend, ${span}, across ${venues} venues, ${source}.`,
-      empty: `Where's My Vibe has nothing listed in ${name} for this weekend yet. Venues usually post their weekend plans from Wednesday.`,
-      listName: `What's on in ${name} this weekend`,
-    };
-  }
-  return {
-    heading: `Free events in ${name}`,
-    title: `Free events in ${name}: free-entry nights this week | Where's My Vibe`,
-    description: `Events in ${name} that venues list as free entry, read daily from ${from}.`,
-    answer: `Where's My Vibe lists ${count} events in ${name} that the venue describes as free entry, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
-    empty: `Where's My Vibe has no events in ${name} marked as free entry right now. Venues do not always state the price, so the tonight list may still include free nights.`,
-    listName: `Free events in ${name}`,
-  };
 }
 
 function faqFor(kind: AnswerKind, name: string, from: string): Array<{ q: string; a: string }> {
@@ -124,7 +172,7 @@ export async function answerMetadata(city: string, kind: AnswerKind): Promise<Me
     description: copy.description,
     alternates: { canonical: path },
     // A near-empty list is not worth a place in the index.
-    ...(data.events.length < THIN_PAGE_MIN_EVENTS ? { robots: { index: false, follow: true } } : {}),
+    ...(data.events.length + data.later.length < THIN_PAGE_MIN_EVENTS ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: copy.title, description: copy.description, url: path, type: 'website', images: ['/og-image-v2.png'] },
     twitter: { card: 'summary_large_image', title: copy.title, description: copy.description, images: ['/og-image-v2.png'] },
   };
@@ -135,10 +183,10 @@ const subheadStyle = { fontSize: 15, fontWeight: 600, color: T.ink, margin: '0 0
 
 export default async function AnswerPage({ city, kind }: { city: string; kind: AnswerKind }) {
   const data = await loadAnswerData(city, kind);
-  const { cfg, events, allUpcoming } = data;
+  const { cfg, events, later, allUpcoming } = data;
   const copy = copyFor(kind, data);
   const faq = faqFor(kind, cfg.displayName, describeSources(allUpcoming.map((e) => e.raw)));
-  const itemList = buildItemListSchema(events.map((e) => e.raw), city, copy.listName);
+  const itemList = buildItemListSchema([...events, ...later].map((e) => e.raw), city, copy.listName);
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -157,7 +205,10 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
   ].filter((entry) => entry.count > 0);
   const siblings: Array<{ kind: AnswerKind; label: string }> = [
     { kind: 'tonight', label: `Tonight in ${cfg.displayName}` },
+    { kind: 'tomorrow', label: `Tomorrow in ${cfg.displayName}` },
     { kind: 'this-weekend', label: `This weekend in ${cfg.displayName}` },
+    { kind: 'this-week', label: `This week in ${cfg.displayName}` },
+    { kind: 'next-weekend', label: `Next weekend in ${cfg.displayName}` },
     { kind: 'free-events', label: `Free events in ${cfg.displayName}` },
   ];
 
@@ -172,6 +223,12 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
       </SeoIntro>
 
       <ServerEventList events={events} city={city} />
+      {later.length > 0 && (
+        <section>
+          <h2 style={{ ...subheadStyle, margin: 0, padding: '4px 16px 0' }}>Free entry in {cfg.displayName} after this week</h2>
+          <ServerEventList events={later} city={city} />
+        </section>
+      )}
 
       <section style={{ padding: '8px 16px 16px' }}>
         <h2 style={subheadStyle}>More in {cfg.displayName}</h2>

@@ -101,7 +101,7 @@ async function checkCity(city) {
   // A city with nothing on today still has upcoming events on its weekend page.
   const eventPath = home.match(eventLink)?.[1] ?? (await get(`/${city}/this-weekend`)).body.match(eventLink)?.[1];
 
-  for (const kind of ['tonight', 'this-weekend', 'free-events']) {
+  for (const kind of ['tonight', 'tomorrow', 'this-weekend', 'this-week', 'next-weekend', 'free-events']) {
     const html = await checkPage(`/${city}/${kind}`, { minText: 300, types: ['FAQPage'], mustInclude: ["Where's My Vibe"] });
     if (html && !isNoindex(html)) check(jsonLdTypes(html, kind).includes('ItemList'), `/${city}/${kind} has ItemList JSON-LD`);
   }

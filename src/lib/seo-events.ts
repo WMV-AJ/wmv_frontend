@@ -32,7 +32,7 @@ export function cityToday(cfg: CityServerConfig, now: Date = new Date()): string
   return new Date(now.getTime() + cfg.utcOffsetHours * 60 * 60 * 1000).toISOString().slice(0, 10);
 }
 
-function addDays(date: string, days: number): string {
+export function addDays(date: string, days: number): string {
   return new Date(new Date(`${date}T00:00:00Z`).getTime() + days * DAY_MS).toISOString().slice(0, 10);
 }
 
@@ -43,6 +43,32 @@ export function weekendDates(today: string): string[] {
   if (weekday === 6) return [today, addDays(today, 1)];
   const friday = addDays(today, 5 - weekday);
   return [friday, addDays(friday, 1), addDays(friday, 2)];
+}
+
+/** Friday to Sunday of the weekend after `weekendDates(today)`. */
+export function nextWeekendDates(today: string): string[] {
+  const weekday = new Date(`${today}T00:00:00Z`).getUTCDay();
+  // The Friday this weekend started (or starts) on; Sunday counts as the end of its own weekend.
+  const thisFriday = addDays(today, weekday === 0 ? -2 : 5 - weekday);
+  const friday = addDays(thisFriday, 7);
+  return [friday, addDays(friday, 1), addDays(friday, 2)];
+}
+
+/** Today and the six days after it. */
+export function weekDates(today: string): string[] {
+  return Array.from({ length: 7 }, (_, i) => addDays(today, i));
+}
+
+/** "Sat 21 Nov to Sun 22 Nov", or one day when the list has one. */
+export function formatSpan(dates: readonly string[]): string {
+  return dates.length > 1 ? `${formatDay(dates[0])} to ${formatDay(dates[dates.length - 1])}` : formatDay(dates[0]);
+}
+
+/** The name people search a city by, where it differs from the one we display. */
+const SEARCH_NAMES: Readonly<Record<string, string>> = { delhi: 'Delhi NCR' };
+
+export function searchName(cfg: CityServerConfig): string {
+  return SEARCH_NAMES[cfg.slug] ?? cfg.displayName;
 }
 
 function cleanText(value: unknown): string | null {

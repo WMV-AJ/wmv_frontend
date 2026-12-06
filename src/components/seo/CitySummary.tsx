@@ -6,7 +6,9 @@ import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
-import { formatLongDate, onDates, seasonalList, weekendDates, type SeoEvent, describeSources } from '@/lib/seo-events';
+import {
+  addDays, describeSources, formatLongDate, nextWeekendDates, onDates, seasonalList, weekDates, weekendDates, type SeoEvent,
+} from '@/lib/seo-events';
 
 const TODAY_LIST_LIMIT = 20;
 
@@ -26,6 +28,10 @@ export default function CitySummary({ cfg, today, events }: Props) {
   const tonight = onDates(events, [today]);
   const weekend = onDates(events, weekendDates(today));
   const free = events.filter((e) => e.free);
+  const venues = new Set(events.map((e) => e.venue).filter(Boolean)).size;
+  const tomorrow = onDates(events, [addDays(today, 1)]);
+  const week = onDates(events, weekDates(today));
+  const nextWeekend = onDates(events, nextWeekendDates(today));
   const newYear = seasonalList('new-years-eve', events, today).events;
   const christmas = seasonalList('christmas', events, today).events;
   const vibeLinks = VIBES_DATA
@@ -35,15 +41,19 @@ export default function CitySummary({ cfg, today, events }: Props) {
   return (
     <section style={{ padding: '28px 16px 8px' }}>
       <h2 style={{ fontSize: 17, fontWeight: 600, color: ink, margin: 0 }}>
-        What&rsquo;s on in {cfg.displayName} today
+        Events and things to do in {cfg.displayName}
       </h2>
       <p style={{ fontSize: 13, lineHeight: 1.5, color: muted, margin: '6px 0 12px' }}>
-        Where&rsquo;s My Vibe lists {tonight.length} things on in {cfg.displayName} today and {events.length} from
-        today onward, read from {describeSources(events.map((e) => e.raw))} and updated on {formatLongDate(today)}.
+        Where&rsquo;s My Vibe lists {events.length} upcoming events in {cfg.displayName} across {venues} venues,
+        {tonight.length} of them today, read from {describeSources(events.map((e) => e.raw))} and updated
+        on {formatLongDate(today)}.
       </p>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
         <li><Link href={`/${city}/tonight`} style={linkStyle}>Tonight ({tonight.length})</Link></li>
+        <li><Link href={`/${city}/tomorrow`} style={linkStyle}>Tomorrow ({tomorrow.length})</Link></li>
         <li><Link href={`/${city}/this-weekend`} style={linkStyle}>This weekend ({weekend.length})</Link></li>
+        <li><Link href={`/${city}/this-week`} style={linkStyle}>This week ({week.length})</Link></li>
+        <li><Link href={`/${city}/next-weekend`} style={linkStyle}>Next weekend ({nextWeekend.length})</Link></li>
         {free.length > 0 && (
           <li><Link href={`/${city}/free-events`} style={linkStyle}>Free entry ({free.length})</Link></li>
         )}

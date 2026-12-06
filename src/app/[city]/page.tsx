@@ -8,7 +8,7 @@ import CitySummary from '@/components/seo/CitySummary';
 import JsonLd from '@/components/seo/JsonLd';
 import { getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
-import { cityToday, onDates, toSeoEvents, upcoming } from '@/lib/seo-events';
+import { cityToday, onDates, searchName, toSeoEvents, upcoming } from '@/lib/seo-events';
 
 interface Props {
   params: Promise<{ city: string }>;
@@ -16,9 +16,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city } = await params;
-  const { displayName: name } = await getCityServerConfig(city);
-  const title = `Where's My Vibe — What's on tonight in ${name}`;
-  const description = `What's on in ${name}, read daily from venues' posts and ticketing sites and put on one map. Happy hours, club nights, live music, comedy and food deals. Free, no app.`;
+  // "Delhi NCR" in the title: Gurgaon and Noida are searched under that name.
+  const name = searchName(await getCityServerConfig(city));
+  const title = `Events in ${name} today and this weekend: things to do near you | Where's My Vibe`;
+  const description = `Parties, live music, comedy, markets and brunches in ${name}, gathered from venues' posts and ticketing sites. Pick a day and see what's on near you. Free to use, no app needed.`;
 
   return {
     title,
