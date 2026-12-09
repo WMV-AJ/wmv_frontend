@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import MarketingShell from '@/components/marketing/MarketingShell';
 import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
+import JsonLd from '@/components/seo/JsonLd';
+import { buildItemListSchema } from '@/lib/seo-schema';
 import { getCityEvents, getCityServerConfig, isKnownCity, type CityServerConfig } from '@/lib/server-data';
 import { cityToday, formatDay, formatLongDate, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, type SeoEvent } from '@/lib/seo-events';
 import { T } from '@/lib/theme/tokens';
@@ -80,9 +82,11 @@ export default async function EventsPage({ params, searchParams }: Props) {
   const answer = all.length > 0
     ? `Where's My Vibe lists ${all.length} upcoming events in ${cityName} across ${venues} venues, updated on ${formatLongDate(today)}.${pages > 1 ? range : ''}`
     : `Where's My Vibe has no upcoming events listed in ${cityName} right now. The list is rebuilt every day.`;
+  const itemList = buildItemListSchema(shown.map((e) => e.raw), city, `Upcoming events in ${cityName}`);
 
   return (
     <MarketingShell>
+      {itemList && <JsonLd data={itemList} />}
       <SeoIntro heading={`All upcoming events in ${cityName}`} answer={answer}>
         <p style={{ margin: '10px 0 0' }}>
           <Link href={`/${city}/venues`} style={linkStyle}>Every venue in {cityName}</Link>

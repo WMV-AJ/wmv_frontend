@@ -8,6 +8,7 @@ import { SeoIntro } from '@/components/seo/ServerEventList';
 import { getCityEvents, getCityServerConfig, isKnownCity, type CityServerConfig } from '@/lib/server-data';
 import { cityToday, formatLongDate, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming } from '@/lib/seo-events';
 import { groupVenues, venuePath, type SeoVenue } from '@/lib/seo-venues';
+import JsonLd from '@/components/seo/JsonLd';
 import { T } from '@/lib/theme/tokens';
 
 interface Props {
@@ -48,6 +49,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
+const SITE = 'https://wheresmyvibe.com';
+/** Venue pages listed in the page's ItemList; the page itself links every one. */
+const LISTED_VENUES = 100;
+
+/** ItemList of the venue pages, A to Z, for search engines and assistants. */
+function venueListSchema(venues: readonly SeoVenue[], city: string, cityName: string): Record<string, unknown> | null {
+  const items = venues.slice(0, LISTED_VENUES);
+  if (items.length === 0) return null;
+  return {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    name: `Venues in ${cityName} with something on`,
+    numberOfItems: items.length,
+    itemListElement: items.map((venue, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      name: venue.name,
+      url: `${SITE}${venuePath(city, venue.slug)}`,
+    })),
+  };
+}
+
 function byArea(venues: SeoVenue[]): Array<{ area: string; venues: SeoVenue[] }> {
   const groups = new Map<string, SeoVenue[]>();
   for (const venue of venues) {
@@ -69,8 +92,11 @@ export default async function VenuesPage({ params }: Props) {
     ? `Where's My Vibe lists ${venues.length} venues in ${cityName} with ${eventCount} upcoming events between them, updated on ${formatLongDate(today)}.`
     : `Where's My Vibe has no venues with upcoming events in ${cityName} right now. The list is rebuilt every day.`;
 
+  const itemList = venueListSchema(venues, city, cityName);
+
   return (
     <MarketingShell>
+      {itemList && <JsonLd data={itemList} />}
       <SeoIntro heading={`Every venue in ${cityName} with something on`} answer={answer}>
         <p style={{ margin: '10px 0 0' }}>
           <Link href={`/${city}/events`} style={{ color: T.ink, fontSize: 13, textDecoration: 'underline' }}>

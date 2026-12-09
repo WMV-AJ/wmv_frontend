@@ -122,29 +122,105 @@ function parseDeals(raw: unknown): Array<Record<string, unknown>> {
   }
 }
 
-/** "6:00 PM - 8:00 PM", "6pm - 8pm" and "6-8pm" are one time slot written three ways. */
-function timingKey(timing: string | null): string {
-  return (timing ?? '').toLowerCase().replace(/:00/g, '').replace(/\bto\b|[–—]/g, '-').replace(/[ap]\.?m\.?|\s/g, '');
+// Words that change the wording of an offer but not the offer.
+const FILLER = new Set([
+  'a', 'an', 'and', 'the', 'for', 'from', 'to', 'of', 'on', 'at', 'in', 'with', 'is', 'are', 'all',
+  'available', 'charge', 'only', 'per', 'each', 'our', 'your', 'get', 'enjoy',
+]);
+
+const MONTH_WORD = /^(jan(uary)?|feb(ruary)?|mar(ch)?|apr(il)?|may|june?|july?|aug(ust)?|sept?(ember)?|oct(ober)?|nov(ember)?|dec(ember)?)$/;
+const DAY_WORD = /^(mon|tue|tues|wed|thu|thur|thurs|fri|sat|sun)(day)?s?$|^(monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?$/;
+
+/** "December" and "Dec" are one word, "Fridays" and "Fri" another. */
+function calendarWord(word: string): string {
+  if (MONTH_WORD.test(word)) return word.slice(0, 3);
+  if (DAY_WORD.test(word)) return word.slice(0, 3);
+  return word;
 }
 
-/** Offers the venue posted with the given events, grouped under the names people search by. */
+/** Lower-case words with ordinals, thousands commas, ":00" and punctuation gone. */
+function offerWords(value: string): string[] {
+  return value
+    .toLowerCase()
+    .replace(/(\d),(\d{3})/g, '$1$2')
+    .replace(/:00\b/g, '')
+    .replace(/(\d+)(st|nd|rd|th)\b/g, '$1')
+    .replace(/(\d)\s*(am|pm)\b/g, '$1 $2')
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean)
+    .map(calendarWord);
+}
+
+/** The days and times an offer is for, whatever the wording: "6:00 PM - 8:00 PM" = "6pm-8pm" = "6-8pm". */
+function timingKey(timing: string | null): string {
+  const words = offerWords(timing ?? '').filter((word) => !FILLER.has(word) && word !== 'pm' && word !== 'am');
+  return [...new Set(words)].sort().join(' ');
+}
+
+function sameNumbers(a: readonly string[], b: readonly string[]): boolean {
+  const numbers = (words: readonly string[]) => [...new Set(words.filter((w) => /^\d+$/.test(w)))].sort().join(' ');
+  return numbers(a) === numbers(b);
+}
+
+/**
+ * True when two descriptions are one offer worded twice: the same numbers
+ * (prices, dates, times) and the shorter one's words all but contained in the
+ * longer one's. "Full cover: ₹500 members • ₹1,000 guests" and "Full cover
+ * charge: ₹500 for Members, ₹1,000 for Guests" match; ₹500 and ₹700 never do.
+ */
+function sameOffer(a: string, b: string): boolean {
+  const wordsA = offerWords(a);
+  const wordsB = offerWords(b);
+  if (!sameNumbers(wordsA, wordsB)) return false;
+  const setA = new Set(wordsA.filter((w) => !FILLER.has(w)));
+  const setB = new Set(wordsB.filter((w) => !FILLER.has(w)));
+  const [small, large] = setA.size <= setB.size ? [setA, setB] : [setB, setA];
+  if (small.size < 2) return small.size === large.size && [...small].every((w) => large.has(w));
+  const shared = [...small].filter((w) => large.has(w)).length;
+  return shared / small.size >= 0.85;
+}
+
+/** Same days and times, or one of the two posts gave none. */
+function sameTiming(a: string | null, b: string | null): boolean {
+  const keyA = timingKey(a);
+  const keyB = timingKey(b);
+  return !keyA || !keyB || keyA === keyB;
+}
+
+interface OfferEntry extends VenueOffer {
+  heading: string;
+}
+
+/**
+ * Offers the venue posted with the given events, grouped under the names
+ * people search by. A venue often posts one offer several times in different
+ * words ("Free trials from 1st to 31st December", "... available from 1st to
+ * 31st December"); those show once, in the longest wording, under the most
+ * specific heading. Offers for different days or times are never merged.
+ */
 export function venueOffers(events: readonly SeoEvent[]): OfferGroup[] {
-  const groups = new Map<string, VenueOffer[]>();
-  const seen = new Set<string>();
+  const entries: OfferEntry[] = [];
   for (const event of events) {
     for (const deal of parseDeals(event.raw?.deals)) {
       const description = text(deal.description);
       if (!description) continue;
       const timing = text(deal.timing);
       const heading = OFFER_HEADINGS.find(([type]) => type === deal.type)?.[1] ?? OTHER_OFFERS;
-      const key = `${heading}|${description}|${timingKey(timing)}`.toLowerCase();
-      if (seen.has(key)) continue;
-      seen.add(key);
-      groups.set(heading, [...(groups.get(heading) ?? []), { description, timing }]);
+      const twin = entries.find((entry) => sameTiming(entry.timing, timing) && sameOffer(entry.description, description));
+      if (!twin) {
+        entries.push({ heading, description, timing });
+        continue;
+      }
+      if (description.length > twin.description.length) twin.description = description;
+      twin.timing ??= timing;
+      if (twin.heading === OTHER_OFFERS) twin.heading = heading;
     }
   }
   const order = [...new Set(OFFER_HEADINGS.map(([, heading]) => heading)), OTHER_OFFERS];
   return order
-    .filter((heading) => groups.has(heading))
-    .map((heading) => ({ heading, offers: groups.get(heading) ?? [] }));
+    .map((heading) => ({
+      heading,
+      offers: entries.filter((entry) => entry.heading === heading).map(({ description, timing }) => ({ description, timing })),
+    }))
+    .filter((group) => group.offers.length > 0);
 }
