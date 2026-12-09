@@ -158,7 +158,7 @@ export default function BlogMarkdown({ markdown }: { markdown: string }) {
           case 'ol': {
             const Tag = block.kind;
             return (
-              <Tag key={k} style={{ ...body, paddingLeft: 20 }}>
+              <Tag key={k} style={{ ...body, paddingLeft: 20, listStyle: block.kind === 'ol' ? 'decimal' : 'disc' }}>
                 {block.items.map((item, i) => <li key={i} style={{ marginBottom: 6 }}>{inline(item, `${k}-${i}`)}</li>)}
               </Tag>
             );
