@@ -37,7 +37,7 @@ export default function CitySummary({ cfg, today, events }: Props) {
         Events and things to do in {cfg.displayName}
       </h2>
       <p style={{ fontSize: 13, lineHeight: 1.5, color: muted, margin: '6px 0 12px' }}>
-        Where&rsquo;s My Vibe lists {events.length} upcoming events in {cfg.displayName} across {venueCount} venues,
+        Where&rsquo;s My Vibe lists {events.length} upcoming events in {cfg.displayName} across {venueCount} venues,{' '}
         {tonight.length} of them today, read from {describeSources(events.map((e) => e.raw))} and updated
         on {formatLongDate(today)}.
       </p>
