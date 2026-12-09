@@ -595,7 +595,7 @@ export default function EventPageRedesign({
                             </a>
                           )}
                           {eventSiteUrl && (
-                            <a href={eventSiteUrl} target="_blank" rel="noopener noreferrer" className={`${H4_LABEL} inline-flex items-center gap-1 min-w-0`} style={{ color: LINK, textDecoration: 'none' }}>
+                            <a href={eventSiteUrl} target="_blank" rel="noopener noreferrer" className="text-[12px] font-medium inline-flex items-center gap-1 min-w-0 max-w-full" style={{ color: LINK, textDecoration: 'none' }}>
                               <Globe className="w-3 h-3 flex-shrink-0" /><span className="truncate">{displayUrl(eventSiteUrl)}</span>
                             </a>
                           )}
