@@ -86,10 +86,14 @@ interface StackedCardsListPageProps {
   serverList?: React.ReactNode;
   /** Categories this page is about; a matching card shows that tag. */
   highlightCategories?: readonly string[];
+  /** Filters under the header (category chips, day strip); stays put while the cards scroll. */
+  toolbar?: React.ReactNode;
+  /** Server-rendered text shown after the cards (intro copy moved below the list, links, questions). */
+  outro?: React.ReactNode;
 }
 
 export default function StackedCardsListPage({
-  city, header, cards, isLoading, emptyState, mastheadFrom = 'list', intro, serverList, highlightCategories,
+  city, header, cards, isLoading, emptyState, mastheadFrom = 'list', intro, serverList, highlightCategories, toolbar, outro,
 }: StackedCardsListPageProps) {
   // Size the shell to the *actual visible* viewport (not 100vh / inset:0) so on
   // mobile the bottom sits at the real visible bottom, not behind the toolbar.
@@ -182,6 +186,7 @@ export default function StackedCardsListPage({
           <div style={{ flexShrink: 0 }}>
             <HomeMasthead city={city} from={mastheadFrom} />
             {header}
+            {!isLoading && toolbar}
           </div>
 
           {/* Scroll area — ONLY the cards scroll */}
@@ -210,6 +215,7 @@ export default function StackedCardsListPage({
                 <StackedEventCards cards={cards} getCategoryColor={getCategoryColorForStackedCards} highlightCategories={highlightCategories} />
               </div>
             )}
+            {outro}
           </div>
         </div>
       </main>

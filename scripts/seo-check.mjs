@@ -8,6 +8,8 @@
 //
 // Exits 1 if any check fails.
 
+import { readFileSync } from 'node:fs';
+
 const BASE = (process.argv[2] || 'https://wheresmyvibe.com').replace(/\/$/, '');
 const CANONICAL_HOST = 'https://wheresmyvibe.com';
 const CRAWLER_UA = 'Mozilla/5.0 (compatible; Googlebot/2.1; +http://www.google.com/bot.html)';
@@ -19,6 +21,12 @@ const HEAD_CHECK_AGENTS = {
   browser: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130.0 Safari/537.36',
 };
 const CITIES = ['dubai', 'bangalore', 'mumbai', 'delhi'];
+// Page groups that are switched on in this checkout (src/lib/live-pages/*.ts);
+// a group that is off has no pages to check.
+const LIVE = Object.fromEntries(['seasonal', 'more-lists', 'venues', 'towns'].map((name) => [
+  name,
+  /=\s*true\s*;/.test(readFileSync(new URL(`../src/lib/live-pages/${name}.ts`, import.meta.url), 'utf8')),
+]));
 const SITEMAP_SAMPLE = 12;
 
 const failures = [];
@@ -96,18 +104,57 @@ function isNoindex(html) {
 async function checkCity(city) {
   console.log(`\n${city}`);
   const home = await checkPage(`/${city}`, { minText: 400 });
-  const eventLink = new RegExp(`href="(/${city}/event/\\d+)"`);
+  // Event addresses are the permanent key (venue-date-number); older builds used the daily number.
+  const eventLink = new RegExp(`href="(/${city}/event/[a-z0-9-]+)"`);
   // A city with nothing on today still has upcoming events on its weekend page.
   const eventPath = home.match(eventLink)?.[1] ?? (await get(`/${city}/this-weekend`)).body.match(eventLink)?.[1];
 
-  for (const kind of ['tonight', 'this-weekend', 'free-events']) {
+  const lists = ['tonight', 'this-weekend', 'free-events', ...(LIVE['more-lists'] ? ['tomorrow', 'this-week', 'next-weekend'] : [])];
+  for (const kind of lists) {
     const html = await checkPage(`/${city}/${kind}`, { minText: 300, types: ['FAQPage'], mustInclude: ["Where's My Vibe"] });
     if (html && !isNoindex(html)) check(jsonLdTypes(html, kind).includes('ItemList'), `/${city}/${kind} has ItemList JSON-LD`);
   }
 
+  // Seasonal pages: every event on the dates is in the HTML, and none of the links is a daily number.
+  for (const kind of LIVE.seasonal ? ['new-years-eve', 'christmas'] : []) {
+    const html = await checkPage(`/${city}/${kind}`, { minText: 300, types: ['FAQPage'], mustInclude: ["Where's My Vibe"] });
+    if (!html || isNoindex(html)) continue;
+    check(jsonLdTypes(html, kind).includes('ItemList'), `/${city}/${kind} has ItemList JSON-LD`);
+    const claimed = Number(visibleText(html).match(/lists (\d+) /)?.[1]);
+    const links = new Set([...html.matchAll(new RegExp(`href="(/${city}/event/[a-z0-9-]+)"`, 'g'))].map((m) => m[1]));
+    check(links.size >= claimed, `/${city}/${kind} links every event it counts`, `${links.size} links for ${claimed} counted`);
+    check(![...links].some((link) => /\/event\/\d+$/.test(link)), `/${city}/${kind} has no numeric event links`);
+  }
+
+  // Full event list: every event is reachable from the city page.
+  if (LIVE['more-lists']) {
+    check(home.includes(`href="/${city}/events"`), `/${city} links the full event list`);
+    const allEvents = await checkPage(`/${city}/events`, { minText: 300, mustInclude: ["Where's My Vibe"] });
+    if (allEvents) check(new RegExp(`href="/${city}/event/[a-z0-9-]+"`).test(allEvents), `/${city}/events lists events as links in the HTML`);
+    await checkStatus(`/${city}/events?page=9999`, 404);
+  }
+
+  // Venue list and a venue page: every venue is reachable from the city page.
+  if (LIVE.venues) {
+    check(home.includes(`href="/${city}/venues"`), `/${city} links the full venue list`);
+    const allVenues = await checkPage(`/${city}/venues`, { minText: 300, mustInclude: ["Where's My Vibe"] });
+    const venuePagePath = allVenues?.match(new RegExp(`href="(/${city}/venue/[a-z0-9-]+)"`))?.[1];
+    check(Boolean(venuePagePath), `/${city}/venues links venue pages`);
+    if (venuePagePath) {
+      const venueHtml = await checkPage(venuePagePath, { minText: 150, types: ['Place'], mustInclude: ["Where's My Vibe"] });
+      if (venueHtml) check(/offers, events/.test(venueHtml.match(/<title>[^<]*/)?.[0] ?? '') === venueHtml.includes('This week at '), `${venuePagePath} says "offers" in the title only when it shows one`);
+    }
+    await checkStatus(`/${city}/venue/not-a-real-venue-zz`, 404);
+  }
+
+  // Towns searched by their own name (Delhi: Gurgaon, Noida).
+  if (LIVE.towns && city === 'delhi') {
+    for (const town of ['gurgaon', 'noida']) await checkPage(`/${city}/area/${town}`, { minText: 150 });
+  }
+
   const vibe = await checkPage(`/${city}/vibe/live`, { minText: 150, mustInclude: ["Where's My Vibe"] });
   if (vibe && !isNoindex(vibe)) {
-    check(/href="\/[a-z]+\/event\/\d+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
+    check(/href="\/[a-z]+\/event\/[a-z0-9-]+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
   }
 
   if (eventPath) {

@@ -11,16 +11,23 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
 import {
-  cityToday, formatDay, formatLongDate, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates,
+  addDays, cityToday, formatDay, formatLongDate, formatSpan, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS,
+  toSeoEvents, upcoming, weekDates, weekendDates,
   type SeoEvent, describeSources } from '@/lib/seo-events';
 import { T } from '@/lib/theme/tokens';
+import { MORE_LISTS_LIVE } from '@/lib/live-pages/more-lists';
+import { SEASONAL_PAGES_LIVE } from '@/lib/live-pages/seasonal';
 
-export type AnswerKind = 'tonight' | 'this-weekend' | 'free-events';
+export type AnswerKind = 'tonight' | 'tomorrow' | 'this-weekend' | 'this-week' | 'next-weekend' | 'free-events';
 
 interface AnswerData {
   cfg: CityServerConfig;
   today: string;
+  /** The dates the list covers; empty for the free-entry list, which is not tied to a day. */
+  dates: string[];
   events: SeoEvent[];
+  /** Free-entry list only: free nights after this week, shown under the main list. */
+  later: SeoEvent[];
   /** Every upcoming event in the city, for the links to other lists. */
   allUpcoming: SeoEvent[];
 }
@@ -34,15 +41,26 @@ interface AnswerCopy {
   listName: string;
 }
 
+function datesFor(kind: AnswerKind, today: string): string[] {
+  switch (kind) {
+    case 'tonight': return [today];
+    case 'tomorrow': return [addDays(today, 1)];
+    case 'this-weekend': return weekendDates(today);
+    case 'next-weekend': return nextWeekendDates(today);
+    case 'this-week': return weekDates(today);
+    default: return [];
+  }
+}
+
 async function loadAnswerData(city: string, kind: AnswerKind): Promise<AnswerData> {
   const [cfg, raw] = await Promise.all([getCityServerConfig(city), getCityEvents(city)]);
   const today = cityToday(cfg);
   const allUpcoming = upcoming(toSeoEvents(raw, cfg), today);
-  const events =
-    kind === 'tonight' ? onDates(allUpcoming, [today])
-    : kind === 'this-weekend' ? onDates(allUpcoming, weekendDates(today))
-    : allUpcoming.filter((e) => e.free);
-  return { cfg, today, events, allUpcoming };
+  const dates = datesFor(kind, today);
+  if (kind === 'free-events') {
+    return { cfg, today, dates, events: allUpcoming.filter((e) => e.free), later: [], allUpcoming };
+  }
+  return { cfg, today, dates, events: onDates(allUpcoming, dates), later: [], allUpcoming };
 }
 
 function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
@@ -53,7 +71,39 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   // Worded from where this city's listings really come from (Delhi is ticketing sites only).
   const from = describeSources(data.allUpcoming.map((e) => e.raw));
   const source = `read from ${from} and updated on ${formatLongDate(today)}`;
+  const span = formatSpan(data.dates);
+  const brand = "| Where's My Vibe";
 
+  if (kind === 'tomorrow') {
+    return {
+      heading: `Events in ${name} tomorrow`,
+      title: `Events in ${name} tomorrow, ${span} ${brand}`,
+      description: `Planning ahead? Every party, gig and show in ${name} tomorrow, ${span}, with times and entry details taken from ${from}.`,
+      answer: `Where's My Vibe lists ${count} events in ${name} tomorrow, ${span}, across ${venues} venues, ${source}.`,
+      empty: `Where's My Vibe has nothing listed in ${name} for tomorrow, ${span}, yet. Venues often announce a night only on the day itself.`,
+      listName: `Events in ${name} tomorrow`,
+    };
+  }
+  if (kind === 'next-weekend') {
+    return {
+      heading: `Things to do in ${name} next weekend`,
+      title: `Events in ${name} next weekend, ${span} ${brand}`,
+      description: `Next weekend in ${name}, ${span}: club nights, live music, comedy, brunches and markets, listed by day from ${from}.`,
+      answer: `Where's My Vibe lists ${count} events in ${name} next weekend, ${span}, across ${venues} venues, ${source}.`,
+      empty: `Where's My Vibe has nothing listed in ${name} for next weekend, ${span}, yet. Most venues post their plans in the week before.`,
+      listName: `Events in ${name} next weekend`,
+    };
+  }
+  if (kind === 'this-week') {
+    return {
+      heading: `Events in ${name} this week`,
+      title: `Events in ${name} this week: parties, gigs and things to do ${brand}`,
+      description: `The next seven days in ${name}, ${span}: parties, live music, comedy, brunches and markets, listed by day from ${from}.`,
+      answer: `Where's My Vibe lists ${count} events in ${name} over the next seven days, ${span}, across ${venues} venues, ${source}.`,
+      empty: `Where's My Vibe has nothing listed in ${name} for the next seven days yet. The list is rebuilt every day from ${from}.`,
+      listName: `Events in ${name} this week`,
+    };
+  }
   if (kind === 'tonight') {
     return {
       heading: `What's on in ${name} tonight`,
@@ -151,11 +201,19 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: allUpcoming.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
-  const siblings: Array<{ kind: AnswerKind; label: string }> = [
+  const seasonal = SEASONAL_PAGES_LIVE ? [
+    { path: 'new-years-eve', label: `New Year parties in ${cfg.displayName}`, count: seasonalList('new-years-eve', allUpcoming, data.today).events.length },
+    { path: 'christmas', label: `Christmas events in ${cfg.displayName}`, count: seasonalList('christmas', allUpcoming, data.today).events.length },
+  ].filter((entry) => entry.count > 0) : [];
+  const allSiblings: Array<{ kind: AnswerKind; label: string; more?: boolean }> = [
     { kind: 'tonight', label: `Tonight in ${cfg.displayName}` },
+    { kind: 'tomorrow', label: `Tomorrow in ${cfg.displayName}`, more: true },
     { kind: 'this-weekend', label: `This weekend in ${cfg.displayName}` },
+    { kind: 'this-week', label: `This week in ${cfg.displayName}`, more: true },
+    { kind: 'next-weekend', label: `Next weekend in ${cfg.displayName}`, more: true },
     { kind: 'free-events', label: `Free events in ${cfg.displayName}` },
   ];
+  const siblings = allSiblings.filter((s) => MORE_LISTS_LIVE || !s.more);
 
   return (
     <MarketingShell>
@@ -174,6 +232,9 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
           {siblings.filter((s) => s.kind !== kind).map((s) => (
             <li key={s.kind}><Link href={`/${city}/${s.kind}`} style={linkStyle}>{s.label}</Link></li>
+          ))}
+          {seasonal.map((entry) => (
+            <li key={entry.path}><Link href={`/${city}/${entry.path}`} style={linkStyle}>{entry.label} ({entry.count})</Link></li>
           ))}
           {vibeLinks.map(({ vibe, count }) => (
             <li key={vibe.id}>

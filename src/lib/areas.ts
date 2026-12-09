@@ -64,3 +64,35 @@ export function displayArea(raw: string | null | undefined): string {
     .replace(/\bJumeira\b/g, 'Jumeirah')
     .replace(/\bTrade Center\b/gi, 'Trade Centre');
 }
+
+/**
+ * Towns inside a city's listing that people search for by their own name:
+ * "comedy shows noida", not "comedy shows delhi". A town page lives at the
+ * area address (/delhi/area/noida) and takes every event whose street address
+ * names the town, because the area field holds only "Sector 43", which exists
+ * in both Gurgaon and Noida.
+ */
+export interface Town {
+  slug: string;
+  name: string;
+  pattern: RegExp;
+}
+
+const TOWNS: Readonly<Record<string, ReadonlyArray<Town>>> = {
+  delhi: [
+    { slug: 'gurgaon', name: 'Gurgaon', pattern: /\b(gurugram|gurgaon)\b/i },
+    { slug: 'noida', name: 'Noida', pattern: /\bnoida\b/i },
+  ],
+};
+
+export function townsFor(city: string): ReadonlyArray<Town> {
+  return TOWNS[city.toLowerCase()] ?? [];
+}
+
+export function findTown(city: string, slug: string): Town | undefined {
+  return townsFor(city).find((town) => town.slug === slug);
+}
+
+export function isInTown(town: Town, address: string | null | undefined): boolean {
+  return typeof address === 'string' && town.pattern.test(address);
+}

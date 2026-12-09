@@ -2,6 +2,9 @@
 // Built from the live city registry so it never lists a city that is not live.
 import { VIBES_DATA } from '@/config/vibes-data';
 import { getActiveCities } from '@/lib/server-data';
+import { MORE_LISTS_LIVE } from '@/lib/live-pages/more-lists';
+import { SEASONAL_PAGES_LIVE } from '@/lib/live-pages/seasonal';
+import { VENUE_PAGES_LIVE } from '@/lib/live-pages/venues';
 
 const BASE = 'https://wheresmyvibe.com';
 
@@ -26,10 +29,24 @@ export async function GET(): Promise<Response> {
     '',
     '## URL patterns',
     `- ${BASE}/{city}/tonight — everything on today in that city`,
+    ...(MORE_LISTS_LIVE ? [`- ${BASE}/{city}/tomorrow — everything on tomorrow`] : []),
     `- ${BASE}/{city}/this-weekend — Friday to Sunday`,
+    ...(MORE_LISTS_LIVE ? [
+      `- ${BASE}/{city}/this-week — the next seven days`,
+      `- ${BASE}/{city}/next-weekend — Friday to Sunday of the following weekend`,
+    ] : []),
     `- ${BASE}/{city}/free-events — events the venue lists as free entry`,
+    ...(SEASONAL_PAGES_LIVE ? [
+      `- ${BASE}/{city}/new-years-eve — every event on 31 December`,
+      `- ${BASE}/{city}/christmas — events from 24 to 26 December and Christmas events before then`,
+    ] : []),
     `- ${BASE}/{city}/vibe/{vibe} — one type of night; vibe is one of: ${vibeIds}`,
     `- ${BASE}/{city}/area/{area} — one neighbourhood, e.g. ${BASE}/dubai/area/dubai-marina`,
+    ...(VENUE_PAGES_LIVE ? [
+      `- ${BASE}/{city}/venue/{venue} — one venue: its upcoming events and the offers it posted for this week`,
+      `- ${BASE}/{city}/venues — every venue with an upcoming event, by area`,
+    ] : []),
+    ...(MORE_LISTS_LIVE ? [`- ${BASE}/{city}/events — every upcoming event by date, in pages`] : []),
     `- ${BASE}/{city}/event/{venue-date-number} — one event (the address does not change from day to day)`,
     `- ${BASE}/{city}/map — the interactive map`,
     `- {city} is one of: ${cities.map((c) => c.slug).join(', ')}`,
