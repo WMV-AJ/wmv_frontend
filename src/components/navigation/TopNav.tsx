@@ -33,6 +33,25 @@ function cityTodayKey(city: string): string {
   return new Date(`${getCityDateString(city)}T00:00:00Z`).toDateString();
 }
 
+/** The chosen day written out under the strip: "Wednesday 9 December", a range
+ *  "Wed 9 – Sun 13 December", or "All dates" (Arpit's pick 6, 9 Dec). Keys are
+ *  toDateString() values, as everywhere in this file. */
+function fullDateLine(selected: string[], todayKey: string): string {
+  if (selected.length === 0) return 'All dates';
+  const days = selected.map((key) => new Date(key)).filter((d) => !Number.isNaN(d.getTime())).sort((a, b) => a.getTime() - b.getTime());
+  if (days.length === 0) return 'All dates';
+  const first = days[0];
+  const last = days[days.length - 1];
+  if (days.length === 1) {
+    const line = first.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
+    return first.toDateString() === todayKey ? `Today · ${line}` : line;
+  }
+  const short = (d: Date, withMonth: boolean): string =>
+    d.toLocaleDateString('en-GB', withMonth ? { weekday: 'short', day: 'numeric', month: 'long' } : { weekday: 'short', day: 'numeric' });
+  const sameMonth = first.getMonth() === last.getMonth() && first.getFullYear() === last.getFullYear();
+  return `${short(first, !sameMonth)} – ${short(last, true)}`;
+}
+
 function getDateRangeKeys(preset: DateRangePreset, todayKey: string): string[] {
   if (preset === 'all') return [];
 
@@ -496,6 +515,11 @@ const TopNav: React.FC<TopNavProps> = ({
           {!hideProfile && (user ? <UserMenu variant="desktop" hideSignOut={hideSignOut} /> : <SignInButton variant="desktop" />)}
         </div>
 
+        {showDatePicker && datePickerProps && (
+          <p className="px-5 pb-2 text-[12px] font-semibold" style={{ color: 'var(--wmv-ink-muted)', margin: 0 }} aria-live="polite">
+            {fullDateLine(datePickerProps.selectedDates, todayKey)}
+          </p>
+        )}
         {/* === ROW 2: Category Pills === */}
         {showCategoryPills && categoryPillsContent && (
           <div className="px-5 py-2 border-t" style={{ borderColor: 'var(--wmv-line)' }}>
@@ -690,6 +714,11 @@ const TopNav: React.FC<TopNavProps> = ({
             {!hideProfile && (user ? <UserMenu variant="compact" hideSignOut={hideSignOut} /> : <SignInButton variant="compact" />)}
           </div>
 
+          {showDatePicker && datePickerProps && (
+            <p className="pl-9 text-[12px] font-semibold leading-tight" style={{ color: 'var(--wmv-ink-muted)', margin: 0 }} aria-live="polite">
+              {fullDateLine(datePickerProps.selectedDates, todayKey)}
+            </p>
+          )}
           {/* ROW 2: Category Pills */}
           {showCategoryPills && categoryPillsContent && (
             <div className="-mx-1 px-1">
