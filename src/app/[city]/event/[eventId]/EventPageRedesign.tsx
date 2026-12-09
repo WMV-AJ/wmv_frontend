@@ -1,47 +1,41 @@
 'use client';
 
 // ─────────────────────────────────────────────────────────────────────────────
-// EventPageRedesign — redesigned event detail screen.
+// EventPageRedesign — the event detail screen.
 //
-// Drop-in replacement for the render body of
-// src/app/[city]/event/[eventId]/EventPageClient.tsx. It keeps that file's data
-// contract (same /api/event payload, same EventRecord + RelatedEvent shapes,
-// same helpers) and only changes the presentation:
+// Render body for src/app/[city]/event/[eventId]/EventPageClient.tsx (same
+// /api/event payload, same EventRecord + RelatedEvent shapes).
 //
-//   • hero is full-bleed media with the title, category, area and the venue
-//     rating + review count sitting on top of it
-//   • the old icon-per-row info list becomes a 3-column WHEN / ENTRY / DOOR
-//     spec strip
-//   • both media slots render as a two-up pair under the friends row
-//   • AI confidence is folded into a plain-English "Where this came from" card
-//   • Original post and Directions sit side by side
-//   • fixed bottom action bar: Instagram · Directions · Call · Share + one
-//     primary CTA that falls back Book → Call venue → Directions depending on
-//     swipe_link_url / venue_phone
-//   • "You may also like" closes the page
+// It is laid out as the expanded card on the map and list (MobileEventCard):
+// same header, category pill, venue line, ruled date item, two-column ruled
+// detail grid, venue details and action bar, all through the shared helpers in
+// @/components/shared/card-style. On top of the card it adds:
 //
-// Conventions followed from the existing codebase:
-//   • 'use client', inline styles + a few Tailwind utility classes
-//   • lucide-react icons
-//   • theme tokens from @/lib/theme/tokens (T, serif)
-//   • EventMedia / videoThumbUrl for all media
-//   • formatPrice from @/config/cities.config
-//   • 430px max-width phone column, fixed inset-0 scroll container
+//   • the top image, full width and uncropped, with a scan beam on open
+//   • "Where this came from" with the radar
+//   • "You may also like"
+//   • a gold button that falls back Book → Call venue → Directions
 // ─────────────────────────────────────────────────────────────────────────────
 
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, Bookmark, Share2, Star, Music, MapPin, Sparkles, Phone,
-  Instagram, Navigation, Ticket, Maximize2, ArrowUpRight, Globe, Tag,
+  ArrowLeft, ArrowUpRight, Bookmark, Building2, Calendar, Clock, DollarSign, FileText,
+  Gift, Globe, Instagram, MapPin, Maximize2, Mic, Music, Navigation, Navigation2, Phone,
+  ScanLine, Share2, Sparkles, Star, Tag, Ticket,
 } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import { getEventCategories } from '@/lib/category-utils';
-import { getCategoryColor, getHexColor, getDisplayName } from '@/lib/category-mappings';
-import { T, displayFont } from '@/lib/theme/tokens';
+import { getShortDisplayName } from '@/lib/category-mappings';
+import {
+  H4_LABEL, H4_CHIP, TILE_RULE, DEAL_LABELS, joinList, resolveAccentCategory, getCardAccent,
+} from '@/components/shared/card-style';
+import { shortenLocation } from '@/lib/format-location';
+import { T } from '@/lib/theme/tokens';
 import { formatPrice } from '@/config/cities.config';
 import { goBack } from '@/lib/nav-back';
 import Link from 'next/link';
-import { formatDateLabel, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
+import { formatDateLabel, formatDayShort, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
 import { toSafeUrl, toPhoneHref, formatPhone, displayUrl } from '@/lib/safe-url';
 import { getCityDateString } from '@/lib/city-date';
 import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
@@ -108,48 +102,15 @@ export interface RelatedEvent {
   event_categories?: any;
 }
 
-// Colored event-category pill — same palette as the list/map pills.
-function CategoryPillTag({ primary }: { primary: string }) {
-  const hex = getHexColor(getCategoryColor(primary));
-  return (
-    <span style={{
-      display: 'inline-block', padding: '2px 7px', borderRadius: 999,
-      background: `${hex}1f`, border: `1px solid ${hex}66`, color: hex,
-      fontSize: 8, fontWeight: 700, letterSpacing: '0.06em', textTransform: 'uppercase', whiteSpace: 'nowrap',
-    }}>
-      {getDisplayName(primary)}
-    </span>
-  );
-}
+// ── Constants used by this screen only ────────────────────────────────────────
+// The look itself comes from the expanded card on the map and list
+// (MobileEventCard) through @/components/shared/card-style, so the three
+// cannot drift apart.
 
-// ── Design tokens used by this screen only ───────────────────────────────────
-// Everything else comes from T in @/lib/theme/tokens:
-//   bg #0a0a14 · surface #14141f · ink #f5f2ed · inkMuted #a8a2b8
-//   inkFaint #5f5a70 · line #2a2638 · accent #f4c430 · live #ef4444
-
-const MONEY = 'color-mix(in srgb, #6ee7b7, #000 var(--wmv-accent-darken, 0%))';       // entry price
-const OK = 'color-mix(in srgb, #4ade80, #000 var(--wmv-accent-darken, 0%))';          // confidence bar, directions icon
+const OK = 'color-mix(in srgb, #4ade80, #000 var(--wmv-accent-darken, 0%))';          // confidence bar
 const IG = '#E1306C';          // Instagram brand
-const CALL = 'color-mix(in srgb, #87ceeb, #000 var(--wmv-accent-darken, 0%))';        // call icon (matches globals.css .date-icon sky)
-const R_CARD = 14;             // inner card radius
-const HERO_H = 360;
-const BAR_H = 46;              // action-bar control height (>= 44px touch min)
-
-const attrColors: Record<string, { bg: string; fg: string }> = {
-  venue: { bg: 'rgba(107,114,128,0.16)', fg: 'rgb(156,163,175)' },
-  energy: { bg: 'rgba(249,115,22,0.16)', fg: 'rgb(251,146,60)' },
-  status: { bg: 'rgba(212,160,23,0.16)', fg: 'rgb(244,196,48)' },
-  timing: { bg: 'rgba(59,130,246,0.16)', fg: 'rgb(96,165,250)' },
-};
-
-const dealConfig: Record<string, { label: string; bg: string; fg: string; border: string }> = {
-  ladies_night: { label: 'Ladies Night', bg: 'rgba(236,72,153,0.15)', fg: 'rgb(244,114,182)', border: 'rgba(236,72,153,0.3)' },
-  '2for1': { label: 'Buy 1 Get 1', bg: 'rgba(16,185,129,0.15)', fg: 'rgb(52,211,153)', border: 'rgba(16,185,129,0.3)' },
-  happy_hour: { label: 'Happy Hour', bg: 'rgba(251,191,36,0.15)', fg: 'rgb(251,191,36)', border: 'rgba(251,191,36,0.3)' },
-  discount: { label: 'Discount', bg: 'rgba(59,130,246,0.15)', fg: 'rgb(96,165,250)', border: 'rgba(59,130,246,0.3)' },
-  free_entry: { label: 'Free Entry', bg: 'rgba(34,197,94,0.15)', fg: 'rgb(74,222,128)', border: 'rgba(34,197,94,0.3)' },
-  special_offer: { label: 'Special Offer', bg: 'rgba(249,115,22,0.15)', fg: 'rgb(251,146,60)', border: 'rgba(249,115,22,0.3)' },
-};
+const LINK = 'color-mix(in srgb, #60a5fa, #000 var(--wmv-accent-darken, 0%))';
+const VENUE_ICON = 'rgba(156, 163, 175, 0.7)';
 
 // ── Helpers (same parsing rules as EventPageClient.tsx) ──────────────────────
 
@@ -199,64 +160,6 @@ function agoLabel(iso?: string | null): string {
   return hrs < 24 ? `${hrs} hr ago` : `${Math.round(hrs / 24)} d ago`;
 }
 
-// ── Small presentational pieces ──────────────────────────────────────────────
-
-function SectionLabel({ children }: { children: React.ReactNode }) {
-  return (
-    <div style={{
-      fontSize: 9, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase',
-      color: T.ink, borderBottom: `1px solid ${T.line}`, paddingBottom: 8, marginBottom: 14,
-    }}>
-      {children}
-    </div>
-  );
-}
-
-function SpecCell({
-  label, value, note, valueColor = T.ink, first = false, grow = false,
-}: { label: string; value: string; note?: string; valueColor?: string; first?: boolean; grow?: boolean }) {
-  return (
-    <div style={{
-      padding: first ? '14px 12px 14px 0' : '14px 12px',
-      borderLeft: first ? 'none' : `1px solid ${T.line}`,
-      // Content-aware widths: the cell flagged `grow` (longest note) takes
-      // every spare pixel; the others hug their content. `flex-basis: auto`
-      // alone can't do this — with long wrapping text all three cells'
-      // intrinsic widths overflow and shrink back to near-equal thirds.
-      ...(grow
-        ? { flex: '1 1 0%', minWidth: 0 }
-        : { flex: '0 1 auto', minWidth: 0, maxWidth: '34%' }),
-    }}>
-      <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: '1.3px', textTransform: 'uppercase', color: T.inkFaint }}>
-        {label}
-      </div>
-      <div style={{ fontFamily: displayFont, fontSize: 18, lineHeight: 1.1, color: valueColor, marginTop: 6 }}>
-        {value}
-      </div>
-      {note ? <div style={{ fontSize: 10, color: T.inkMuted, marginTop: 3 }}>{note}</div> : null}
-    </div>
-  );
-}
-
-function CircleAction({
-  label, color, onClick, children,
-}: { label: string; color: string; onClick: () => void; children: React.ReactNode }) {
-  return (
-    <button
-      aria-label={label}
-      onClick={onClick}
-      className="active:scale-90 transition-transform"
-      style={{
-        width: BAR_H, height: BAR_H, borderRadius: '50%', flexShrink: 0,
-        background: T.surface, border: `1px solid ${T.line}`, color,
-        display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0,
-      }}
-    >
-      {children}
-    </button>
-  );
-}
-
 // ── Screen ───────────────────────────────────────────────────────────────────
 
 export default function EventPageRedesign({
@@ -272,6 +175,7 @@ export default function EventPageRedesign({
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
   const [lightbox, setLightbox] = useState<{ url: string; isVideo: boolean } | null>(null);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   // Saves are device-local until accounts land; the same list the home hearts use.
   useEffect(() => {
@@ -300,7 +204,6 @@ export default function EventPageRedesign({
   const atmosphere = parseKeyedList(event.venue_atmosphere);
   // Null when the source gave no price; the Entry cell is then left out.
   const priceText = event.ticket_price ? formatPrice(event.ticket_price as any, city) : null;
-  const longPrice = !!priceText && priceText.length > 26;
   const offerText = event.special_offers && !event.special_offers.toLowerCase().includes('no special')
     ? event.special_offers : '';
 
@@ -380,25 +283,94 @@ export default function EventPageRedesign({
   const iconOnlyDirections = hasBooking || hasPhone;   // hidden when Directions is primary
   const iconOnlyCall = hasPhone && hasBooking;         // hidden when Call is primary
 
+  // ── The expanded card's type system (see MobileEventCard) ──────────────────
+  const accentCategory = resolveAccentCategory(event);
+  const accent = getCardAccent(accentCategory);
+  const labelCls = `${H4_LABEL} text-silver-dim`;
+  const valueCls = 'font-inter font-[550] text-[14px] leading-snug mt-1 text-pale';
+  const longCls = 'text-[12px] leading-relaxed mt-1 text-silver';
+  const sectionCls = 'text-[11px] uppercase font-extrabold tracking-[0.18em] mb-3 text-pale';
+  const venueRowCls = 'text-[13px] leading-relaxed text-silver';
+
+  // event_time sometimes carries a date ("25/07/2026"); that is not a time.
+  const hasRealTime = !!time.start && !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(time.start);
+  const timeLabel = hasRealTime
+    ? `${formatTimeClean(time.start)}${time.end ? ` – ${formatTimeClean(time.end)}` : ''}`
+    : '';
+  const [dayPart, datePart] = (() => {
+    const short = formatDayShort(event.event_date);          // "Sat 12 Dec"
+    const at = short.indexOf(' ');
+    return at > 0 && /^[A-Za-z]{3},?$/.test(short.slice(0, at)) ? [short.slice(0, at).replace(',', ''), short.slice(at + 1)] : ['', short];
+  })();
+
+  const categories: Array<{ primary?: string; secondary?: string }> =
+    Array.isArray(event.event_categories) ? event.event_categories.filter((c: { primary?: string }) => c?.primary) : [];
+
+  const cell = (key: string, Icon: LucideIcon, label: string, body: React.ReactNode, wide = false) => (
+    <div key={key} className={`pt-2.5 pb-3 min-w-0 ${wide ? 'col-span-2' : ''}`} style={{ borderTop: `1px solid ${TILE_RULE}` }}>
+      <div className="flex items-center gap-1.5">
+        <Icon aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
+        <p className={`${labelCls} truncate`}>{label}</p>
+      </div>
+      {body}
+    </div>
+  );
+
+  const shortCells: Array<[string, LucideIcon, string, React.ReactNode]> = [
+    ['date', Calendar, 'Date & Time', (
+      <div key="v">
+        <p className={valueCls}>{formatDayShort(event.event_date) || 'TBA'}</p>
+        {timeLabel && <p className={longCls}>{timeLabel}</p>}
+      </div>
+    )],
+  ];
+  if (priceText) shortCells.push(['entry', DollarSign, 'Entry', <p key="v" className={valueCls}>{priceText}</p>]);
+  if (categories.length > 0) {
+    shortCells.push(['type', Tag, categories.map(c => c.primary).join(', '), (
+      <p key="v" className={valueCls}>{categories.map(c => c.secondary).filter(Boolean).join(', ') || '—'}</p>
+    )]);
+  }
+  if (vibes.length > 0) shortCells.push(['vibes', Sparkles, 'Vibes', <p key="v" className={valueCls}>{joinList(event.event_vibe, '|')}</p>]);
+  if (genres.length > 0) shortCells.push(['music', Music, 'Music', <p key="v" className={valueCls}>{joinList(event.music_genre, ',')}</p>]);
+  if (artists.length > 0) shortCells.push(['artists', Mic, 'Artists', <p key="v" className={valueCls}>{joinList(event.artist, /[|,]/)}</p>]);
+  if (attrs.length > 0) shortCells.push(['good', Star, 'Good to know', <p key="v" className={valueCls}>{attrs.map(a => prettyTag(a.label)).join(' · ')}</p>]);
+
+  const roundBtn = 'w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90 flex-shrink-0';
+  const roundStyle = { background: 'var(--wmv-action-bg)', boxShadow: '0 2px 8px var(--wmv-shadow)' } as const;
+  const heroBtn = {
+    width: 38, height: 38, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)',
+    display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0,
+  } as const;
+
   return (
     <>
-      {/* full-bleed backdrop so the gutters either side of the phone column are dark */}
+      {/* full-bleed backdrop so the gutters either side of the phone column match the page */}
       <div className="fixed inset-0" style={{ background: T.bg }} />
 
       <main
-        className="fixed inset-0 overflow-hidden"
+        className="fixed inset-0 overflow-hidden font-inter antialiased"
         style={{ width: '100%', maxWidth: 430, margin: '0 auto', background: T.bg, color: T.ink }}
       >
         <div
           className="absolute inset-0 overflow-y-auto overflow-x-hidden scrollbar-thin"
           style={{ WebkitOverflowScrolling: 'touch', overscrollBehavior: 'contain' }}
         >
-          <div style={{ paddingBottom: 104 }}>
+          <div style={{ paddingBottom: 96 }}>
 
-            {/* ── HERO — full, uncropped media; title sits BELOW it ────────── */}
-            <div style={{ position: 'relative', overflow: 'hidden', minHeight: 120, background: `linear-gradient(135deg, ${T.surfaceAlt}, ${T.bg})` }}>
-              {/* No picture: the placeholder artwork, never an empty block. */}
-              {(
+            {/* ── TOP IMAGE — full and uncropped; tap to open it ───────────── */}
+            <div
+              style={{
+                position: 'relative', overflow: 'hidden', minHeight: 120,
+                background: `linear-gradient(135deg, ${T.surfaceAlt}, ${T.bg})`,
+                // The card's one line of category colour, across the top edge.
+                borderTop: `3px solid ${accent.edge}`,
+              }}
+            >
+              <div
+                onClick={heroUrl ? () => setLightbox({ url: heroUrl, isVideo: heroIsVideo }) : undefined}
+                style={{ cursor: heroUrl ? 'zoom-in' : 'default' }}
+              >
+                {/* No picture: the placeholder artwork, never an empty block. */}
                 <EventMedia
                   src={heroUrl || PLACEHOLDER_IMAGE}
                   mediaType={event.media_type_1}
@@ -411,477 +383,353 @@ export default function EventPageRedesign({
                   videoAutoPlay
                   style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain' }}
                 />
-              )}
+              </div>
+
+              {/* Scanner: a beam in the category colour passes down the image
+                  twice as the page opens, the way the listing was read. */}
+              <div aria-hidden className="wmv-scan-beam" style={{ ['--wmv-scan-rgb' as string]: accent.rgb.join(',') }} />
 
               {/* light top scrim so the circle buttons stay legible */}
               <div
                 style={{
-                  position: 'absolute', top: 0, left: 0, right: 0, height: 110, pointerEvents: 'none',
+                  position: 'absolute', top: 0, left: 0, right: 0, height: 96, pointerEvents: 'none',
                   background: 'linear-gradient(180deg, rgba(10,10,20,0.5) 0%, transparent 100%)',
-                }}
-              />
-              {/* bottom fade into the page so the title can start on the
-                  image's last ~20% and read cleanly */}
-              <div
-                style={{
-                  position: 'absolute', bottom: 0, left: 0, right: 0, height: 230, pointerEvents: 'none',
-                  // Fades into the page colour (paper on light, near-black on dark).
-                  background: 'linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--wmv-bg) 72%, transparent) 38%, color-mix(in srgb, var(--wmv-bg) 95%, transparent) 72%, var(--wmv-bg) 100%)',
                 }}
               />
 
               {/* back / save / share */}
-              <div style={{ position: 'absolute', top: 16, left: 16, right: 16, display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 3 }}>
-                <button
-                  onClick={() => goBack(router, `/${city}`)}
-                  aria-label="Back"
-                  className="backdrop-blur-md active:scale-90 transition-transform"
-                  style={{ width: 38, height: 38, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
-                >
-                  <ArrowLeft className="w-[17px] h-[17px]" style={{ color: T.ink }} />
+              <div style={{ position: 'absolute', top: 14, left: 14, right: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 3 }}>
+                <button onClick={() => goBack(router, `/${city}`)} aria-label="Back" className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                  <ArrowLeft className="w-[17px] h-[17px]" style={{ color: '#f5f2ed' }} />
                 </button>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button
-                    onClick={toggleSaved}
-                    aria-label="Save"
-                    aria-pressed={saved}
-                    className="backdrop-blur-md active:scale-90 transition-transform"
-                    style={{ width: 38, height: 38, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
-                  >
-                    <Bookmark className="w-4 h-4" style={{ color: saved ? T.accent : T.ink }} fill={saved ? T.accent : 'transparent'} />
+                  <button onClick={toggleSaved} aria-label="Save" aria-pressed={saved} className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                    <Bookmark className="w-4 h-4" style={{ color: saved ? T.accent : '#f5f2ed' }} fill={saved ? T.accent : 'transparent'} />
                   </button>
-                  <button
-                    onClick={share}
-                    aria-label="Share"
-                    className="backdrop-blur-md active:scale-90 transition-transform"
-                    style={{ width: 38, height: 38, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0 }}
-                  >
-                    <Share2 className="w-4 h-4" style={{ color: T.ink }} />
-                  </button>
-                </div>
-              </div>
-
-              {heroUrl && (
-                <button
-                  onClick={() => setLightbox({ url: heroUrl, isVideo: heroIsVideo })}
-                  aria-label="Expand"
-                  className="backdrop-blur-md"
-                  style={{ position: 'absolute', top: 62, right: 16, width: 34, height: 34, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', padding: 0, zIndex: 3 }}
-                >
-                  <Maximize2 className="w-4 h-4" style={{ color: T.ink }} />
-                </button>
-              )}
-
-            </div>
-
-            {/* title block — starts on the image's bottom ~20% (the hero's
-                bottom fade keeps it readable) and flows below */}
-            <div style={{ padding: '0 20px 0', marginTop: -104, position: 'relative', zIndex: 2 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-                  {isLive && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '5px 9px', borderRadius: 5, background: T.live, whiteSpace: 'nowrap' }}>
-                      <span className="animate-pulse" style={{ width: 5, height: 5, borderRadius: '50%', background: '#fff' }} />
-                      <span style={{ fontSize: 8, fontWeight: 800, letterSpacing: '1.1px', color: '#fff' }}>ON NOW</span>
-                    </span>
-                  )}
-                  <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '1.4px', textTransform: 'uppercase', color: T.accentInk, whiteSpace: 'nowrap' }}>
-                    {event.event_categories?.[0]?.primary || event.venue_category}
-                  </span>
-                  <span style={{ width: 3, height: 3, borderRadius: '50%', background: T.inkFaint }} />
-                  <span style={{ fontSize: 9, fontWeight: 600, letterSpacing: '1.2px', textTransform: 'uppercase', color: T.inkMuted, whiteSpace: 'nowrap' }}>
-                    {event.venue_area}
-                  </span>
-                </div>
-
-                <h1 style={{ fontFamily: displayFont, fontWeight: 400, fontSize: 40, lineHeight: 0.96, letterSpacing: '-0.03em', margin: '12px 0 0', color: T.ink }}>
-                  {event.event_name}
-                </h1>
-
-                {/* venue + rating + review count */}
-                <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginTop: 10, flexWrap: 'wrap' }}>
-                  <span style={{ fontSize: 13, color: T.inkMuted }}>
-                    at <span style={{ color: T.ink, fontWeight: 600 }}>{venueName}</span>
-                  </span>
-                  {event.venue_rating > 0 && (
-                    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 5, padding: '3px 9px', borderRadius: 999, background: 'var(--wmv-raised)', border: '1px solid var(--wmv-line)', whiteSpace: 'nowrap' }}>
-                      <Star className="w-[11px] h-[11px]" style={{ color: T.accent }} fill={T.accent} />
-                      <span style={{ fontSize: 12, fontWeight: 700, color: T.ink }}>{event.venue_rating.toFixed(1)}</span>
-                      {event.venue_rating_count > 0 && (
-                        <span style={{ fontSize: 11, color: T.inkMuted }}>({event.venue_rating_count.toLocaleString()})</span>
-                      )}
-                    </span>
-                  )}
-                </div>
-            </div>
-
-            {/* ── SPEC STRIP ───────────────────────────────────────────────── */}
-            <div style={{ padding: '20px 20px 0' }}>
-              <div style={{
-                display: 'flex', alignItems: 'stretch',
-                borderTop: `1px solid ${T.line}`, borderBottom: `1px solid ${T.line}`,
-              }}>
-                {(() => {
-                  const whenNote = time.end ? `till ${formatTimeClean(time.end)}` : formatDateLabel(event.event_date, city);
-                  const entryNote = offerText || 'No offers listed';
-                  const doorNote = attrs.find(a => a.type === 'timing')?.label || 'ID may be required';
-                  // Longest note wins the flexible column (ties/short notes →
-                  // ENTRY grows by default, it's the wordiest in practice).
-                  // A long price ("AED 495 (soft) | 650 (premium) | 950 …") used to
-                  // wrap into seven lines in a third-width cell; it gets its own row below.
-                  const showEntryCell = !!priceText && !longPrice;
-                  // "Walk-in · ID may be required" is a guess, and a wrong one for
-                  // ticketed events, so it shows only when we have no ticket link
-                  // or the data actually says something about the door.
-                  const showDoorCell = !hasBooking || attrs.some(a => a.type === 'status' || a.type === 'timing');
-                  const lens = [whenNote.length, showEntryCell ? entryNote.length : -1, showDoorCell ? doorNote.length : -1];
-                  const growIdx = lens.indexOf(Math.max(...lens));
-                  return (
-                    <>
-                      <SpecCell
-                        first
-                        grow={growIdx === 0}
-                        label="When"
-                        value={time.start ? formatTimeClean(time.start) : formatDateLabel(event.event_date, city)}
-                        note={whenNote}
-                      />
-                      {showEntryCell && <SpecCell grow={growIdx === 1} label="Entry" value={priceText!} note={entryNote} valueColor={MONEY} />}
-                      {showDoorCell && (
-                        <SpecCell
-                          grow={growIdx === 2}
-                          label="Door"
-                          value={attrs.find(a => a.type === 'status')?.label || 'Walk-in'}
-                          note={doorNote}
-                        />
-                      )}
-                    </>
-                  );
-                })()}
-              </div>
-              {longPrice && (
-                <div style={{ padding: '12px 0', borderBottom: `1px solid ${T.line}` }}>
-                  <div style={{ fontSize: 8, fontWeight: 700, letterSpacing: '1.2px', textTransform: 'uppercase', color: T.inkFaint, marginBottom: 5 }}>Entry</div>
-                  <div style={{ fontFamily: displayFont, fontSize: 15, lineHeight: 1.4, color: MONEY }}>{priceText}</div>
-                </div>
-              )}
-            </div>
-
-            {/* ── BOTH MEDIA SLOTS ─────────────────────────────────────────── */}
-            {heroUrl && (
-              <div style={{ padding: '18px 20px 0' }}>
-                <div style={{ display: 'flex', gap: 8 }}>
-                  {[event.media_url_1, hasSecondMedia ? event.media_url_2 : null].filter(Boolean).map((url, i) => {
-                    const type = i === 0 ? event.media_type_1 : event.media_type_2;
-                    const vid = type?.toUpperCase() === 'VIDEO' || isVidUrl(url as string);
-                    return (
-                      <div
-                        key={url as string}
-                        onClick={() => setLightbox({ url: url as string, isVideo: vid })}
-                        style={{ position: 'relative', flex: 1, height: 168, borderRadius: R_CARD, overflow: 'hidden', border: `1px solid ${T.line}`, background: T.surface, cursor: 'pointer' }}
-                      >
-                        <EventMedia
-                          src={url as string}
-                          mediaType={type}
-                          poster={siblingImage}
-                          alt=""
-                          sizes="(max-width: 430px) 50vw, 200px"
-                          fill
-                          lazyVideo
-                        />
-                        <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, transparent 55%, rgba(10,10,20,0.75))' }} />
-                        <div style={{ position: 'absolute', bottom: 8, left: 10, fontSize: 8, fontWeight: 700, letterSpacing: '1.1px', textTransform: 'uppercase', color: T.ink }}>
-                          {vid ? `Story · ${mounted ? agoLabel(event.scanned_at) : 'recently'}` : 'Flyer · post'}
-                        </div>
-                        <div style={{ position: 'absolute', top: 8, right: 8, width: 24, height: 24, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                          <Maximize2 className="w-[11px] h-[11px]" style={{ color: T.ink }} />
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* ── THE NIGHT (artists / genres / attributes) ─────────────────── */}
-            {(artists.length > 0 || genres.length > 0 || vibes.length > 0 || attrs.length > 0) && (
-              <div style={{ padding: '22px 20px 0' }}>
-                <SectionLabel>The night</SectionLabel>
-                <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
-                  {artists.map(a => (
-                    <span key={a} style={{ display: 'inline-flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: 'rgba(212,160,23,0.14)', color: T.accent, border: '1px solid rgba(212,160,23,0.3)' }}>
-                      <Music className="w-[11px] h-[11px]" />{a}
-                    </span>
-                  ))}
-                  {genres.map(g => (
-                    <span key={g} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 12, color: T.inkMuted, border: '1px solid rgba(255,255,255,0.14)' }}>{g}</span>
-                  ))}
-                  {vibes.map(v => (
-                    <span key={v} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 12, fontWeight: 600, background: 'rgba(236,72,153,0.14)', color: 'rgb(249,168,212)', border: '1px solid rgba(236,72,153,0.3)' }}>{prettyTag(v)}</span>
-                  ))}
-                  {attrs.map(t => {
-                    const c = attrColors[t.type] || attrColors.venue;
-                    return (
-                      <span key={`${t.type}-${t.label}`} style={{ padding: '6px 11px', borderRadius: 999, fontSize: 11, fontWeight: 600, background: c.bg, color: c.fg }}>{prettyTag(t.label)}</span>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* ── OFFERS ───────────────────────────────────────────────────── */}
-            {(deals.length > 0 || offerText) && (
-              <div style={{ padding: '22px 20px 0' }}>
-                <SectionLabel>Offers</SectionLabel>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-                  {(deals.length > 0 ? deals : [{ type: 'special_offer', description: offerText, timing: '' }]).map((d: any, i: number) => {
-                    const c = dealConfig[d.type] || { label: String(d.type || 'Offer').replace(/_/g, ' '), bg: 'rgba(255,255,255,0.1)', fg: T.inkMuted, border: 'rgba(255,255,255,0.2)' };
-                    return (
-                      <div key={i} style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 14px', borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}` }}>
-                        <span style={{ flexShrink: 0, padding: '4px 9px', borderRadius: 5, fontSize: 8, fontWeight: 800, letterSpacing: '1px', textTransform: 'uppercase', background: c.bg, color: c.fg, border: `1px solid ${c.border}`, whiteSpace: 'nowrap' }}>
-                          {c.label}
-                        </span>
-                        <div style={{ flex: 1, minWidth: 0 }}>
-                          <div style={{ fontSize: 12, color: T.ink, lineHeight: 1.4 }}>{d.description}</div>
-                          {d.timing ? <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 4 }}>{d.timing}</div> : null}
-                        </div>
-                      </div>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
-
-            {/* ── WHERE THIS CAME FROM (confidence, in words) ───────────────── */}
-            <div style={{ padding: '22px 20px 0' }}>
-              <SectionLabel>Where this came from</SectionLabel>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: 14, borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}` }}>
-                {/* mini radar — reuses the wmv-spin / wmv-pulse keyframes in globals.css */}
-                <div style={{ position: 'relative', width: 34, height: 34, flexShrink: 0 }}>
-                  <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.12)' }} />
-                  <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', border: '1px solid rgba(255,255,255,0.1)' }} />
-                  <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(from 0deg, transparent 80%, ${T.accent}66 100%)`, animation: 'wmv-spin 4s linear infinite' }} />
-                  <div style={{ position: 'absolute', top: '50%', left: '50%', width: 6, height: 6, margin: '-3px 0 0 -3px', borderRadius: '50%', background: T.accent, boxShadow: `0 0 8px ${T.accent}`, animation: 'wmv-pulse 2s infinite' }} />
-                </div>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>{sourceLine}</div>
-                  <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 3 }}>
-                    {isWebsiteSource ? 'From the ticketing listing' : `Scanned ${mounted ? agoLabel(event.scanned_at) : 'recently'}`}
-                    {event.confidence_score ? ` · ${event.confidence_score}% confident on the details` : ''}
-                  </div>
-                  {!!event.confidence_score && (
-                    <div style={{ width: '100%', height: 3, borderRadius: 999, overflow: 'hidden', background: 'rgba(255,255,255,0.08)', marginTop: 8 }}>
-                      <div style={{ height: '100%', borderRadius: 999, background: OK, width: `${Math.min(event.confidence_score, 100)}%` }} />
-                    </div>
+                  {heroUrl && (
+                    <button onClick={() => setLightbox({ url: heroUrl, isVideo: heroIsVideo })} aria-label="Expand" className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                      <Maximize2 className="w-4 h-4" style={{ color: '#f5f2ed' }} />
+                    </button>
                   )}
                 </div>
               </div>
+            </div>
 
-              {/* Original post + Directions, side by side */}
-              <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-                {event.instagram_id && (
-                  <a
-                    href={`https://www.instagram.com/p/${event.instagram_id}/`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}`, textDecoration: 'none', boxSizing: 'border-box' }}
-                  >
-                    <Instagram className="w-[18px] h-[18px] flex-shrink-0" style={{ color: IG }} />
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Original post</div>
-                      <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                        instagram.com/p/{event.instagram_id}
-                      </div>
-                    </div>
-                  </a>
+            {/* ── HEADER — the expanded card's header ──────────────────────── */}
+            <div className="wmv-rise px-4 pt-4 pb-2">
+              <h1 className="font-inter font-semibold uppercase text-[21px] leading-tight tracking-[-0.01em] text-pale" style={{ margin: 0 }}>
+                {event.event_name}
+              </h1>
+              <div className="flex items-center gap-2 flex-wrap mt-1.5">
+                {isLive && (
+                  <span className={`${H4_CHIP} inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full whitespace-nowrap`} style={{ background: T.live, color: '#fff' }}>
+                    <span className="animate-pulse" style={{ width: 5, height: 5, borderRadius: '50%', background: '#fff' }} />
+                    On now
+                  </span>
                 )}
-                <button
-                  onClick={openDirections}
-                  style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}`, cursor: 'pointer', textAlign: 'left', boxSizing: 'border-box' }}
-                >
-                  <Navigation className="w-[18px] h-[18px] flex-shrink-0" style={{ color: OK }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Directions</div>
-                    <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{event.venue_area}</div>
-                  </div>
-                </button>
+                {accentCategory && (
+                  <span
+                    className={`${H4_CHIP} px-2.5 py-1 rounded-full whitespace-nowrap`}
+                    style={{ background: accent.soft, color: accent.text, border: `1px solid ${accent.border}` }}
+                  >
+                    {getShortDisplayName(accentCategory)}
+                  </span>
+                )}
               </div>
+            </div>
 
-              {/* Event website / social (was on the old page) */}
-              {eventSiteUrl && (
-                <a
-                  href={eventSiteUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  style={{ display: 'flex', alignItems: 'center', gap: 10, padding: '12px 14px', borderRadius: R_CARD, background: T.surface, border: `1px solid ${T.line}`, textDecoration: 'none', marginTop: 8 }}
-                >
-                  <Globe className="w-[18px] h-[18px] flex-shrink-0" style={{ color: 'color-mix(in srgb, #60a5fa, #000 var(--wmv-accent-darken, 0%))' }} />
-                  <div style={{ flex: 1, minWidth: 0 }}>
-                    <div style={{ fontSize: 12, color: T.ink, fontWeight: 600 }}>Event site</div>
-                    <div style={{ fontSize: 10, color: T.inkFaint, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                      {displayUrl(eventSiteUrl)}
+            {/* Venue name, then rating and area — the card's type and icons. */}
+            <div className="wmv-rise px-4 pb-2" style={{ animationDelay: '60ms' }}>
+              <div className="flex items-center gap-2">
+                <Building2 aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
+                <p className="min-w-0 truncate text-[15px] font-inter font-[550] text-pale" style={{ margin: 0 }}>{venueName}</p>
+              </div>
+              <div className="flex items-center gap-1 mt-1 min-w-0 text-[12px] text-silver">
+                {event.venue_rating > 0 && (
+                  <>
+                    <Star className="w-3.5 h-3.5 flex-shrink-0 text-silver fill-silver" />
+                    <span className="text-[13px] font-bold tabular-nums text-silver">{event.venue_rating.toFixed(1)}</span>
+                    {event.venue_rating_count > 0 && (
+                      <span className="text-[11px] tabular-nums text-silver-dim">({event.venue_rating_count.toLocaleString()})</span>
+                    )}
+                    {event.venue_area && <span className="mx-1.5 text-silver-dim" style={{ opacity: 0.5 }}>|</span>}
+                  </>
+                )}
+                {event.venue_area && (
+                  <>
+                    <Navigation2 aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
+                    <span className="truncate min-w-0">{shortenLocation(event.venue_area)}</span>
+                  </>
+                )}
+              </div>
+            </div>
+
+            <div className="wmv-rise px-4" style={{ animationDelay: '120ms' }}>
+              {/* Date — the card's ruled date item, selected. */}
+              {datePart && (
+                <div className="pb-4 pt-1 flex">
+                  <div
+                    className="flex flex-col items-start min-w-[64px] pt-2 pb-2 whitespace-nowrap"
+                    style={{
+                      borderTop: `1px solid ${accent.text}`, boxShadow: `inset 0 1px 0 ${accent.text}`,
+                      borderBottom: `1px solid ${TILE_RULE}`, background: 'var(--wmv-action-bg)', paddingLeft: 10, paddingRight: 10,
+                    }}
+                  >
+                    {dayPart && <span className={H4_LABEL} style={{ color: accent.text }}>{dayPart}</span>}
+                    <span className="font-inter font-[550] text-[14px] leading-tight mt-0.5 text-pale">{datePart}</span>
+                  </div>
+                </div>
+              )}
+
+              {/* Both pictures side by side, as on the card, when there are two. */}
+              {hasSecondMedia && (
+                <div className="mb-3">
+                  <div className="flex gap-1.5 rounded-2xl overflow-hidden" style={{ border: `1px solid ${TILE_RULE}` }}>
+                    {[event.media_url_1, event.media_url_2].map((url, i) => {
+                      const type = i === 0 ? event.media_type_1 : event.media_type_2;
+                      const vid = type?.toUpperCase() === 'VIDEO' || isVidUrl(url);
+                      return (
+                        <div key={url} className="relative flex-1 min-w-0 cursor-pointer" onClick={() => setLightbox({ url, isVideo: vid })}>
+                          <EventMedia
+                            src={url}
+                            mediaType={type}
+                            poster={siblingImage}
+                            alt={`${venueName} ${i + 1}`}
+                            sizes="(max-width: 430px) 50vw, 215px"
+                            width={640}
+                            height={800}
+                            lazyVideo
+                            style={{ width: '100%', height: 'auto', display: 'block' }}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+
+              {/* Detail grid — ruled cells, two columns for short facts; offers,
+                  notes and the source run full width. */}
+              <div className="grid grid-cols-2 gap-x-4" style={{ borderBottom: `1px solid ${TILE_RULE}` }}>
+                {shortCells.map(([key, Icon, label, body], idx) =>
+                  cell(key, Icon, label, body, shortCells.length % 2 === 1 && idx === shortCells.length - 1))}
+
+                {deals.length > 0 ? cell('offers', Gift, 'Offers', (
+                  <div className="mt-1 space-y-2">
+                    {deals.map((deal: { type: string; timing?: string | null; description: string }, idx: number) => (
+                      <div key={idx}>
+                        <p className="flex items-baseline gap-2 flex-wrap">
+                          <span className={`${H4_LABEL} text-pale`}>{DEAL_LABELS[deal.type] ?? DEAL_LABELS.special_offer}</span>
+                          {deal.timing && <span className="text-[11px] text-silver-dim">{deal.timing}</span>}
+                        </p>
+                        <p className={longCls}>{deal.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                ), true) : offerText ? cell('offers', Gift, 'Offers', <p className={longCls}>{offerText}</p>, true) : null}
+
+                {event.analysis_notes && cell('details', FileText, 'Details', (
+                  <>
+                    <p
+                      className={longCls}
+                      style={{
+                        display: '-webkit-box', WebkitBoxOrient: 'vertical',
+                        WebkitLineClamp: detailsOpen ? 'unset' : 3,
+                        overflow: detailsOpen ? 'visible' : 'hidden',
+                      }}
+                    >
+                      {event.analysis_notes}
+                    </p>
+                    {event.analysis_notes.length > 120 && (
+                      <button className={`${H4_LABEL} mt-1.5 text-silver`} onClick={() => setDetailsOpen(v => !v)}>
+                        {detailsOpen ? 'Show less' : 'Show more'}
+                      </button>
+                    )}
+                  </>
+                ), true)}
+
+                {/* Where the listing came from, with the radar. */}
+                {cell('source', ScanLine, 'Where this came from', (
+                  <div className="flex items-center gap-3 mt-2">
+                    {/* mini radar — the wmv-spin / wmv-pulse keyframes in globals.css */}
+                    <div style={{ position: 'relative', width: 34, height: 34, flexShrink: 0 }}>
+                      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', border: `1px solid ${TILE_RULE}` }} />
+                      <div style={{ position: 'absolute', inset: 7, borderRadius: '50%', border: `1px solid ${TILE_RULE}` }} />
+                      <div style={{ position: 'absolute', inset: 0, borderRadius: '50%', background: `conic-gradient(from 0deg, transparent 75%, ${accent.border} 100%)`, animation: 'wmv-spin 4s linear infinite' }} />
+                      <div style={{ position: 'absolute', top: '50%', left: '50%', width: 6, height: 6, margin: '-3px 0 0 -3px', borderRadius: '50%', background: accent.edge, boxShadow: `0 0 8px ${accent.edge}`, animation: 'wmv-pulse 2s infinite' }} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="font-inter font-[550] text-[14px] leading-snug text-pale">{sourceLine}</p>
+                      <p className="text-[12px] leading-relaxed text-silver">
+                        {isWebsiteSource ? 'From the ticketing listing' : `Scanned ${mounted ? agoLabel(event.scanned_at) : 'recently'}`}
+                        {event.confidence_score ? ` · ${event.confidence_score}% confident on the details` : ''}
+                      </p>
+                      {!!event.confidence_score && (
+                        <div style={{ width: '100%', height: 3, borderRadius: 999, overflow: 'hidden', background: 'var(--wmv-action-bg)', marginTop: 6 }}>
+                          <div className="wmv-grow-bar" style={{ height: '100%', borderRadius: 999, background: OK, width: `${Math.min(event.confidence_score, 100)}%` }} />
+                        </div>
+                      )}
+                      {(event.instagram_id || eventSiteUrl) && (
+                        <p className="flex items-center gap-4 flex-wrap mt-2">
+                          {event.instagram_id && (
+                            <a href={`https://www.instagram.com/p/${event.instagram_id}/`} target="_blank" rel="noopener noreferrer" className={`${H4_LABEL} inline-flex items-center gap-1`} style={{ color: IG, textDecoration: 'none' }}>
+                              <Instagram className="w-3 h-3" />Original post
+                            </a>
+                          )}
+                          {eventSiteUrl && (
+                            <a href={eventSiteUrl} target="_blank" rel="noopener noreferrer" className={`${H4_LABEL} inline-flex items-center gap-1 min-w-0`} style={{ color: LINK, textDecoration: 'none' }}>
+                              <Globe className="w-3 h-3 flex-shrink-0" /><span className="truncate">{displayUrl(eventSiteUrl)}</span>
+                            </a>
+                          )}
+                        </p>
+                      )}
                     </div>
                   </div>
-                </a>
+                ), true)}
+              </div>
+
+              {/* ── VENUE DETAILS — as on the card ─────────────────────────── */}
+              {(venueCategories.length > 0 || event.venue_address || highlights.length > 0 || atmosphere.length > 0 || hasPhone || venueSiteUrl) && (
+                <div className="mt-4">
+                  <p className={sectionCls}>Venue Details</p>
+                  <div className="space-y-2.5">
+                    {venueCategories.length > 0 && (
+                      <div className="flex items-center gap-2.5">
+                        <Tag className="w-[18px] h-[18px] flex-shrink-0" style={{ color: VENUE_ICON }} />
+                        <span className={venueRowCls}>{venueCategories.join(', ')}</span>
+                      </div>
+                    )}
+                    {highlights.length > 0 && (
+                      <div className="flex items-center gap-2.5">
+                        <Star className="w-[18px] h-[18px] flex-shrink-0" style={{ color: VENUE_ICON }} />
+                        <span className={venueRowCls}>{highlights.join(', ')}</span>
+                      </div>
+                    )}
+                    {atmosphere.length > 0 && (
+                      <div className="flex items-center gap-2.5">
+                        <Sparkles className="w-[18px] h-[18px] flex-shrink-0" style={{ color: VENUE_ICON }} />
+                        <span className={venueRowCls}>{atmosphere.join(', ')}</span>
+                      </div>
+                    )}
+                    {hasPhone && (
+                      <div className="flex items-center gap-2.5">
+                        <Phone className="w-[18px] h-[18px] flex-shrink-0" style={{ color: VENUE_ICON }} />
+                        <a href={phoneHref ?? undefined} className={venueRowCls} style={{ textDecoration: 'none' }}>{formatPhone(phoneText)}</a>
+                      </div>
+                    )}
+                    {event.venue_address && (
+                      <div className="flex items-start gap-2.5">
+                        <MapPin className="w-[18px] h-[18px] flex-shrink-0 mt-0.5" style={{ color: VENUE_ICON }} />
+                        <span className={venueRowCls}>{event.venue_address}</span>
+                      </div>
+                    )}
+                    {venueSiteUrl && (
+                      <div className="flex items-center gap-2.5">
+                        <Globe className="w-[18px] h-[18px] flex-shrink-0" style={{ color: VENUE_ICON }} />
+                        <a href={venueSiteUrl} target="_blank" rel="noopener noreferrer" className="text-[13px] font-medium truncate" style={{ color: LINK, textDecoration: 'none' }}>
+                          {displayUrl(venueSiteUrl)}
+                        </a>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              )}
+
+              {/* ── YOU MAY ALSO LIKE ──────────────────────────────────────── */}
+              {upcomingRelated.length > 0 && (
+                <div className="mt-6">
+                  <p className={sectionCls} style={{ marginBottom: 4 }}>You may also like</p>
+                  {upcomingRelated.map(r => {
+                    const rt = parseTime(r.event_time);
+                    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+                    const rCat = getEventCategories(r as any)[0]?.primary ?? null;
+                    const rAccent = rCat ? getCardAccent(rCat) : null;
+                    return (
+                      <Link
+                        key={r.event_id}
+                        href={eventPath(city, r) ?? `/${city}`}
+                        className="flex items-center gap-3 py-2.5"
+                        style={{ borderTop: `1px solid ${TILE_RULE}`, textDecoration: 'none', color: 'inherit' }}
+                      >
+                        <div className="relative flex-shrink-0 rounded-xl overflow-hidden" style={{ width: 55, height: 55, background: 'var(--wmv-action-bg)' }}>
+                          {r.media_url_1 ? (
+                            <EventMedia src={r.media_url_1} alt={r.event_name || ''} sizes="96px" fill lazyVideo />
+                          ) : (
+                            <div className="absolute inset-0 flex items-center justify-center">
+                              <Music className="w-5 h-5 text-silver-dim" />
+                            </div>
+                          )}
+                        </div>
+                        <div className="flex-1 min-w-0">
+                          <p className="font-inter font-semibold uppercase text-[13px] leading-tight tracking-[-0.01em] truncate text-pale">{r.event_name}</p>
+                          <p className={`${H4_LABEL} flex items-center gap-1.5 mt-1 text-silver`}>
+                            <Clock className="w-3 h-3 flex-shrink-0" style={{ color: rAccent?.text ?? accent.text }} />
+                            <span className="truncate">{formatDateLabel(r.event_date, city)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}</span>
+                          </p>
+                          <p className="flex items-center gap-2 mt-1 min-w-0">
+                            {rCat && rAccent && (
+                              <span className={`${H4_CHIP} px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0`} style={{ background: rAccent.soft, color: rAccent.text, border: `1px solid ${rAccent.border}` }}>
+                                {getShortDisplayName(rCat)}
+                              </span>
+                            )}
+                            <span className="text-[12px] truncate text-silver">{r.venue_name_original || r.venue_name}</span>
+                          </p>
+                        </div>
+                        <ArrowUpRight className="w-3.5 h-3.5 flex-shrink-0 text-silver-dim" />
+                      </Link>
+                    );
+                  })}
+                </div>
               )}
             </div>
-
-            {/* ── VENUE ────────────────────────────────────────────────────── */}
-            <div style={{ padding: '22px 20px 0' }}>
-              <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: T.ink, borderBottom: `1px solid ${T.line}`, paddingBottom: 8, marginBottom: 6 }}>
-                Venue details
-              </div>
-              {event.venue_address && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 0', borderBottom: `1px solid ${T.lineFaint}` }}>
-                  <MapPin className="w-[15px] h-[15px] flex-shrink-0 mt-0.5" style={{ color: T.inkFaint }} />
-                  <span style={{ fontSize: 13, color: T.inkMuted, lineHeight: 1.4 }}>{event.venue_address}</span>
-                </div>
-              )}
-              {(highlights.length > 0 || atmosphere.length > 0) && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 0', borderBottom: `1px solid ${T.lineFaint}` }}>
-                  <Sparkles className="w-[15px] h-[15px] flex-shrink-0 mt-0.5" style={{ color: T.inkFaint }} />
-                  <span style={{ fontSize: 13, color: T.inkMuted, lineHeight: 1.4 }}>
-                    {[...highlights, ...atmosphere].join(' · ')}
-                  </span>
-                </div>
-              )}
-              {venueCategories.length > 0 && (
-                <div style={{ display: 'flex', alignItems: 'flex-start', gap: 12, padding: '12px 0', borderBottom: `1px solid ${T.lineFaint}` }}>
-                  <Tag className="w-[15px] h-[15px] flex-shrink-0 mt-0.5" style={{ color: T.inkFaint }} />
-                  <span style={{ fontSize: 13, color: T.inkMuted, lineHeight: 1.4 }}>{venueCategories.join(', ')}</span>
-                </div>
-              )}
-              {hasPhone && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0', borderBottom: `1px solid ${T.lineFaint}` }}>
-                  <Phone className="w-[15px] h-[15px] flex-shrink-0" style={{ color: T.inkFaint }} />
-                  <a href={phoneHref ?? undefined} style={{ fontSize: 13, color: T.inkMuted, textDecoration: 'none' }}>{formatPhone(phoneText)}</a>
-                </div>
-              )}
-              {venueSiteUrl && (
-                <div style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '12px 0' }}>
-                  <Globe className="w-[15px] h-[15px] flex-shrink-0" style={{ color: T.inkFaint }} />
-                  <a
-                    href={venueSiteUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    style={{ fontSize: 13, color: 'color-mix(in srgb, #60a5fa, #000 var(--wmv-accent-darken, 0%))', textDecoration: 'none', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                    onClick={e => e.stopPropagation()}
-                  >
-                    {displayUrl(venueSiteUrl)}
-                  </a>
-                </div>
-              )}
-            </div>
-
-            {/* ── YOU MAY ALSO LIKE ────────────────────────────────────────── */}
-            {upcomingRelated.length > 0 && (
-              <div style={{ padding: '22px 20px 0' }}>
-                <div style={{ fontSize: 9, fontWeight: 700, letterSpacing: '1.5px', textTransform: 'uppercase', color: T.ink, borderBottom: `1px solid ${T.line}`, paddingBottom: 8, marginBottom: 4 }}>
-                  You may also like
-                </div>
-                {upcomingRelated.map(r => {
-                  const rt = parseTime(r.event_time);
-                  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-                  const rCat = getEventCategories(r as any)[0]?.primary ?? null;
-                  return (
-                    <Link
-                      key={r.event_id}
-                      href={eventPath(city, r) ?? `/${city}`}
-                      style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '10px 0', borderBottom: `1px solid ${T.lineFaint}`, textDecoration: 'none', color: 'inherit' }}
-                    >
-                      {/* Thumbnail (as on the old page) */}
-                      <div style={{ position: 'relative', width: 55, height: 55, borderRadius: 12, overflow: 'hidden', flexShrink: 0, background: 'rgba(255,255,255,0.06)' }}>
-                        {r.media_url_1 ? (
-                          <EventMedia
-                            src={r.media_url_1}
-                            alt={r.event_name || ''}
-                            sizes="96px"
-                            fill
-                            lazyVideo
-                          />
-                        ) : (
-                          <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-                            <Music className="w-5 h-5" style={{ color: T.inkFaint }} />
-                          </div>
-                        )}
-                      </div>
-                      <div style={{ flex: 1, minWidth: 0 }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: 9, fontWeight: 700, letterSpacing: '0.8px', textTransform: 'uppercase', color: T.accent, whiteSpace: 'nowrap' }}>
-                            {formatDateLabel(r.event_date, city)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}
-                          </span>
-                          {rCat && <CategoryPillTag primary={rCat} />}
-                        </div>
-                        <div style={{ fontSize: 13, fontWeight: 600, color: T.ink, marginTop: 3, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {r.event_name}
-                        </div>
-                        <div style={{ fontFamily: displayFont, fontSize: 13, color: T.inkMuted, marginTop: 2, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>
-                          {r.venue_name_original || r.venue_name}
-                        </div>
-                      </div>
-                      <ArrowUpRight className="w-3 h-3 flex-shrink-0" style={{ color: T.inkFaint }} />
-                    </Link>
-                  );
-                })}
-              </div>
-            )}
           </div>
         </div>
 
-        {/* ── FIXED ACTION BAR ───────────────────────────────────────────────
-            Instagram · Directions · Call · Share + primary CTA.
-            Primary falls back Book → Call venue → Directions; whichever is
+        {/* ── FIXED ACTION BAR — the card's bar ──────────────────────────────
+            Round icons on the left, one gold button on the right. The gold
+            button falls back Book → Call venue → Directions; whichever is
             primary is removed from the circle row so nothing doubles up. */}
         <div
+          className="flex items-center justify-between gap-2"
           style={{
             position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 20,
-            padding: '12px 14px max(16px, env(safe-area-inset-bottom))',
-            background: 'linear-gradient(180deg, transparent 0%, color-mix(in srgb, var(--wmv-bg) 94%, transparent) 34%)',
+            padding: '12px 16px max(12px, env(safe-area-inset-bottom))',
+            background: 'var(--wmv-chrome)', borderTop: `1px solid ${TILE_RULE}`,
+            backdropFilter: 'blur(12px)', WebkitBackdropFilter: 'blur(12px)',
           }}
         >
-          <div
-            style={{
-              display: 'flex', alignItems: 'center', gap: 7,
-              padding: 6, borderRadius: 999,
-              background: 'var(--wmv-chrome)', border: `1px solid ${T.line}`,
-              boxShadow: '0 8px 32px var(--wmv-shadow)',
-            }}
-          >
-          {event.venue_final_instagram && (
-            <CircleAction label="Instagram" color={IG} onClick={openInstagram}>
-              <Instagram className="w-[18px] h-[18px]" />
-            </CircleAction>
-          )}
-          {iconOnlyDirections && (
-            <CircleAction label="Directions" color={OK} onClick={openDirections}>
-              <Navigation className="w-[18px] h-[18px]" />
-            </CircleAction>
-          )}
-          {iconOnlyCall && (
-            <CircleAction label="Call" color={CALL} onClick={call}>
-              <Phone className="w-[18px] h-[18px]" />
-            </CircleAction>
-          )}
-          <CircleAction label="Share" color={T.inkMuted} onClick={share}>
-            <Share2 className="w-[18px] h-[18px]" />
-          </CircleAction>
-
+          <div className="flex items-center gap-2 min-w-0">
+            {event.venue_final_instagram && (
+              <button className={roundBtn} style={roundStyle} onClick={openInstagram} aria-label="Instagram">
+                <Instagram className="w-[18px] h-[18px]" style={{ color: IG }} />
+              </button>
+            )}
+            {iconOnlyCall && (
+              <button className={roundBtn} style={roundStyle} onClick={call} aria-label="Call">
+                <Phone className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
+              </button>
+            )}
+            <button className={roundBtn} style={roundStyle} onClick={share} aria-label="Share">
+              <Share2 className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-ink)' }} />
+            </button>
+            {iconOnlyDirections && (
+              <button className={roundBtn} style={roundStyle} onClick={openDirections} aria-label="Directions">
+                <Navigation className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
+              </button>
+            )}
+          </div>
           <button
             onClick={primary.onClick}
-            style={{
-              flex: 1, minWidth: 0, height: BAR_H, borderRadius: 999,
-              background: T.accent, color: T.inkInverse, border: 'none',
-              fontSize: 11, fontWeight: 800, letterSpacing: '1.2px', textTransform: 'uppercase',
-              cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
-              gap: 7, whiteSpace: 'nowrap', padding: '0 12px',
-            }}
+            className="flex items-center justify-center gap-2 px-5 h-10 rounded-full text-[13px] font-semibold transition-all active:scale-95 flex-shrink-0 whitespace-nowrap"
+            style={{ background: '#f4c430', boxShadow: '0 2px 8px rgba(0, 0, 0, 0.25)', color: '#0b0b0b', border: 'none', cursor: 'pointer' }}
           >
-            <primary.Icon className="w-[15px] h-[15px] flex-shrink-0" />
-            {primary.label}
+            <primary.Icon className="w-4 h-4" />
+            <span>{primary.label}</span>
           </button>
-          </div>
         </div>
       </main>
 
-      {/* ── LIGHTBOX (same behaviour as EventPageClient.tsx) ─────────────── */}
+      {/* ── LIGHTBOX ─────────────────────────────────────────────────────── */}
       {lightbox && (
         <div
           className="fixed inset-0 z-[9999] flex items-center justify-center"
