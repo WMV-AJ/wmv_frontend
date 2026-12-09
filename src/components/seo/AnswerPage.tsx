@@ -7,6 +7,7 @@ import Link from 'next/link';
 import MarketingShell from '@/components/marketing/MarketingShell';
 import JsonLd from '@/components/seo/JsonLd';
 import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
+import SeoCardsPage from '@/components/seo/SeoCardsPage';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
@@ -179,6 +180,10 @@ export async function answerMetadata(city: string, kind: AnswerKind): Promise<Me
 }
 
 const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
+
+/** Kinds shown as the live list page's cards with chips (Arpit, 9 Dec); the rest keep the plain list for now. */
+const CARD_KINDS: ReadonlySet<AnswerKind> = new Set<AnswerKind>(['tomorrow', 'this-week', 'next-weekend']);
+const CARD_TITLES: Partial<Record<AnswerKind, string>> = { tomorrow: 'Tomorrow', 'this-week': 'This week', 'next-weekend': 'Next weekend' };
 const subheadStyle = { fontSize: 15, fontWeight: 600, color: T.ink, margin: '0 0 8px' } as const;
 
 export default async function AnswerPage({ city, kind }: { city: string; kind: AnswerKind }) {
@@ -211,6 +216,60 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
     { kind: 'next-weekend', label: `Next weekend in ${cfg.displayName}` },
     { kind: 'free-events', label: `Free events in ${cfg.displayName}` },
   ];
+
+  if (CARD_KINDS.has(kind)) {
+    const outro = (
+      <div style={{ paddingBottom: 96 }}>
+      <SeoIntro heading={copy.heading} answer={events.length > 0 ? copy.answer : copy.empty}>
+        <p style={{ margin: '10px 0 0' }}>
+          <Link href={`/${city}/map`} style={linkStyle}>Open the {cfg.displayName} map</Link>
+        </p>
+      </SeoIntro>
+      <section style={{ padding: '8px 16px 16px' }}>
+        <h2 style={subheadStyle}>More in {cfg.displayName}</h2>
+        <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+          {siblings.filter((s) => s.kind !== kind).map((s) => (
+            <li key={s.kind}><Link href={`/${city}/${s.kind}`} style={linkStyle}>{s.label}</Link></li>
+          ))}
+          {seasonal.map((entry) => (
+            <li key={entry.path}><Link href={`/${city}/${entry.path}`} style={linkStyle}>{entry.label} ({entry.count})</Link></li>
+          ))}
+          {vibeLinks.map(({ vibe, count }) => (
+            <li key={vibe.id}>
+              <Link href={`/${city}/vibe/${vibe.id}`} style={linkStyle}>{vibe.seoNoun} ({count})</Link>
+            </li>
+          ))}
+        </ul>
+      </section>
+
+      <section style={{ padding: '8px 16px 8px' }}>
+        <h2 style={subheadStyle}>Questions</h2>
+        {faq.map((item) => (
+          <div key={item.q} style={{ marginBottom: 14 }}>
+            <h3 style={{ fontSize: 13, fontWeight: 600, color: T.ink, margin: '0 0 4px' }}>{item.q}</h3>
+            <p style={{ fontSize: 13, lineHeight: 1.55, color: T.inkMuted, margin: 0 }}>{item.a}</p>
+          </div>
+        ))}
+      </section>
+      </div>
+    );
+    return (
+      <>
+        {itemList && <JsonLd data={itemList} />}
+        <JsonLd data={faqSchema} />
+        <SeoCardsPage
+          city={city}
+          cityName={cfg.displayName}
+          title={CARD_TITLES[kind] ?? copy.heading}
+          eventIds={events.map((e) => e.id)}
+          withDates={kind !== 'tomorrow'}
+          serverList={<ServerEventList events={events} city={city} limit={events.length} />}
+          outro={outro}
+          from={`seo_${kind}`}
+        />
+      </>
+    );
+  }
 
   return (
     <MarketingShell>

@@ -3,7 +3,7 @@
 // lists every event on the season's dates, with nothing held back for the map.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import MarketingShell from '@/components/marketing/MarketingShell';
+import SeoCardsPage from '@/components/seo/SeoCardsPage';
 import JsonLd from '@/components/seo/JsonLd';
 import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
@@ -180,23 +180,23 @@ export default async function SeasonalPage({ city, kind }: { city: string; kind:
     ? `Christmas events in ${cfg.displayName}`
     : `New Year parties in ${cfg.displayName}`;
 
-  return (
-    <MarketingShell>
-      {itemList && <JsonLd data={itemList} />}
-      <JsonLd data={faqSchema} />
-      <SeoIntro heading={copy.heading} answer={season.events.length > 0 ? copy.answer : copy.empty}>
-        <p style={{ margin: '10px 0 0' }}>
-          <Link href={`/${city}/map`} style={linkStyle}>Open the {cfg.displayName} map</Link>
-        </p>
-      </SeoIntro>
-
+  const serverList = (
+    <>
       {sections.map((section) => (
         <section key={section.heading ?? 'all'}>
           {section.heading && <h2 style={groupHeadStyle}>{section.heading}</h2>}
           <ServerEventList events={section.events} city={city} limit={section.events.length} />
         </section>
       ))}
-
+    </>
+  );
+  const outro = (
+    <div style={{ paddingBottom: 96 }}>
+      <SeoIntro heading={copy.heading} answer={season.events.length > 0 ? copy.answer : copy.empty}>
+        <p style={{ margin: '10px 0 0' }}>
+          <Link href={`/${city}/map`} style={linkStyle}>Open the {cfg.displayName} map</Link>
+        </p>
+      </SeoIntro>
       <section style={{ padding: '8px 16px 16px' }}>
         <h2 style={subheadStyle}>More in {cfg.displayName}</h2>
         <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
@@ -218,6 +218,23 @@ export default async function SeasonalPage({ city, kind }: { city: string; kind:
           </div>
         ))}
       </section>
-    </MarketingShell>
+    </div>
+  );
+
+  return (
+    <>
+      {itemList && <JsonLd data={itemList} />}
+      <JsonLd data={faqSchema} />
+      <SeoCardsPage
+        city={city}
+        cityName={cfg.displayName}
+        title={kind === 'christmas' ? 'Christmas' : "New Year's Eve"}
+        eventIds={listed.map((e) => e.id)}
+        withDates={true}
+        serverList={serverList}
+        outro={outro}
+        from={`seo_${kind}`}
+      />
+    </>
   );
 }

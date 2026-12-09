@@ -14,6 +14,7 @@ import StackedCardsListPage, { ListPageHeader } from '@/components/cards/Stacked
 import { displayFont, bodyFont } from '@/lib/theme/tokens';
 import { SeoIntro } from '@/components/seo/ServerEventList';
 import { sortCardsByDate } from '@/lib/stacked-card-adapter';
+import { useCardFilters } from '@/components/cards/CardFilters';
 
 // No filters — we want ALL venues from context, then filter by area ourselves so
 // the count matches the homepage "Areas" row exactly.
@@ -77,12 +78,16 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
     return sortCardsByDate(Array.from(eventMap.values()));
   }, [allVenues, areaName, town, city]);
 
+  const { toolbar, filtered } = useCardFilters(cards, { city });
   const shownCount = isLoading ? serverCount : cards.length;
-  const intro = heading ? (
-    <SeoIntro
-      heading={heading}
-      answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
-    />
+  // The page's text sits below the events, so the top is just the area, its count and the chips.
+  const outro = heading ? (
+    <div style={{ paddingBottom: 96 }}>
+      <SeoIntro
+        heading={heading}
+        answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
+      />
+    </div>
   ) : undefined;
 
   const title = areaName ?? humanizeSlug(areaSlug);
@@ -96,7 +101,9 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
       title={title}
       subtitle={
         isLoading ? 'Loading…'
-        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
+        : filtered.length === cards.length
+          ? `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
+          : `${filtered.length} of ${cards.length} events · ${cityName ?? getCityConfig(city).displayName}`
       }
     />
   );
@@ -116,11 +123,12 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
     <StackedCardsListPage
       city={city}
       header={header}
-      cards={cards}
+      cards={filtered}
+      toolbar={toolbar}
       isLoading={isLoading}
       emptyState={emptyState}
       mastheadFrom="area"
-      intro={intro}
+      outro={outro}
       serverList={serverList}
     />
   );

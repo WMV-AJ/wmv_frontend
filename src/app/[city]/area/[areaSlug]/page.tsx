@@ -93,7 +93,7 @@ export default async function AreaListPage({ params }: Props) {
         answerEmpty={answerEmpty}
         serverCount={events.length}
         cityName={cfg.displayName}
-        serverList={<ServerEventList events={events} city={city} />}
+        serverList={<ServerEventList events={events} city={city} limit={events.length} />}
       />
     </>
   );

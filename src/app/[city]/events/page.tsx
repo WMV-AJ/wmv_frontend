@@ -3,7 +3,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import MarketingShell from '@/components/marketing/MarketingShell';
+import SeoCardsPage from '@/components/seo/SeoCardsPage';
 import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
 import JsonLd from '@/components/seo/JsonLd';
 import { buildItemListSchema } from '@/lib/seo-schema';
@@ -84,28 +84,44 @@ export default async function EventsPage({ params, searchParams }: Props) {
     : `Where's My Vibe has no upcoming events listed in ${cityName} right now. The list is rebuilt every day.`;
   const itemList = buildItemListSchema(shown.map((e) => e.raw), city, `Upcoming events in ${cityName}`);
 
-  return (
-    <MarketingShell>
-      {itemList && <JsonLd data={itemList} />}
+  const pageLinks = pages > 1 && (
+    <nav aria-label="Pages" style={{ padding: '0 16px 24px' }}>
+      <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 14px' }}>
+        {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
+          <li key={number}>
+            {number === page
+              ? <span style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>Page {number}</span>
+              : <Link href={pagePath(city, number)} style={linkStyle}>Page {number}</Link>}
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+  const outro = (
+    <div style={{ paddingBottom: 96 }}>
       <SeoIntro heading={`All upcoming events in ${cityName}`} answer={answer}>
         <p style={{ margin: '10px 0 0' }}>
           <Link href={`/${city}/venues`} style={linkStyle}>Every venue in {cityName}</Link>
         </p>
       </SeoIntro>
-      <ServerEventList events={shown} city={city} limit={PAGE_SIZE} />
-      {pages > 1 && (
-        <nav aria-label="Pages" style={{ padding: '0 16px 24px' }}>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 14px' }}>
-            {Array.from({ length: pages }, (_, index) => index + 1).map((number) => (
-              <li key={number}>
-                {number === page
-                  ? <span style={{ fontSize: 13, fontWeight: 600, color: T.ink }}>Page {number}</span>
-                  : <Link href={pagePath(city, number)} style={linkStyle}>Page {number}</Link>}
-              </li>
-            ))}
-          </ul>
-        </nav>
-      )}
-    </MarketingShell>
+      {pageLinks}
+    </div>
+  );
+
+  return (
+    <>
+      {itemList && <JsonLd data={itemList} />}
+      <SeoCardsPage
+        city={city}
+        cityName={cityName}
+        title="All events"
+        eventIds={all.map((e) => e.id)}
+        withDates={true}
+        startOnFirstDay={true}
+        serverList={<ServerEventList events={shown} city={city} limit={PAGE_SIZE} />}
+        outro={outro}
+        from="seo_events"
+      />
+    </>
   );
 }

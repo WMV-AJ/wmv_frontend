@@ -4,11 +4,11 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
-import MarketingShell from '@/components/marketing/MarketingShell';
+import SeoCardsPage from '@/components/seo/SeoCardsPage';
+import VenueDetailsBlock from '@/components/seo/VenueDetailsBlock';
 import JsonLd from '@/components/seo/JsonLd';
-import { SeoIntro } from '@/components/seo/ServerEventList';
-import { VenueEventCards, VenueOfferCard, type VenueCardEvent } from '@/components/seo/VenueEventCards';
-import { eventPath } from '@/lib/event-link';
+import ServerEventList from '@/components/seo/ServerEventList';
+import { VenueOfferCard } from '@/components/seo/VenueEventCards';
 import { slugifyArea } from '@/lib/areas';
 import { getCityEvents, getCityServerConfig, isKnownCity, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
@@ -53,23 +53,6 @@ async function loadVenue(city: string, venueSlug: string): Promise<VenueData | n
   };
 }
 
-/** What a card needs from each event, so the page does not ship whole records to the browser. */
-function toCards(events: readonly SeoEvent[], city: string): VenueCardEvent[] {
-  return events.map((event) => ({
-    id: event.id,
-    href: eventPath(city, event.raw) ?? `/${city}/event/${event.id}`,
-    name: event.name,
-    date: event.date,
-    time: event.time,
-    price: event.price,
-    free: event.free,
-    eventCategories: event.raw?.event_categories ?? null,
-    media1: event.raw?.media_url_1 ?? null,
-    mediaType1: event.raw?.media_type_1 ?? null,
-    media2: event.raw?.media_url_2 ?? null,
-    mediaType2: event.raw?.media_type_2 ?? null,
-  }));
-}
 
 function placeLine(venue: SeoVenue, cityName: string): string {
   return venue.area ? `${venue.area}, ${cityName}` : cityName;
@@ -100,7 +83,6 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
-const subheadStyle = { fontSize: 14, fontWeight: 600, color: T.ink, margin: '0 0 6px' } as const;
 const lineStyle = { fontSize: 13, lineHeight: 1.55, color: T.inkMuted, margin: 0 } as const;
 
 function placeSchema(venue: SeoVenue, city: string, cityName: string): Record<string, unknown> {
@@ -135,47 +117,60 @@ export default async function VenuePage({ params }: Props) {
     ? `https://www.google.com/maps/search/?api=1&query=${venue.lat},${venue.lng}`
     : null;
 
-  return (
-    <MarketingShell>
-      <JsonLd data={placeSchema(venue, city, cityName)} />
-      {itemList && <JsonLd data={itemList} />}
-      <SeoIntro heading={heading} answer={answer} />
-
+  const areaHref = venue.area ? `/${city}/area/${slugifyArea(venue.area)}` : null;
+  const intro = (
+    <>
+      <VenueDetailsBlock
+        heading={heading}
+        city={city}
+        area={venue.area}
+        areaHref={areaHref}
+        address={venue.address}
+        instagram={venue.instagram}
+        mapUrl={mapUrl}
+        raw={events[0]?.raw ?? venue.events[0]?.raw ?? null}
+      />
       {offers.length > 0 && (
-        <section style={{ paddingTop: 8 }}>
-          <h2 style={{ ...subheadStyle, margin: 0, padding: '4px 16px 0' }}>This week at {venue.name}</h2>
+        <section style={{ paddingBottom: 8 }}>
+          <h2 className="sr-only">This week at {venue.name}</h2>
           <VenueOfferCard groups={offers} />
         </section>
       )}
-
       {events.length > 0 && (
-        <section>
-          <h2 style={{ ...subheadStyle, margin: 0, padding: '8px 16px 0' }}>What&rsquo;s on at {venue.name}</h2>
-          <VenueEventCards events={toCards(events, city)} city={city} />
-        </section>
+        <h2 className="px-4 pt-4 pb-1 text-[11px] uppercase font-extrabold tracking-[0.18em] text-pale" style={{ margin: 0 }}>
+          What&rsquo;s on at {venue.name}
+        </h2>
       )}
+    </>
+  );
+  const outro = (
+    <section style={{ padding: '16px 16px 96px' }}>
+      <p style={lineStyle}>{answer}</p>
+      <ul style={{ listStyle: 'none', margin: '10px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+        {venue.area && <li><Link href={areaHref ?? `/${city}`} style={linkStyle}>More in {venue.area}</Link></li>}
+        <li><Link href={`/${city}/venues`} style={linkStyle}>Every venue in {cityName}</Link></li>
+        <li><Link href={`/${city}/map`} style={linkStyle}>Open the {cityName} map</Link></li>
+      </ul>
+    </section>
+  );
 
-      <section style={{ padding: '4px 16px 16px' }}>
-        <h2 style={subheadStyle}>Where it is</h2>
-        {venue.address && <p style={lineStyle}>{venue.address}</p>}
-        <ul style={{ listStyle: 'none', margin: '8px 0 0', padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
-          {mapUrl && (
-            <li><a href={mapUrl} rel="noopener noreferrer" target="_blank" style={linkStyle}>Open in Google Maps</a></li>
-          )}
-          {venue.instagram && (
-            <li>
-              <a href={`https://www.instagram.com/${venue.instagram}/`} rel="noopener noreferrer" target="_blank" style={linkStyle}>
-                @{venue.instagram} on Instagram
-              </a>
-            </li>
-          )}
-          {venue.area && (
-            <li><Link href={`/${city}/area/${slugifyArea(venue.area)}`} style={linkStyle}>More in {venue.area}</Link></li>
-          )}
-          <li><Link href={`/${city}/venues`} style={linkStyle}>Every venue in {cityName}</Link></li>
-          <li><Link href={`/${city}/map`} style={linkStyle}>Open the {cityName} map</Link></li>
-        </ul>
-      </section>
-    </MarketingShell>
+  return (
+    <>
+      <JsonLd data={placeSchema(venue, city, cityName)} />
+      {itemList && <JsonLd data={itemList} />}
+      <SeoCardsPage
+        city={city}
+        cityName={cityName}
+        title={venue.name}
+        badge="venue"
+        backHref={`/${city}/venues`}
+        eventIds={events.map((e) => e.id)}
+        withDates={true}
+        intro={intro}
+        serverList={<ServerEventList events={events} city={city} limit={events.length} />}
+        outro={outro}
+        from="seo_venue"
+      />
+    </>
   );
 }

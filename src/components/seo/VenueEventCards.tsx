@@ -7,7 +7,7 @@
 // every card as plain links.
 
 import Link from 'next/link';
-import { Clock, Gift, Ticket } from 'lucide-react';
+import { Clock, Gift, Sparkles, Ticket, type LucideIcon } from 'lucide-react';
 import EventMedia from '@/components/shared/EventMedia';
 import {
   H4_CHIP, H4_LABEL, TILE_RULE, getCardAccent, resolveAccentCategory,
@@ -134,6 +134,9 @@ export function VenueEventCards({ events, city }: { events: VenueCardEvent[]; ci
 }
 
 /** This week's offers in the card's ruled Offers cell. */
+/** Heading icons as the category chips use them (Happy Hour → clock, Ladies Night → sparkles). */
+const OFFER_ICONS: Record<string, LucideIcon> = { 'Happy hour': Clock, "Ladies' night": Sparkles, Entry: Ticket };
+
 export function VenueOfferCard({ groups }: { groups: VenueCardOfferGroup[] }) {
   if (groups.length === 0) return null;
   const accent = getCardAccent('');
@@ -153,7 +156,10 @@ export function VenueOfferCard({ groups }: { groups: VenueCardOfferGroup[] }) {
       <div className="mt-2 space-y-3">
         {groups.map((group, groupIndex) => (
           <div key={group.heading} style={groupIndex > 0 ? { borderTop: `1px solid ${TILE_RULE}`, paddingTop: 10 } : undefined}>
-            <h3 className={`${H4_LABEL} text-pale`} style={{ margin: 0 }}>{group.heading}</h3>
+            <h3 className={`${H4_LABEL} text-pale flex items-center gap-1.5`} style={{ margin: 0 }}>
+              {(() => { const Icon = OFFER_ICONS[group.heading] ?? Gift; return <Icon aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />; })()}
+              {group.heading}
+            </h3>
             <ul className="mt-1 space-y-1.5" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
               {group.offers.map((offer) => (
                 <li key={`${offer.description}|${offer.timing ?? ''}`} className="text-[13px] leading-snug text-silver">
