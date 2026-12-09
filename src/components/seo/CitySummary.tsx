@@ -24,7 +24,6 @@ interface Props {
 export default function CitySummary({ cfg, today, events }: Props) {
   const city = cfg.slug;
   const tonight = onDates(events, [today]);
-  const venueCount = new Set(events.map((e) => e.venue).filter(Boolean)).size;
   const weekend = onDates(events, weekendDates(today));
   const free = events.filter((e) => e.free);
   const vibeLinks = VIBES_DATA
@@ -34,12 +33,11 @@ export default function CitySummary({ cfg, today, events }: Props) {
   return (
     <section style={{ padding: '28px 16px 8px' }}>
       <h2 style={{ fontSize: 17, fontWeight: 600, color: ink, margin: 0 }}>
-        Events and things to do in {cfg.displayName}
+        What&rsquo;s on in {cfg.displayName} today
       </h2>
       <p style={{ fontSize: 13, lineHeight: 1.5, color: muted, margin: '6px 0 12px' }}>
-        Where&rsquo;s My Vibe lists {events.length} upcoming events in {cfg.displayName} across {venueCount} venues,
-        {tonight.length} of them today, read from {describeSources(events.map((e) => e.raw))} and updated
-        on {formatLongDate(today)}.
+        Where&rsquo;s My Vibe lists {tonight.length} things on in {cfg.displayName} today and {events.length} from
+        today onward, read from {describeSources(events.map((e) => e.raw))} and updated on {formatLongDate(today)}.
       </p>
       <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
         <li><Link href={`/${city}/tonight`} style={linkStyle}>Tonight ({tonight.length})</Link></li>
