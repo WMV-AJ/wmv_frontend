@@ -148,6 +148,11 @@ async function main() {
   await checkPage('/compare/wmv-vs-platinumlist', { minText: 1200, types: ['FAQPage'], mustInclude: ['Platinumlist'] });
   await checkPage('/compare/bookmyshow-alternative', { minText: 1200, types: ['FAQPage'] });
   await checkStatus('/compare/not-a-comparison', 404);
+  await checkPage('/compare/wmv-vs-meta-irl', { minText: 1200, types: ['FAQPage'], mustInclude: ['IRL by Meta'] });
+  await checkPage('/blog', { minText: 600, types: ['ItemList'], mustInclude: ['Christmas events in Dubai 2026'] });
+  await checkPage('/blog/christmas-events-in-dubai-2026', { minText: 3000, types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'], mustInclude: ['Questions people ask'] });
+  await checkPage('/blog/meta-irl-app-alternative', { minText: 2000, types: ['BlogPosting', 'FAQPage', 'BreadcrumbList'], mustInclude: ['Questions people ask'] });
+  await checkStatus('/blog/not-a-post', 404);
   await checkPage('/privacy', { minText: 800 });
   await checkPage('/data-deletion', { minText: 300 });
   await checkStatus('/not-a-city', 404);

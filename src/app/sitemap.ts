@@ -3,6 +3,7 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
+import { allPosts } from '@/content/blog';
 import { cityToday, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
 import { eventPath } from '@/lib/event-link';
 
@@ -33,6 +34,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       lastModified: new Date(page.checkedOn),
       changeFrequency: 'monthly',
       priority: 0.6,
+    })),
+    { url: `${BASE}/blog`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
+    ...allPosts().map((post): Entry => ({
+      url: `${BASE}/blog/${post.slug}`,
+      lastModified: new Date(post.data_as_of),
+      changeFrequency: 'weekly',
+      priority: 0.7,
     })),
     { url: `${BASE}/privacy`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
     { url: `${BASE}/data-deletion`, lastModified: now, changeFrequency: 'yearly', priority: 0.2 },
