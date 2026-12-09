@@ -287,6 +287,64 @@ export const COMPARISONS: Comparison[] = [
     checkedOn: CHECKED_ON,
     sources: [{ label: 'Google Maps', url: 'https://www.google.com/maps' }],
   },
+  // IRL by Meta: copy from marketing/strategy/META_IRL_COPY_2026-12.md (9 Dec 2026).
+  {
+    slug: 'wmv-vs-meta-irl',
+    competitor: 'IRL by Meta',
+    cities: ['dubai', 'bangalore', 'mumbai', 'delhi'],
+    title: "Meta's IRL app vs Where's My Vibe: local events, in real life, today",
+    description: "Meta's IRL app finds local events and is expected on iPhone on 27 April 2027. Where's My Vibe does the same job today in Dubai, Bangalore, Mumbai and Delhi NCR, free in the browser. How they compare.",
+    heading: "IRL by Meta vs Where's My Vibe",
+    summary: "IRL is Meta's upcoming app for finding local events, listed on the App Store as expected on 27 April 2027. Where's My Vibe is built on the same idea and works today in Dubai, Bangalore, Mumbai and Delhi NCR: it reads what venues post on Instagram and on ticket sites and puts every event on one map, free in the browser. Until IRL ships, and in the cities it may not cover, Where's My Vibe is the option you can use tonight.",
+    theyAre: "IRL: Discover local events is an iPhone app from Meta Platforms, listed on the App Store for pre-order. Its listing says it finds local events and things to do, from live music and festivals to markets and trivia nights, and brings together events that are posted in different places, such as a venue's Instagram, a flyer at a coffee shop or a library calendar. It is listed as free, rated 18+, available in English and 44 other languages, and expected on 27 April 2027.",
+    useThemWhen: [
+      "You are on an iPhone and want event picks shaped by what your friends are interested in, once the app is released",
+      "You want to mark yourself interested in an event and share it with friends inside a Meta app",
+      "You are in a city that IRL covers after launch",
+    ],
+    useUsWhen: [
+      "You want to know what is on tonight or this weekend in Dubai, Bangalore, Mumbai or Delhi NCR, today",
+      "You are on Android, a laptop or any phone browser, or you do not want to install an app",
+      "You want nights that were only announced on a venue's Instagram, next to ticketed shows, on one map",
+      "You want to see which events the venue itself says are free entry",
+    ],
+    rows: [
+      { label: 'Status', wmv: 'Live now', them: 'Pre-order on the App Store, expected 27 April 2027' },
+      { label: 'Cities', wmv: 'Dubai, Bangalore, Mumbai and Delhi NCR', them: 'Not named on the App Store listing' },
+      { label: 'Where it runs', wmv: 'Any browser, on any phone or computer', them: 'iPhone app, iOS 18 or later' },
+      { label: 'Price', wmv: 'Free', them: 'Free, according to the listing' },
+      { label: 'Account', wmv: 'Not needed to browse', them: 'Not stated on the listing' },
+      { label: 'Where events come from', wmv: WMV_LISTING, them: "Events posted in different places, such as a venue's Instagram, a flyer or a library calendar, according to the listing" },
+      { label: 'Map', wmv: 'Yes, every event on one city map', them: 'Yes, a map of what is nearby or in a chosen neighbourhood' },
+      { label: 'Free events', wmv: "A free-events page per city, listing only events whose venue wrote \"free entry\"", them: 'A filter for what is free' },
+      { label: 'Friends', wmv: 'No friend features', them: 'Shows events popular with friends; mark yourself interested and share' },
+      { label: 'Tickets', wmv: WMV_TICKETS, them: 'Links to get tickets or directions, according to the listing' },
+    ],
+    faq: [
+      {
+        q: "Is Meta's IRL app out yet?",
+        a: "Not yet. On 9 December 2026 the App Store listed IRL: Discover local events for pre-order, with an expected release date of 27 April 2027, on iPhone only.",
+      },
+      {
+        q: "Is there an app like Meta IRL I can use now?",
+        a: "Where's My Vibe does the same job today in Dubai, Bangalore, Mumbai and Delhi NCR. It reads what venues post on Instagram and on ticket sites each day and shows every event on one map. It is free and works in the browser, so there is nothing to install.",
+      },
+      {
+        q: "Will IRL work in Dubai or India?",
+        a: "Meta has not said. The App Store listing does not name launch cities. It lists 45 languages, including Arabic and Hindi.",
+      },
+      {
+        q: "Is Where's My Vibe made by Meta?",
+        a: "No. Where's My Vibe is an independent product with no connection to Meta.",
+      },
+      ...SHARED_FAQ,
+    ],
+    checkedOn: '2026-12-09',
+    sources: [
+      { label: 'IRL: Discover local events on the App Store (US)', url: 'https://apps.apple.com/us/app/irl-discover-local-events/id6795373936' },
+      { label: 'irl.meta.com', url: 'https://irl.meta.com/' },
+    ],
+  },
 ];
 
 export function getComparison(slug: string): Comparison | undefined {

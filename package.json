@@ -4,7 +4,9 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
+    "prebuild": "node scripts/build-blog.mjs",
     "build": "next build && npm run sync-standalone",
+    "blog:sync": "node scripts/build-blog.mjs",
     "sync-standalone": "node scripts/sync-standalone.js",
     "start": "next start",
     "lint": "eslint",
