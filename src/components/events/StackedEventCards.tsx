@@ -519,28 +519,28 @@ const EventCard: React.FC<EventCardProps> = ({
       <div className="stacked-card-footer">
         <div className="stacked-card-action-buttons">
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleInstagramClick}
             aria-label="Instagram"
           >
             <Instagram className="w-[18px] h-[18px]" style={{ color: '#E1306C' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleCallClick}
             aria-label="Call"
           >
             <Phone className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleShareClick}
             aria-label="Share"
           >
             <Share2 className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-ink)' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleDirectionsClick}
             aria-label="Directions"
           >
@@ -549,7 +549,7 @@ const EventCard: React.FC<EventCardProps> = ({
         </div>
         {bookingUrl && (
           <button
-            className="stacked-card-book-btn"
+            className="stacked-card-book-btn wmv-hit"
             onClick={handleBookClick}
           >
             <Ticket className="w-4 h-4" />

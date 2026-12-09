@@ -1002,3 +1002,7 @@
     width: 680px;
   }
 }
+
+/* Tap area of at least 44px around a smaller control, without changing how it looks. */
+.wmv-hit { position: relative; }
+.wmv-hit::after { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
