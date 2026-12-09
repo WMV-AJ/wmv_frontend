@@ -1,7 +1,7 @@
 ---
 title: "Meta's IRL app is coming in 2027. Here is what already works in Dubai, Bangalore, Mumbai and Delhi NCR"
 slug: meta-irl-app-alternative
-description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: 3,258 events in the next seven days as of 9 December."
+description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: 3,217 events in the next seven days as of 9 December."
 city: all
 published: 2026-12-09
 data_as_of: 2026-12-09
@@ -37,12 +37,12 @@ As of 9 December 2026, it lists this many events for the next seven days (9 to 1
 
 | City | Events | Venues | Tonight's list |
 |---|---|---|---|
-| Mumbai | 1,191 | 363 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
-| Bangalore | 995 | 342 | [Bangalore tonight](https://wheresmyvibe.com/bangalore/tonight) |
+| Mumbai | 1,153 | 354 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
+| Bangalore | 992 | 341 | [Bangalore tonight](https://wheresmyvibe.com/bangalore/tonight) |
 | Dubai | 590 | 146 | [Dubai tonight](https://wheresmyvibe.com/dubai/tonight) |
 | Delhi NCR | 482 | 176 | [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) |
 
-That is 3,258 events at more than 1,000 venues. The counts include only events the system is at least 90% sure of, with duplicates removed. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
+That is 3,217 events at more than 1,000 venues. The counts include only events the system is at least 90% sure of, with duplicates removed. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
 
 ## How they compare
 

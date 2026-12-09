@@ -1,32 +1,32 @@
 ---
 title: "New Year party in Bangalore 2027: where to go on 31 December, by area and budget"
 slug: new-year-party-in-bangalore-2027
-description: "139 New Year's Eve events in Bangalore for 31 December 2026: parties in Koramangala, MG Road, Whitefield and Electronic City, from ₹99 to ₹7,999, with what each ticket includes."
+description: "174 New Year's Eve events in Bangalore for 31 December 2026: parties in Koramangala, MG Road, Whitefield and Electronic City, about half starting under ₹1,000, with what each ticket includes."
 city: bangalore
 published: 2026-12-06
-data_as_of: 2026-12-06
+data_as_of: 2026-12-09
 main_keyword: new year party in bangalore 2027
 also: new year parties in bangalore 2027; new year events in bangalore; parties in bangalore for new year; new year parties at koramangala; events in bangalore on 31st december
 ---
 
 # New Year party in Bangalore 2027
 
-Bangalore has 139 events listed for New Year's Eve, Thursday 31 December 2026, at 97 venues. That count is from Where's My Vibe on 6 December. Koramangala alone has 20 venues with a party announced. This guide sorts them by area and by budget.
+Bangalore has 174 events listed for New Year's Eve, Thursday 31 December 2026, at 136 venues. That count is from Where's My Vibe on 9 December. Koramangala alone has 24 venues with a party announced. This guide sorts them by area and by budget.
 
-Prices are as listed on 6 December and often rise closer to the date. Check the event page before you book.
+Prices are as listed on 9 December and often rise closer to the date. Check the event page before you book.
 
 ## What it costs
 
-Of the 71 parties with a listed price:
+Of the 104 parties with a listed price, sorted by the lowest price each one lists:
 
-| Price per person | Parties |
+| Lowest listed price | Parties |
 |---|---|
-| Under ₹1,000 | 35 |
-| ₹1,000 to ₹2,499 | 28 |
-| ₹2,500 to ₹4,999 | 7 |
-| ₹5,000 and above | 1 |
+| Under ₹1,000 | 51 |
+| ₹1,000 to ₹2,499 | 40 |
+| ₹2,500 to ₹4,999 | 8 |
+| ₹5,000 and above | 5 |
 
-Half of Bangalore's priced New Year parties cost under ₹1,000. Many tickets from ₹1,399 upward say "unlimited food and drinks"; read what the venue lists before comparing prices.
+About half of Bangalore's priced New Year parties start under ₹1,000. Many tickets from ₹1,399 upward say "unlimited food and drinks"; read what the venue lists before comparing prices.
 
 ## New Year parties in Koramangala
 
@@ -86,16 +86,16 @@ One listing says free entry so far: the Ibiza City 2027 party in Kammanahalli, "
 ## Questions people ask
 
 **How many New Year parties are there in Bangalore for 2027?**
-139 events are listed for 31 December 2026 at 97 venues, as of 6 December.
+174 events are listed for 31 December 2026 at 136 venues, as of 9 December.
 
 **How much does a New Year party in Bangalore cost?**
-Listed prices run from ₹99 to ₹7,999. Half of the priced parties are under ₹1,000 and most of the rest are between ₹1,000 and ₹2,499.
+Listed prices run from ₹100 to ₹30,000 for a couple's package. About half of the priced parties start under ₹1,000, and most of the rest start between ₹1,000 and ₹2,499.
 
 **Where are the New Year parties in Koramangala?**
-20 Koramangala venues have announced one, including Magique, Skygarden, Ginza, Sugar Factory Reloaded, Happy Brew, Drava Pub, Toca and Koramangala SOCIAL, from ₹500 to ₹3,000.
+24 Koramangala venues have announced one, including Magique, Skygarden, Ginza, Sugar Factory Reloaded, Happy Brew, Drava Pub, Toca and Koramangala SOCIAL, from ₹500 to ₹3,000.
 
 ## How this list is made
 
 Where's My Vibe reads what venues post on Instagram, adds public ticket listings, each day and puts every event on one map with its date, time and entry details. It is free and works in the browser. Nothing on this page is paid placement. Venues keep announcing through December, so the live page will have more than this guide: [Bangalore on New Year's Eve](https://wheresmyvibe.com/bangalore).
 
-_Updated on 6 December 2026._
+_Updated on 9 December 2026._

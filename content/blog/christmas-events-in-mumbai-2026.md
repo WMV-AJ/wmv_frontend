@@ -1,7 +1,7 @@
 ---
 title: "Christmas events in Mumbai 2026: carols, Christmas markets, Christmas Eve parties and Christmas Day brunch"
 slug: christmas-events-in-mumbai-2026
-description: "131 Christmas events at 88 Mumbai venues: carol nights, Christmas markets in Bandra and Lower Parel, Christmas Eve parties from ₹799, Christmas Day brunches, comedy and Rafi tributes, with dates and listed prices."
+description: "129 Christmas events at 87 Mumbai venues: carol nights, Christmas markets in Bandra and Lower Parel, Christmas Eve parties from ₹799, Christmas Day brunches, comedy and Rafi tributes, with dates and listed prices."
 city: mumbai
 published: 2026-12-09
 data_as_of: 2026-12-09
@@ -11,7 +11,7 @@ also: christmas in mumbai 2026; christmas eve party mumbai; christmas party in m
 
 # Christmas events in Mumbai 2026
 
-Mumbai has 131 Christmas events listed between 9 and 31 December 2026, at 88 venues. That count is from Where's My Vibe on 9 December, built from what venues post on Instagram and from public ticket listings. Christmas Eve is a Thursday and Christmas Day a Friday, so the city gets a long weekend: 78 events are listed for 24 December and 89 for 25 December.
+Mumbai has 129 Christmas events listed between 9 and 31 December 2026, at 87 venues. That count is from Where's My Vibe on 9 December, built from what venues post on Instagram and from public ticket listings. Christmas Eve is a Thursday and Christmas Day a Friday, so the city gets a long weekend: 78 events are listed for 24 December and 89 for 25 December.
 
 Prices and line-ups are as listed on 9 December. Check with the venue before you book.
 
@@ -37,9 +37,8 @@ Prices and line-ups are as listed on 9 December. Check with the venue before you
 | Andheri West | 8 |
 | Malad | 6 |
 | Chembur | 6 |
-| Santacruz | 6 |
 
-By kind: 40 Christmas menus and dinners, 37 Christmas parties and club nights, 25 concerts and shows, 13 markets and pop-ups, 8 brunches and 8 others, such as workshops and kids' parties.
+By kind: 38 Christmas menus and dinners, 37 Christmas parties and club nights, 25 concerts and shows, 13 markets and pop-ups, 8 brunches and 8 others, such as workshops and kids' parties.
 
 ## Carols, concerts and shows
 
@@ -157,6 +156,6 @@ Yes: a Christmas Flea Market at Phoenix Palladium on 10 December, World of Chris
 A Night of Christmas Carols at Willingdon Catholic Gymkhana on 12 December, A Magical Christmas at the Royal Opera House on 12 December, and the Festival of Festive Music at St. Andrew's Auditorium on 19 December.
 
 **What is there to do in Mumbai on Christmas Day?**
-89 events are listed for Friday 25 December: Christmas brunches in Lower Parel, Bandra and BKC, stand-up from Anirban Dasgupta and Amit Tandon, a Rafi tribute at NMACC and Christmas night parties in Khar, Andheri and Lower Parel.
+87 events are listed for Friday 25 December: Christmas brunches in Lower Parel, Bandra and BKC, stand-up from Anirban Dasgupta and Amit Tandon, a Rafi tribute at NMACC and Christmas night parties in Khar, Andheri and Lower Parel.
 
 _Updated on 9 December 2026._

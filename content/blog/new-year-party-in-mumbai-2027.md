@@ -1,32 +1,32 @@
 ---
 title: "New Year party in Mumbai 2027: where to go on 31 December, by area and budget"
 slug: new-year-party-in-mumbai-2027
-description: "73 New Year's Eve events in Mumbai for 31 December 2026: parties in Lower Parel, Juhu, Andheri, Bandra, Powai and Thane, from ₹799 to ₹6,000, with what each ticket includes."
+description: "101 New Year's Eve events in Mumbai for 31 December 2026: parties in Andheri, Lower Parel, Juhu, Bandra, Powai and Thane, most starting at ₹1,000 to ₹2,499, with what each ticket includes."
 city: mumbai
 published: 2026-12-06
-data_as_of: 2026-12-06
+data_as_of: 2026-12-09
 main_keyword: new year party in mumbai 2027
 also: new year party in mumbai; 31st party in mumbai; parties in mumbai 31st; new year events in mumbai; events in mumbai for new year
 ---
 
 # New Year party in Mumbai 2027
 
-Mumbai has 73 events listed for New Year's Eve, Thursday 31 December 2026, with a named New Year party at 46 venues. That count is from Where's My Vibe on 6 December. This guide sorts them by area and by budget.
+Mumbai has 101 events listed for New Year's Eve, Thursday 31 December 2026, with a named New Year party at 63 venues. That count is from Where's My Vibe on 9 December. This guide sorts them by area and by budget.
 
-Prices are as listed on 6 December and often rise closer to the date. Check the event page before you book.
+Prices are as listed on 9 December and often rise closer to the date. Check the event page before you book.
 
 ## What it costs
 
-Of the 33 parties with a listed price:
+Of the 43 parties with a listed price, sorted by the lowest price each one lists:
 
-| Price per person | Parties |
+| Lowest listed price | Parties |
 |---|---|
-| Under ₹1,000 | 6 |
-| ₹1,000 to ₹2,499 | 17 |
-| ₹2,500 to ₹4,999 | 8 |
-| ₹5,000 and above | 2 |
+| Under ₹1,000 | 4 |
+| ₹1,000 to ₹2,499 | 24 |
+| ₹2,500 to ₹4,999 | 12 |
+| ₹5,000 and above | 3 |
 
-Most Mumbai parties sit between ₹1,500 and ₹3,000. Several of those tickets include unlimited food and drinks, and many venues price couples, women and men separately.
+Most Mumbai parties start between ₹1,000 and ₹2,499. Several of those tickets include unlimited food and drinks, and many venues price couples, women and men separately.
 
 ## Lower Parel and Worli
 
@@ -88,16 +88,16 @@ No Mumbai venue has posted free entry for 31 December so far.
 ## Questions people ask
 
 **How many New Year parties are there in Mumbai for 2027?**
-73 events are listed for 31 December 2026, as of 6 December, with a named New Year party at 46 venues.
+101 events are listed for 31 December 2026, as of 9 December, with a named New Year party at 63 venues.
 
 **How much does a 31st party in Mumbai cost?**
-Listed prices run from ₹799 to ₹6,000 per couple. Most parties are between ₹1,500 and ₹3,000 per person, and several include unlimited food and drinks.
+Listed prices run from ₹400 (a members' rate) to ₹6,000. Most parties start between ₹1,000 and ₹2,499, and several include unlimited food and drinks.
 
 **Which areas have the most New Year parties in Mumbai?**
-Lower Parel has the most, followed by Juhu, Thane, Andheri, Chembur and Powai.
+Andheri (West and East) has the most venues with a party (9), then Lower Parel, Powai and Thane (6 each), then Juhu, Khar and Chembur (5 each).
 
 ## How this list is made
 
 Where's My Vibe reads what venues post on Instagram, adds public ticket listings, each day and puts every event on one map with its date, time and entry details. It is free and works in the browser. Nothing on this page is paid placement. Venues keep announcing through December, so the live page will have more than this guide: [Mumbai on New Year's Eve](https://wheresmyvibe.com/mumbai).
 
-_Updated on 6 December 2026._
+_Updated on 9 December 2026._

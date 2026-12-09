@@ -1,19 +1,19 @@
 ---
 title: "Events in Mumbai in December 2026: concerts, comedy, Christmas and New Year's Eve"
 slug: events-in-mumbai-december-2026
-description: "What's on in Mumbai this December: The Chainsmokers at Mahalaxmi Race Course, Khalid, Darshan Raval, the Hahakaar comedy festival, Christmas menus and 73 New Year's Eve parties, with dates and prices."
+description: "What's on in Mumbai this December: The Chainsmokers at Mahalaxmi Race Course, Khalid, Darshan Raval, the Hahakaar comedy festival, 129 Christmas events and 101 New Year's Eve events, with dates and prices."
 city: mumbai
 published: 2026-12-06
-data_as_of: 2026-12-06
+data_as_of: 2026-12-09
 main_keyword: events in mumbai december 2026
 also: upcoming events in mumbai december 2026; mumbai events in december; events in mumbai this month; events in mumbai for christmas; events in mumbai for 31st december
 ---
 
 # Events in Mumbai in December 2026
 
-Mumbai has 1,552 events listed between 6 and 31 December 2026, across 383 venues. That count is from Where's My Vibe on 6 December, built from what venues post on Instagram and from public ticket listings. This page picks out the ones worth planning around, week by week, and links to the live list for everything else.
+Mumbai has 2,131 events listed between 9 and 31 December 2026, across 428 venues. That count is from Where's My Vibe on 9 December, built from what venues post on Instagram and from public ticket listings. This page picks out the ones worth planning around, week by week, and links to the live list for everything else.
 
-Prices and line-ups are as listed on 6 December. Check the event page before you book.
+Prices and line-ups are as listed on 9 December. Check the event page before you book.
 
 ## The short version
 
@@ -25,28 +25,27 @@ Prices and line-ups are as listed on 6 December. Check the event page before you
 | Comedy | Hahakaar, a FilterCopy comedy festival, Mukesh Mills | Sat 12 Dec |
 | An indie gig | Jeremy Zucker at antiSOCIAL, Lower Parel | Mon 21 Dec |
 | Theatre | The Great Indian Musical: Civilization to Nation, NMACC | From ₹1,500 |
-| New Year's Eve | 73 events, from ₹1,499 | Thu 31 Dec |
+| New Year's Eve | 101 events, most from ₹1,000 to ₹2,499 | Thu 31 Dec |
 
 ## Where December happens
 
-| Area | Events, 6 to 31 Dec |
+| Area | Events, 9 to 31 Dec |
 |---|---|
-| Bandra (West and East) | 225 |
-| Khar | 191 |
-| Andheri (West and East) | 171 |
-| BKC | 142 |
-| Juhu | 100 |
-| Lower Parel | 93 |
-| Chembur | 57 |
-| Thane | 48 |
-| Powai | 46 |
+| Bandra (West and East) | 284 |
+| Andheri (West and East) | 256 |
+| Khar | 213 |
+| Juhu | 150 |
+| BKC | 148 |
+| Lower Parel | 128 |
+| Thane | 98 |
+| Chembur | 81 |
+| Powai | 67 |
 
-By kind: 500 live performances, 297 food and dining events, 293 club nights, 114 stand-up shows, 60 brunches, 49 pop-ups and 42 workshops.
+By kind: 627 live performances, 471 food and dining events, 406 club nights, 146 stand-up shows, 89 workshops, 49 pop-ups, 44 brunches and 299 others, including 151 business events.
 
-## Week of 7 to 13 December
+## Week of 9 to 13 December
 
-- **The Great Indian Musical: Civilization to Nation**, music by Ajay-Atul: Mon 7 Dec, Nita Mukesh Ambani Cultural Centre, BKC. From ₹1,500.
-- **Mr Saj, live in Mumbai**: Tue 8 Dec, Cosy Box, Lower Parel. ₹1,000.
+- **The Great Indian Musical: Civilization to Nation**, music by Ajay-Atul: Wed 9 to Sat 12 Dec and Fri 18 Dec, Nita Mukesh Ambani Cultural Centre, BKC. From ₹1,500.
 - **Fred Afters ft. Flipsyd**: Wed 9 Dec, Belmarose, Vile Parle. ₹2,000.
 - **Kya Zamana Tha, Subhash Ghai's musical legacy** with Kavita Krishnamurti: Fri 11 Dec, Jio World Garden, BKC. From ₹3,499.
 - **Bernard Dafney**: Fri 11 Dec, Jazz@38, Lower Parel. ₹2,000.
@@ -61,7 +60,6 @@ By kind: 500 live performances, 297 food and dining events, 293 club nights, 114
 
 - **Khalid Live in Mumbai**: Thu 17 Dec, Nesco Hall 6, Goregaon. From ₹2,399.
 - **The Chainsmokers**: Fri 18 Dec, Mahalaxmi Race Course. From ₹7,000.
-- **Rodolphe Manoukian**: Fri 18 Dec, Alta Stella, Andheri West. From ₹1,500.
 - **Atul Khatri, "Papa Don't Preach"**: Sat 19 Dec, Bal Gandharva Rang Mandir. From ₹999.
 - **Noor-e-Riwayat featuring Mame Khan**: Sun 20 Dec, The Pavilion by Quorum, Lower Parel. From ₹6,950.
 - **Thermal And A Quarter, The Messiah Tour**: Sun 20 Dec, High Note, Bandra West. ₹1,000.
@@ -69,7 +67,7 @@ By kind: 500 live performances, 297 food and dining events, 293 club nights, 114
 
 ## Christmas week, 21 to 27 December
 
-245 events carry Christmas or "festive" in the name. Menus and brunches run all month at Olive Café & Bar in BKC, SodaBottleOpenerWala, Independence Brewing Company in Powai and Bastian Beach Club.
+129 Christmas events are listed from 9 to 31 December; the full list is in [Christmas events in Mumbai 2026](/blog/christmas-events-in-mumbai-2026). Menus and brunches run all month at Olive Café & Bar in BKC, SodaBottleOpenerWala, Independence Brewing Company in Powai and Bastian Beach Club.
 
 - **Jeremy Zucker, debut India tour**: Mon 21 Dec, antiSOCIAL, Lower Parel. From ₹1,999.
 - **The Christmas Affair**: Thu 24 Dec, Epitome, Lower Parel. From ₹2,000.
@@ -83,20 +81,20 @@ By kind: 500 live performances, 297 food and dining events, 293 club nights, 114
 
 ## Free entry nights
 
-29 events this month say "free entry" in the venue's own post. Examples from the first weekend, in the venues' words:
+22 events from 9 to 31 December say "free entry" in the venue's own post. Examples from the weekend of 12 and 13 December, in the venues' words:
 
 | Venue | Area | What the venue posted |
 |---|---|---|
 | Bombay Cocktail Bar | Andheri West | Free entry, Chitrahaar Night |
-| District 11 | Bandra West | Entry is free for everyone before 11 pm |
+| Mitron Bar & Cafe | Bandra West | Free entry, Classics Only (Retro Bollywood Edition) |
 | BOHO Bar and Kitchen | Goregaon West | Sunday Live, free from 8 pm |
-| Glitte The Super Club | Thane | Free entry for couples |
+| Glitte The Super Club | Thane | Free entry for couples & girls, Retro Night |
 
 Free entry usually has a cut-off time or a couples rule. Read the venue's post before you go. The live list is at [free events in Mumbai](https://wheresmyvibe.com/mumbai/free-events).
 
 ## New Year's Eve, 31 December
 
-73 events are listed for 31 December so far, and venues are still announcing. Lower Parel has the most (7), then Andheri West, Juhu and BKC (5 each).
+101 events are listed for 31 December so far, and venues are still announcing. Andheri (West and East) has the most (14), then Juhu (9), then Bandra, Khar and Lower Parel (8 each).
 
 | Event | Venue | Area | Listed price |
 |---|---|---|---|
@@ -123,15 +121,15 @@ Where's My Vibe reads what Mumbai's venues post on Instagram each day, adds publ
 ## Questions people ask
 
 **What events are happening in Mumbai in December 2026?**
-1,552 events are listed from 6 to 31 December, including The Chainsmokers on 18 December, Khalid on 17 December, Darshan Raval on 13 December, the Hahakaar comedy festival on 12 December and 73 New Year's Eve events.
+2,131 events are listed from 9 to 31 December, including The Chainsmokers on 18 December, Khalid on 17 December, Darshan Raval on 13 December, the Hahakaar comedy festival on 12 December and 101 New Year's Eve events.
 
 **Where are most events in Mumbai?**
-Bandra has the most this month (225), then Khar (191), Andheri (171), BKC (142), Juhu (100) and Lower Parel (93).
+Bandra has the most this month (284), then Andheri (256), Khar (213), Juhu (150), BKC (148) and Lower Parel (128).
 
 **Are there free events in Mumbai in December?**
-Yes. 29 events carry "free entry" in the venue's own post, mostly bar and club nights in Andheri West, Bandra, Goregaon and Thane, often before a set time.
+Yes. 22 events from 9 to 31 December carry "free entry" in the venue's own post, mostly bar and club nights in Andheri, Bandra, Khar and Goregaon, often for couples or women or before a set time.
 
 **What is there to do in Mumbai at Christmas?**
-245 events are listed with Christmas or festive in the name, from Christmas Eve parties in Lower Parel, Bandra and Andheri to month-long festive menus in BKC and Powai.
+129 Christmas events are listed, from Christmas Eve parties in Lower Parel, Bandra and Andheri to month-long festive menus in BKC and Powai.
 
-_Updated on 6 December 2026._
+_Updated on 9 December 2026._
