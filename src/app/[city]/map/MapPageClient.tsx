@@ -34,6 +34,7 @@ import { type Venue, type HierarchicalFilterState } from '@/types';
 import {
   MAPCN_ZOOM,
   MAPCN_MAX_ZOOM,
+  MAPCN_PITCH,
   getMapCenter,
 } from '@/lib/mapcn-config';
 import { getCityConfig } from '@/config/cities.config';
@@ -924,6 +925,9 @@ export default function CityMapPage() {
             // zoom props still start each city in the right place.
             minZoom={3}
             maxZoom={MAPCN_MAX_ZOOM}
+            // Fixed tilt for the angled look. Rotation and pitch gestures stay off below,
+            // so the angle never changes under the user.
+            pitch={MAPCN_PITCH}
             theme={isDarkMode ? 'dark' : 'light'}
             className="w-full h-full"
             dragRotate={false}

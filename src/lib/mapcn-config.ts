@@ -7,6 +7,8 @@ import { getCityConfig, type CitySlug } from '@/config/cities.config';
 export const MAPCN_ZOOM = 12;
 export const MAPCN_MIN_ZOOM = 10;
 export const MAPCN_MAX_ZOOM = 18;
+/** Tilt of the map camera in degrees: 0 looks straight down, 60 gives a steep angled view (the most MapLibre allows by default). Users cannot change it. */
+export const MAPCN_PITCH = 60;
 
 /**
  * Per-city map center, in MapLibre [lng, lat] order. Reads from the canonical
