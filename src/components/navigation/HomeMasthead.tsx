@@ -80,6 +80,7 @@ export default function HomeMasthead({ city, from = 'home' }: HomeMastheadProps)
             type="button"
             onClick={openSearch}
             aria-label="Search events and venues"
+            className="wmv-hit"
             style={{
               width: 34, height: 34, borderRadius: '50%', flexShrink: 0, display: 'grid', placeItems: 'center',
               border: `1px solid ${T.line}`, background: T.surface, color: T.ink, cursor: 'pointer',

@@ -84,7 +84,7 @@ export default function HomeMapOrList({ cityName, dateLabel, venueCount, eventCo
                 className="flex items-baseline gap-2.5 py-2.5 text-left transition-opacity active:opacity-70"
                 style={{ borderBottom: '1px solid var(--wmv-line)' }}>
                 <span className={`${HF.tileName} text-pale tabular-nums min-w-[42px]`}>{d.count.toLocaleString('en-GB')}</span>
-                <span className={`${H4_LABEL} text-silver flex-1 min-w-0 truncate`}>{d.label}</span>
+                <span className={`${H4_LABEL} text-silver flex-1 min-w-0 leading-tight`}>{d.label}</span>
                 <ArrowUpRight className="w-3.5 h-3.5 text-silver-dim flex-shrink-0 self-center" />
               </button>
             ))}

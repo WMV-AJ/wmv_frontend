@@ -36,7 +36,7 @@ export function ListPageHeader({
       <button
         onClick={onBack}
         aria-label="Back"
-        className="flex items-center justify-center flex-shrink-0"
+        className="wmv-hit flex items-center justify-center flex-shrink-0"
         style={{ width: 26, height: 26, borderRadius: '50%', border: `1px solid ${T.line}`, background: T.surface, cursor: 'pointer', padding: 0 }}
       >
         <ArrowLeft style={{ width: 13, height: 13, color: T.inkMuted }} />

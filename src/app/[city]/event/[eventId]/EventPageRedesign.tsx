@@ -123,6 +123,22 @@ function parseTime(eventTime: string): { start: string; end: string } {
   return { start: eventTime.trim(), end: '' };
 }
 
+/** A clock time ("8:00 PM", "20:00", "9pm"), not a date range or "Every Wednesday" stored in the time field. */
+function looksLikeClockTime(value: string): boolean {
+  return /\d{1,2}(:\d{2})?\s*(am|pm)\b|\b\d{1,2}:\d{2}\b/i.test(value);
+}
+
+/** Consecutive offers with the same label and timing share one heading. */
+function groupDeals<D extends { type: string; timing?: string | null }>(deals: D[]): Array<{ type: string; timing?: string | null; items: D[] }> {
+  const groups: Array<{ type: string; timing?: string | null; items: D[] }> = [];
+  for (const deal of deals) {
+    const last = groups[groups.length - 1];
+    if (last && last.type === deal.type && (last.timing ?? '') === (deal.timing ?? '')) last.items.push(deal);
+    else groups.push({ type: deal.type, timing: deal.timing, items: [deal] });
+  }
+  return groups;
+}
+
 function parseKeyedList(value: string | null | undefined): string[] {
   if (!value) return [];
   try {
@@ -310,7 +326,7 @@ export default function EventPageRedesign({
     <div key={key} className={`pt-2.5 pb-3 min-w-0 ${wide ? 'col-span-2' : ''}`} style={{ borderTop: `1px solid ${TILE_RULE}` }}>
       <div className="flex items-center gap-1.5">
         <Icon aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
-        <p className={`${labelCls} truncate`}>{label}</p>
+        <p className={`${labelCls} line-clamp-2`}>{label}</p>
       </div>
       {body}
     </div>
@@ -335,7 +351,7 @@ export default function EventPageRedesign({
   if (artists.length > 0) shortCells.push(['artists', Mic, 'Artists', <p key="v" className={valueCls}>{joinList(event.artist, /[|,]/)}</p>]);
   if (attrs.length > 0) shortCells.push(['good', Star, 'Good to know', <p key="v" className={valueCls}>{attrs.map(a => prettyTag(a.label)).join(' · ')}</p>]);
 
-  const roundBtn = 'w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90 flex-shrink-0';
+  const roundBtn = 'wmv-hit w-10 h-10 rounded-full flex items-center justify-center transition-all active:scale-90 flex-shrink-0';
   const roundStyle = { background: 'var(--wmv-action-bg)', boxShadow: '0 2px 8px var(--wmv-shadow)' } as const;
   const heroBtn = {
     width: 38, height: 38, borderRadius: '50%', background: 'rgba(10,10,20,0.55)', border: '1px solid rgba(255,255,255,0.16)',
@@ -399,15 +415,15 @@ export default function EventPageRedesign({
 
               {/* back / save / share */}
               <div style={{ position: 'absolute', top: 14, left: 14, right: 14, display: 'flex', alignItems: 'center', justifyContent: 'space-between', zIndex: 3 }}>
-                <button onClick={() => goBack(router, `/${city}`)} aria-label="Back" className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                <button onClick={() => goBack(router, `/${city}`)} aria-label="Back" className="wmv-hit backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
                   <ArrowLeft className="w-[17px] h-[17px]" style={{ color: '#f5f2ed' }} />
                 </button>
                 <div style={{ display: 'flex', gap: 8 }}>
-                  <button onClick={toggleSaved} aria-label="Save" aria-pressed={saved} className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                  <button onClick={toggleSaved} aria-label="Save" aria-pressed={saved} className="wmv-hit backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
                     <Bookmark className="w-4 h-4" style={{ color: saved ? T.accent : '#f5f2ed' }} fill={saved ? T.accent : 'transparent'} />
                   </button>
                   {heroUrl && (
-                    <button onClick={() => setLightbox({ url: heroUrl, isVideo: heroIsVideo })} aria-label="Expand" className="backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
+                    <button onClick={() => setLightbox({ url: heroUrl, isVideo: heroIsVideo })} aria-label="Expand" className="wmv-hit backdrop-blur-md active:scale-90 transition-transform" style={heroBtn}>
                       <Maximize2 className="w-4 h-4" style={{ color: '#f5f2ed' }} />
                     </button>
                   )}
@@ -516,13 +532,15 @@ export default function EventPageRedesign({
 
                 {deals.length > 0 ? cell('offers', Gift, 'Offers', (
                   <div className="mt-1 space-y-2">
-                    {deals.map((deal: { type: string; timing?: string | null; description: string }, idx: number) => (
+                    {groupDeals(deals as Array<{ type: string; timing?: string | null; description: string }>).map((group, idx) => (
                       <div key={idx}>
                         <p className="flex items-baseline gap-2 flex-wrap">
-                          <span className={`${H4_LABEL} text-pale`}>{DEAL_LABELS[deal.type] ?? DEAL_LABELS.special_offer}</span>
-                          {deal.timing && <span className="text-[11px] text-silver-dim">{deal.timing}</span>}
+                          <span className={`${H4_LABEL} text-pale`}>{DEAL_LABELS[group.type] ?? DEAL_LABELS.special_offer}</span>
+                          {group.timing && <span className="text-[11px] text-silver-dim">{group.timing}</span>}
                         </p>
-                        <p className={longCls}>{deal.description}</p>
+                        {group.items.map((deal, itemIdx) => (
+                          <p key={itemIdx} className={longCls}>{deal.description}</p>
+                        ))}
                       </div>
                     ))}
                   </div>
@@ -664,7 +682,7 @@ export default function EventPageRedesign({
                           <p className="font-inter font-semibold uppercase text-[13px] leading-tight tracking-[-0.01em] truncate text-pale">{r.event_name}</p>
                           <p className={`${H4_LABEL} flex items-center gap-1.5 mt-1 text-silver`}>
                             <Clock className="w-3 h-3 flex-shrink-0" style={{ color: rAccent?.text ?? accent.text }} />
-                            <span className="truncate">{formatDateLabel(r.event_date, city)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}</span>
+                            <span className="truncate">{formatDateLabel(r.event_date, city)}{rt.start && looksLikeClockTime(rt.start) ? ` · ${formatTimeClean(rt.start)}` : ''}</span>
                           </p>
                           <p className="flex items-center gap-2 mt-1 min-w-0">
                             {rCat && rAccent && (

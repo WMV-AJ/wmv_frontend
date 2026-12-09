@@ -12,7 +12,8 @@
 import Link from 'next/link';
 import { T, displayFont, bodyFont, FRAME_MAX_WIDTH } from '@/lib/theme/tokens';
 import { VIBES_DATA } from '@/config/vibes-data';
-import { ALL_CITIES, getCityConfig } from '@/config/cities.config';
+import { getActiveCities } from '@/lib/server-data';
+import { DEFAULT_CITY } from '@/config/cities.config';
 import ThemeToggle from '@/components/navigation/ThemeToggle';
 
 export default function MarketingShell({ children }: { children: React.ReactNode }) {
@@ -92,8 +93,9 @@ export default function MarketingShell({ children }: { children: React.ReactNode
   );
 }
 
-function MarketingFooter() {
-  const cities = ALL_CITIES as readonly string[];
+async function MarketingFooter() {
+  // Live registry, so Mumbai, Delhi and every new city appear (the static config knows only two).
+  const cities = await getActiveCities();
   return (
     <footer style={{ borderTop: `1px solid ${T.line}`, padding: '24px 18px 32px', marginTop: 40 }}>
       <div
@@ -109,20 +111,17 @@ function MarketingFooter() {
         Explore
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginBottom: 20 }}>
-        {cities.map((slug) => {
-          const cfg = getCityConfig(slug);
-          return (
-            <Link key={slug} href={`/${slug}`} style={{ color: T.inkMuted, fontSize: 12, textDecoration: 'none' }}>
-              Tonight in {cfg.displayName}
-            </Link>
-          );
-        })}
+        {cities.map(({ slug, displayName }) => (
+          <Link key={slug} href={`/${slug}`} style={{ color: T.inkMuted, fontSize: 12, textDecoration: 'none' }}>
+            Tonight in {displayName}
+          </Link>
+        ))}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginBottom: 20 }}>
         {VIBES_DATA.map((v) => (
           <Link
             key={v.id}
-            href={`/${cities[0]}/vibe/${v.id}`}
+            href={`/${cities[0]?.slug ?? DEFAULT_CITY}/vibe/${v.id}`}
             style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}
           >
             {v.label}

@@ -16,7 +16,7 @@ export default function SignInButton({ variant = 'desktop', className = '' }: Si
     return (
       <button
         onClick={() => router.push('/')}
-        className={`w-8 h-8 md:w-6 md:h-6 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 flex-shrink-0 ${className}`}
+        className={`wmv-hit w-8 h-8 md:w-6 md:h-6 rounded-full flex items-center justify-center transition-all duration-200 active:scale-90 flex-shrink-0 ${className}`}
         style={{ background: 'rgba(202, 138, 4, 0.85)' }}
         aria-label="Sign in"
       >
