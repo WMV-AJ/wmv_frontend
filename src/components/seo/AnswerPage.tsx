@@ -130,8 +130,7 @@ export async function answerMetadata(city: string, kind: AnswerKind): Promise<Me
   };
 }
 
-/** 44px rows: each link is a full tap target (Arpit's pick 4, 9 Dec). */
-const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', minHeight: 44 } as const;
+const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
 const subheadStyle = { fontSize: 15, fontWeight: 600, color: T.ink, margin: '0 0 8px' } as const;
 
 export default async function AnswerPage({ city, kind }: { city: string; kind: AnswerKind }) {
