@@ -4,7 +4,7 @@
 // HTML names no events at all.
 import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
-import { postHeading, postsForCity } from '@/content/blog';
+import { postsForCity } from '@/content/blog';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
 import { formatLongDate, onDates, weekendDates, type SeoEvent, describeSources } from '@/lib/seo-events';
@@ -57,17 +57,10 @@ export default function CitySummary({ cfg, today, events }: Props) {
         <ServerEventList events={tonight.slice(0, TODAY_LIST_LIMIT)} city={city} />
       </div>
       {guides.length > 0 && (
-        <>
-          <h2 style={{ fontSize: 15, fontWeight: 600, color: ink, margin: '22px 0 8px' }}>
-            Guides for {cfg.displayName}
-          </h2>
-          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {guides.map((post) => (
-              <li key={post.slug}><Link href={`/blog/${post.slug}`} style={linkStyle}>{postHeading(post)}</Link></li>
-            ))}
-            <li><Link href="/blog" style={linkStyle}>All guides</Link></li>
-          </ul>
-        </>
+        // One line, so the city page looks as before apart from this link.
+        <p style={{ margin: '12px 0 0' }}>
+          <Link href="/blog" style={linkStyle}>Guides for {cfg.displayName} ({guides.length})</Link>
+        </p>
       )}
     </section>
   );
