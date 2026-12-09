@@ -39,7 +39,7 @@ Prices and line-ups are as listed on 9 December. Check with the venue before you
 | Madinat Jumeirah | 5 |
 | JBR | 5 |
 
-By kind: 55 festive dinners and menus, 32 brunches, 17 concerts and shows, 4 club nights and 4 ladies' days.
+By kind: 55 festive dinners and menus, 32 brunches, 17 concerts and shows, 4 club nights, 4 ladies' days and 3 others, including a pool party and an after-work social.
 
 ## Carols, concerts and shows before Christmas
 

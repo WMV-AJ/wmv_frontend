@@ -1,7 +1,7 @@
 ---
 title: "Christmas events in Mumbai 2026: carols, Christmas markets, Christmas Eve parties and Christmas Day brunch"
 slug: christmas-events-in-mumbai-2026
-description: "134 Christmas events at 89 Mumbai venues: carol nights, Christmas markets in Bandra and Lower Parel, Christmas Eve parties from ₹799, Christmas Day brunches, comedy and Rafi tributes, with dates and listed prices."
+description: "131 Christmas events at 88 Mumbai venues: carol nights, Christmas markets in Bandra and Lower Parel, Christmas Eve parties from ₹799, Christmas Day brunches, comedy and Rafi tributes, with dates and listed prices."
 city: mumbai
 published: 2026-12-09
 data_as_of: 2026-12-09
@@ -11,7 +11,7 @@ also: christmas in mumbai 2026; christmas eve party mumbai; christmas party in m
 
 # Christmas events in Mumbai 2026
 
-Mumbai has 134 Christmas events listed between 9 and 31 December 2026, at 89 venues. That count is from Where's My Vibe on 9 December, built from what venues post on Instagram and from public ticket listings. Christmas Eve is a Thursday and Christmas Day a Friday, so the city gets a long weekend: 78 events are listed for 24 December and 89 for 25 December.
+Mumbai has 131 Christmas events listed between 9 and 31 December 2026, at 88 venues. That count is from Where's My Vibe on 9 December, built from what venues post on Instagram and from public ticket listings. Christmas Eve is a Thursday and Christmas Day a Friday, so the city gets a long weekend: 78 events are listed for 24 December and 89 for 25 December.
 
 Prices and line-ups are as listed on 9 December. Check with the venue before you book.
 
@@ -35,22 +35,19 @@ Prices and line-ups are as listed on 9 December. Check with the venue before you
 | Khar | 8 |
 | BKC | 8 |
 | Andheri West | 8 |
-| Worli | 6 |
 | Malad | 6 |
 | Chembur | 6 |
 | Santacruz | 6 |
 
-By kind: 40 Christmas menus and dinners, 37 Christmas parties and club nights, 26 concerts and shows, 13 markets and pop-ups, and 8 brunches.
+By kind: 40 Christmas menus and dinners, 37 Christmas parties and club nights, 25 concerts and shows, 13 markets and pop-ups, 8 brunches and 8 others, such as workshops and kids' parties.
 
 ## Carols, concerts and shows
 
 - **A Magical Christmas**: Sat 12 Dec, The Royal Opera House, Girgaon.
 - **A Night of Christmas Carols**: Sat 12 Dec, Willingdon Catholic Gymkhana, Khar.
-- **Larry La La's Christmas Comedy Celebration**: Sat 12 Dec, The Stand Up Comedy Club, Worli. The venue says the 6 pm show sold out and a 9 pm show was added.
 - **Mumbai Meri Jaan Christmas Fiesta 2026**: Sun 13 Dec, Krida Bhavan, Dadar. ₹500.
 - **Mumbai Malayalis' Christmas Singalong Festival**: Sun 13 Dec, The Finch, Andheri East. ₹399.
 - **Once Upon a Christmas Night**: Tue 15 Dec, The Royal Opera House. From ₹499.
-- **A Black and Silver Christmas**: Thu 17 Dec, The Stand Up Comedy Club, Worli.
 - **Festival of Festive Music 2026**: Sat 19 Dec, St. Andrew's Auditorium, Bandra West.
 - **Christmas Wonderland** with Orlem's Rising Band: Sat 19 Dec, Malad Gymkhana.
 - **It's Beginning to Look a Lot Like Christmas**: Sun 20 Dec, Experimental Theatre, Nariman Point. ₹1,000.
@@ -75,7 +72,6 @@ By kind: 40 Christmas menus and dinners, 37 Christmas parties and club nights, 2
 
 | Party | Venue | Listed price |
 |---|---|---|
-| Winter Edit: Grinchmas 2.0 | Khar SOCIAL | Listed as free |
 | Christmas Eve Party | Khar Gymkhana | ₹500 members, ₹800 guests |
 | X'Mas Special: DJ Hyperdrive x Human Safari | antiSOCIAL, Lower Parel | ₹799 |
 | HYLO presents Arjun Vagale + Dotdat | HYLO, Kala Ghoda | ₹999 |
@@ -113,7 +109,7 @@ For a quieter Christmas Eve, Sahib Room & Kipling Bar in Lower Parel, Toast Past
 - **The Red Room Christmas Party**: Someplace Else, Bandra East. From ₹999.
 - **Velvet Season**: Bağlami, Bandra East. From ₹1,999.
 - **Merry Drunk I'm Xmas** ft. DJ Rahill: EPITOME, Lower Parel. From ₹2,000.
-- **Santa After Dark**: Khar SOCIAL. Listed as free.
+- **Santa After Dark**: Khar SOCIAL.
 - **Christmas Block Party**: Bira 91 Taproom, Santacruz.
 - **Christmas Queens**: Kitty Su, Andheri East.
 - **FLOAT Vol. 18: Christmas Boat Party**: 33 all-inclusive spots, according to the organiser.
@@ -124,7 +120,7 @@ For a quieter Christmas Eve, Sahib Room & Kipling Bar in Lower Parel, Toast Past
 - **Aise Kaise** by Amit Tandon: The Fine Arts Society, Chembur. From ₹999.
 - **Rock Bottom** by Shubham Pujari: The Habitat, Khar. From ₹499.
 - **Thermal And A Quarter, The Messiah Tour**: High Note, Bandra West.
-- **A Minuscule Minority**, a screening with a Q&A with the director: Prithvi Theatre, Juhu. Free entry, as listed.
+- **A Minuscule Minority**, a screening with a Q&A with the director: Prithvi Theatre, Juhu.
 
 ## For children
 
@@ -152,7 +148,7 @@ More December guides: [Events in Mumbai in December 2026](/blog/events-in-mumbai
 ## Questions people ask
 
 **Where can I party on Christmas Eve in Mumbai?**
-26 club nights are listed for Thursday 24 December. Most cost ₹999 to ₹2,000: Santa Needs Therapy at the four THERAPY bars, Claus & Chaos at MERCII in Khar, The Night Before Navidad at one8 Commune and Christmas in the City at Bağlami. Khar SOCIAL's Grinchmas 2.0 is listed as free.
+26 club nights are listed for Thursday 24 December. Most cost ₹999 to ₹2,000: Santa Needs Therapy at the four THERAPY bars, Claus & Chaos at MERCII in Khar, The Night Before Navidad at one8 Commune and Christmas in the City at Bağlami.
 
 **Are there Christmas markets in Mumbai in 2026?**
 Yes: a Christmas Flea Market at Phoenix Palladium on 10 December, World of Christmas at Jio World Drive on 11 December, the Bandra Block Party Festive Edit on 12 December, a Christmas Bazaar at Willingdon Sports Club on 16 December and an art flea market at 3 Art House in Khar on 20 December.
