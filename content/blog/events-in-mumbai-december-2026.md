@@ -83,7 +83,7 @@ By kind: 500 live performances, 297 food and dining events, 293 club nights, 114
 
 ## Free entry nights
 
-30 events this month say "free entry" in the venue's own post. Examples from the first weekend, in the venues' words:
+29 events this month say "free entry" in the venue's own post. Examples from the first weekend, in the venues' words:
 
 | Venue | Area | What the venue posted |
 |---|---|---|
@@ -91,7 +91,6 @@ By kind: 500 live performances, 297 food and dining events, 293 club nights, 114
 | District 11 | Bandra West | Entry is free for everyone before 11 pm |
 | BOHO Bar and Kitchen | Goregaon West | Sunday Live, free from 8 pm |
 | Glitte The Super Club | Thane | Free entry for couples |
-| Bottles | Andheri West | Free entry quiz night, teams of 2 to 5 |
 
 Free entry usually has a cut-off time or a couples rule. Read the venue's post before you go. The live list is at [free events in Mumbai](https://wheresmyvibe.com/mumbai/free-events).
 
@@ -130,7 +129,7 @@ Where's My Vibe reads what Mumbai's venues post on Instagram each day, adds publ
 Bandra has the most this month (225), then Khar (191), Andheri (171), BKC (142), Juhu (100) and Lower Parel (93).
 
 **Are there free events in Mumbai in December?**
-Yes. 30 events carry "free entry" in the venue's own post, mostly bar and club nights in Andheri West, Bandra, Goregaon and Thane, often before a set time.
+Yes. 29 events carry "free entry" in the venue's own post, mostly bar and club nights in Andheri West, Bandra, Goregaon and Thane, often before a set time.
 
 **What is there to do in Mumbai at Christmas?**
 245 events are listed with Christmas or festive in the name, from Christmas Eve parties in Lower Parel, Bandra and Andheri to month-long festive menus in BKC and Powai.

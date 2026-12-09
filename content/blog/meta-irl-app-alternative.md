@@ -1,7 +1,7 @@
 ---
 title: "Meta's IRL app is coming in 2027. Here is what already works in Dubai, Bangalore, Mumbai and Delhi NCR"
 slug: meta-irl-app-alternative
-description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: 3,264 events in the next seven days as of 9 December."
+description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: 3,258 events in the next seven days as of 9 December."
 city: all
 published: 2026-12-09
 data_as_of: 2026-12-09
@@ -37,12 +37,12 @@ As of 9 December 2026, it lists this many events for the next seven days (9 to 1
 
 | City | Events | Venues | Tonight's list |
 |---|---|---|---|
-| Mumbai | 1,197 | 365 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
+| Mumbai | 1,191 | 363 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
 | Bangalore | 995 | 342 | [Bangalore tonight](https://wheresmyvibe.com/bangalore/tonight) |
 | Dubai | 590 | 146 | [Dubai tonight](https://wheresmyvibe.com/dubai/tonight) |
 | Delhi NCR | 482 | 176 | [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) |
 
-That is 3,264 events at more than 1,000 venues. The counts include only events the system is at least 90% sure of, with duplicates removed. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
+That is 3,258 events at more than 1,000 venues. The counts include only events the system is at least 90% sure of, with duplicates removed. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
 
 ## How they compare
 
@@ -64,7 +64,7 @@ The two are built for the same job, and they differ in one main way. IRL is a Me
 
 In all four cities, a large share of nights out are never on a ticket site. A bar announces a Thursday DJ night on an Instagram story. A café posts a quiz night on its feed. A club writes "free entry before 11" on a poster. If you do not already follow that venue, you never see it.
 
-This week alone, Bangalore venues wrote "free entry" on 56 events and Mumbai venues on 21. None of those needed a ticket, so a ticketing app would not show them.
+This week alone, 56 events in Bangalore and 20 in Mumbai say "free entry" in the venue's own post or listing. None of those needed a ticket, so a ticketing app would not show them.
 
 ## Questions people ask
 
