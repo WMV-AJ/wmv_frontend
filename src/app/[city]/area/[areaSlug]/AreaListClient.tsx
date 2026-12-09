@@ -9,11 +9,12 @@ import { transformVenueDataToStackedCards } from '@/lib/stacked-card-adapter';
 import { getCityConfig } from '@/config/cities.config';
 import { trackEvent } from '@/lib/analytics/track';
 import { isUpcomingInCity } from '@/lib/city-date';
-import { findAreaBySlug, humanizeSlug } from '@/lib/areas';
+import { findAreaBySlug, findTown, humanizeSlug, isInTown } from '@/lib/areas';
 import StackedCardsListPage, { ListPageHeader } from '@/components/cards/StackedCardsListPage';
 import { displayFont, bodyFont } from '@/lib/theme/tokens';
 import { SeoIntro } from '@/components/seo/ServerEventList';
 import { sortCardsByDate } from '@/lib/stacked-card-adapter';
+import { useCardFilters } from '@/components/cards/CardFilters';
 
 // No filters — we want ALL venues from context, then filter by area ourselves so
 // the count matches the homepage "Areas" row exactly.
@@ -51,9 +52,11 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
   const { allVenues, isLoading } = useClientSideVenues(EMPTY_FILTERS);
 
   // Resolve the real area label from the slug (areas are dynamic data strings).
+  // A town page (Noida, Gurgaon) matches on the street address instead.
+  const town = useMemo(() => findTown(city, areaSlug), [city, areaSlug]);
   const areaName = useMemo(
-    () => findAreaBySlug(allVenues as Array<{ area?: string | null }>, areaSlug),
-    [allVenues, areaSlug],
+    () => town?.name ?? findAreaBySlug(allVenues as Array<{ area?: string | null }>, areaSlug),
+    [allVenues, areaSlug, town],
   );
 
   // All upcoming events in this area → deduped stacked cards.
@@ -62,7 +65,7 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
     const matched = allVenues.filter((v: any) => {
       // City-anchored upcoming check (see isUpcomingInCity).
       if (!isUpcomingInCity(v.event_date, city)) return false;
-      return v.area === areaName;
+      return town ? isInTown(town, v.address) : v.area === areaName;
     });
 
     const allCards = transformVenueDataToStackedCards(matched as any, city);
@@ -73,28 +76,34 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
       }
     });
     return sortCardsByDate(Array.from(eventMap.values()));
-  }, [allVenues, areaName]);
+  }, [allVenues, areaName, town, city]);
 
+  const { toolbar, filtered } = useCardFilters(cards, { city });
   const shownCount = isLoading ? serverCount : cards.length;
-  const intro = heading ? (
-    <SeoIntro
-      heading={heading}
-      answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
-    />
+  // The page's text sits below the events, so the top is just the area, its count and the chips.
+  const outro = heading ? (
+    <div style={{ paddingBottom: 96 }}>
+      <SeoIntro
+        heading={heading}
+        answer={shownCount > 0 ? (answerWithCount ?? '').replace('{count}', String(shownCount)) : (answerEmpty ?? '')}
+      />
+    </div>
   ) : undefined;
 
   const title = areaName ?? humanizeSlug(areaSlug);
 
   const header = (
     <ListPageHeader
-      onViewMap={areaName ? () => { trackEvent('nav_view_change', { from: 'area_list', to: 'map', source: 'list_header', area: areaName }); router.push(`/${city}/map?area=${encodeURIComponent(areaName)}`); } : undefined}
+      onViewMap={areaName && !town ? () => { trackEvent('nav_view_change', { from: 'area_list', to: 'map', source: 'list_header', area: areaName }); router.push(`/${city}/map?area=${encodeURIComponent(areaName)}`); } : undefined}
       onBack={() => router.push(`/${city}`)}
       icon={<MapPin style={{ width: 12, height: 12, color: '#0a0a14' }} />}
       iconBg="#f4c430"
       title={title}
       subtitle={
         isLoading ? 'Loading…'
-        : `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
+        : filtered.length === cards.length
+          ? `${cards.length} event${cards.length === 1 ? '' : 's'} · ${cityName ?? getCityConfig(city).displayName}`
+          : `${filtered.length} of ${cards.length} events · ${cityName ?? getCityConfig(city).displayName}`
       }
     />
   );
@@ -114,11 +123,12 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
     <StackedCardsListPage
       city={city}
       header={header}
-      cards={cards}
+      cards={filtered}
+      toolbar={toolbar}
       isLoading={isLoading}
       emptyState={emptyState}
       mastheadFrom="area"
-      intro={intro}
+      outro={outro}
       serverList={serverList}
     />
   );

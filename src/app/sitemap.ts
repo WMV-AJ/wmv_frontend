@@ -1,10 +1,13 @@
 import type { MetadataRoute } from 'next';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
-import { slugifyArea } from '@/lib/areas';
+import { isInTown, slugifyArea, townsFor } from '@/lib/areas';
+import { groupVenues, VENUE_INDEX_MIN_EVENTS, venuePath } from '@/lib/seo-venues';
 import { COMPARISONS } from '@/content/compare';
 import { allPosts } from '@/content/blog';
-import { cityToday, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
+import {
+  addDays, cityToday, nextWeekendDates, onDates, seasonalList, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekDates, weekendDates,
+} from '@/lib/seo-events';
 import { eventPath } from '@/lib/event-link';
 
 // Re-generate at most hourly; event and area sets change through the day.
@@ -56,8 +59,14 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       { url: `${BASE}/${slug}`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
       { url: `${BASE}/${slug}/map`, lastModified: now, changeFrequency: 'daily', priority: 0.6 },
       ...listEntry(`${BASE}/${slug}/tonight`, onDates(events, [today]).length, now, 0.9),
+      ...listEntry(`${BASE}/${slug}/tomorrow`, onDates(events, [addDays(today, 1)]).length, now, 0.8),
       ...listEntry(`${BASE}/${slug}/this-weekend`, onDates(events, weekendDates(today)).length, now, 0.9),
+      ...listEntry(`${BASE}/${slug}/this-week`, onDates(events, weekDates(today)).length, now, 0.8),
+      ...listEntry(`${BASE}/${slug}/next-weekend`, onDates(events, nextWeekendDates(today)).length, now, 0.8),
       ...listEntry(`${BASE}/${slug}/free-events`, events.filter((e) => e.free).length, now, 0.8),
+      // Seasonal pages drop out on their own once their dates have passed.
+      ...listEntry(`${BASE}/${slug}/new-years-eve`, seasonalList('new-years-eve', events, today).events.length, now, 0.9),
+      ...listEntry(`${BASE}/${slug}/christmas`, seasonalList('christmas', events, today).events.length, now, 0.9),
     );
 
     // City × vibe pages ("Brunches in Dubai").
@@ -76,6 +85,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
     for (const [areaSlug, count] of perArea) {
       entries.push(...listEntry(`${BASE}/${slug}/area/${areaSlug}`, count, now, 0.7));
+    }
+    // Towns searched by their own name (Noida, Gurgaon), matched on address.
+    for (const town of townsFor(slug)) {
+      if (perArea.has(town.slug)) continue;
+      const count = events.filter((e) => isInTown(town, e.raw?.venue_address)).length;
+      entries.push(...listEntry(`${BASE}/${slug}/area/${town.slug}`, count, now, 0.8));
+    }
+
+    // Full lists, and a page per venue with enough on to be worth indexing.
+    // The venue page applies the same count to its own robots tag.
+    const venues = groupVenues(events);
+    entries.push(
+      ...listEntry(`${BASE}/${slug}/events`, events.length, now, 0.7),
+      ...listEntry(`${BASE}/${slug}/venues`, venues.length, now, 0.7),
+    );
+    for (const venue of venues) {
+      if (venue.events.length < VENUE_INDEX_MIN_EVENTS) continue;
+      entries.push({ url: `${BASE}${venuePath(slug, venue.slug)}`, lastModified: now, changeFrequency: 'daily', priority: 0.6 });
     }
 
     // One page per upcoming event. Past events drop out on their own.
