@@ -6,7 +6,9 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import MarketingShell from '@/components/marketing/MarketingShell';
 import JsonLd from '@/components/seo/JsonLd';
-import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
+import { SeoIntro } from '@/components/seo/ServerEventList';
+import { VenueEventCards, VenueOfferCard, type VenueCardEvent } from '@/components/seo/VenueEventCards';
+import { eventPath } from '@/lib/event-link';
 import { slugifyArea } from '@/lib/areas';
 import { getCityEvents, getCityServerConfig, isKnownCity, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
@@ -49,6 +51,24 @@ async function loadVenue(city: string, venueSlug: string): Promise<VenueData | n
     offers: venueOffers(onDates(events, weekDates(today))),
     sources: describeSources(venue.events.map((e) => e.raw)),
   };
+}
+
+/** What a card needs from each event, so the page does not ship whole records to the browser. */
+function toCards(events: readonly SeoEvent[], city: string): VenueCardEvent[] {
+  return events.map((event) => ({
+    id: event.id,
+    href: eventPath(city, event.raw) ?? `/${city}/event/${event.id}`,
+    name: event.name,
+    date: event.date,
+    time: event.time,
+    price: event.price,
+    free: event.free,
+    eventCategories: event.raw?.event_categories ?? null,
+    media1: event.raw?.media_url_1 ?? null,
+    mediaType1: event.raw?.media_type_1 ?? null,
+    media2: event.raw?.media_url_2 ?? null,
+    mediaType2: event.raw?.media_type_2 ?? null,
+  }));
 }
 
 function placeLine(venue: SeoVenue, cityName: string): string {
@@ -122,27 +142,16 @@ export default async function VenuePage({ params }: Props) {
       <SeoIntro heading={heading} answer={answer} />
 
       {offers.length > 0 && (
-        <section style={{ padding: '12px 16px 4px' }}>
-          <h2 style={subheadStyle}>This week at {venue.name}</h2>
-          {offers.map((group) => (
-            <div key={group.heading} style={{ marginBottom: 10 }}>
-              <h3 style={{ fontSize: 13, fontWeight: 600, color: T.ink, margin: '0 0 2px' }}>{group.heading}</h3>
-              <ul style={{ margin: 0, padding: '0 0 0 18px' }}>
-                {group.offers.map((offer) => (
-                  <li key={`${offer.description}|${offer.timing ?? ''}`} style={lineStyle}>
-                    {offer.description}{offer.timing ? ` (${offer.timing})` : ''}
-                  </li>
-                ))}
-              </ul>
-            </div>
-          ))}
+        <section style={{ paddingTop: 8 }}>
+          <h2 style={{ ...subheadStyle, margin: 0, padding: '4px 16px 0' }}>This week at {venue.name}</h2>
+          <VenueOfferCard groups={offers} />
         </section>
       )}
 
       {events.length > 0 && (
         <section>
           <h2 style={{ ...subheadStyle, margin: 0, padding: '8px 16px 0' }}>What&rsquo;s on at {venue.name}</h2>
-          <ServerEventList events={events} city={city} limit={events.length} />
+          <VenueEventCards events={toCards(events, city)} city={city} />
         </section>
       )}
 
