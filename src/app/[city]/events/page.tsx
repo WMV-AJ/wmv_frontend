@@ -67,7 +67,8 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   };
 }
 
-const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
+/** 44px rows: each link is a full tap target (Arpit's pick 4, 9 Dec). */
+const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', minHeight: 44 } as const;
 
 export default async function EventsPage({ params, searchParams }: Props) {
   const [{ city }, { page: rawPage }] = await Promise.all([params, searchParams]);

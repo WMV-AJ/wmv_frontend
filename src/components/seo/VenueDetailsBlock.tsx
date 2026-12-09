@@ -9,6 +9,8 @@ const VENUE_ICON = 'rgba(156, 163, 175, 0.7)';
 const LINK = 'color-mix(in srgb, #60a5fa, #000 var(--wmv-accent-darken, 0%))';
 const ROW = 'text-[13px] leading-relaxed text-silver';
 const SECTION = 'text-[11px] uppercase font-extrabold tracking-[0.18em] mb-3 text-pale';
+const BUTTON = 'inline-flex items-center gap-1.5 h-11 px-4 rounded-full text-[13px] font-semibold text-pale';
+const BUTTON_STYLE = { background: 'var(--wmv-action-bg)', textDecoration: 'none' } as const;
 
 /** "[{"Cozy":true}]" or '["Bar"]' or plain text → list of labels. */
 function keyedList(value: unknown): string[] {
@@ -82,6 +84,14 @@ export default function VenueDetailsBlock({ heading, area, areaHref, address, in
             </span>
           )}
         </p>
+      )}
+      {(phoneHref || mapUrl || site) && (
+        // Call, Directions and Website as labelled buttons (Arpit's pick 11, 9 Dec, after Meta IRL).
+        <div className="flex flex-wrap gap-2 mt-3">
+          {phoneHref && <a href={phoneHref} className={BUTTON} style={BUTTON_STYLE}><Phone aria-hidden className="w-4 h-4" />Call</a>}
+          {mapUrl && <a href={mapUrl} target="_blank" rel="noopener noreferrer" className={BUTTON} style={BUTTON_STYLE}><Navigation aria-hidden className="w-4 h-4" />Directions</a>}
+          {site && <a href={site} target="_blank" rel="noopener noreferrer" className={BUTTON} style={BUTTON_STYLE}><Globe aria-hidden className="w-4 h-4" />Website</a>}
+        </div>
       )}
       <div className="mt-4">
         <p className={SECTION}>Venue details</p>

@@ -178,7 +178,8 @@ export async function answerMetadata(city: string, kind: AnswerKind): Promise<Me
   };
 }
 
-const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
+/** 44px rows: each link is a full tap target (Arpit's pick 4, 9 Dec). */
+const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', minHeight: 44 } as const;
 
 /** Header titles; every answer page uses the live list page's cards and chips (Arpit, 9 Dec). */
 const CARD_TITLES: Record<AnswerKind, string> = { tonight: 'Tonight', tomorrow: 'Tomorrow', 'this-weekend': 'This weekend', 'this-week': 'This week', 'next-weekend': 'Next weekend', 'free-events': 'Free events' };

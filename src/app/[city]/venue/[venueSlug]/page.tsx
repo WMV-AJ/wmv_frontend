@@ -82,7 +82,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline' } as const;
+/** 44px rows: each link is a full tap target (Arpit's pick 4, 9 Dec). */
+const linkStyle = { color: T.ink, fontSize: 13, textDecoration: 'underline', display: 'inline-flex', alignItems: 'center', minHeight: 44 } as const;
 const lineStyle = { fontSize: 13, lineHeight: 1.55, color: T.inkMuted, margin: 0 } as const;
 
 function placeSchema(venue: SeoVenue, city: string, cityName: string): Record<string, unknown> {
