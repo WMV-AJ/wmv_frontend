@@ -434,11 +434,12 @@ const TopNav: React.FC<TopNavProps> = ({
                   <button
                     key={index}
                     onClick={() => handleDateClick(dateOption.dateKey)}
-                    className={`flex flex-col items-center px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex-shrink-0 relative ${ isFullSelected
+                    className={`flex flex-col items-center justify-center px-3 py-1.5 rounded-xl transition-all duration-200 whitespace-nowrap flex-shrink-0 relative ${ isFullSelected
                         ? 'bg-amber-600/30 shadow-[0_0_12px_rgba(202, 138, 4,0.3)]'
                         : 'hover:bg-white/5'
                     }`}
                     style={{
+                      minHeight: 44, // a full tap target (Arpit's pick 2, 9 Dec)
                       ...(isToday && !isClicked && !isInRange ? { border: '1px solid rgba(202, 138, 4,0.4)' } : {}),
                       ...(isFullSelected ? { border: '1px solid rgba(202, 138, 4,0.5)' } : {}),
                       ...(!isFullSelected && isInRange ? { border: '1.5px solid var(--wmv-line-strong)' } : {}),
@@ -580,8 +581,9 @@ const TopNav: React.FC<TopNavProps> = ({
                         ref={isToday ? todayPillRef : undefined}
                         data-month={currentMonth}
                         onClick={() => handleDateClick(dateOption.dateKey)}
-                        className="flex flex-col items-center px-2.5 pt-0.5 pb-0.5 rounded-lg transition-all duration-200 whitespace-nowrap flex-shrink-0 relative"
+                        className="flex flex-col items-center justify-center px-2.5 pt-0.5 pb-0.5 rounded-lg transition-all duration-200 whitespace-nowrap flex-shrink-0 relative"
                         style={{
+                          minHeight: 44, // a full tap target (Arpit's pick 2, 9 Dec)
                           ...(isFullSelected
                             ? { background: darkMode ? 'rgba(255,255,255,0.18)' : 'rgba(0, 0, 0, 0.45)', color: '#fff' }
                             : {}),
