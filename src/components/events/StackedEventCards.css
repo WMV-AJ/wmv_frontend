@@ -135,9 +135,14 @@
 }
 
 .stacked-card.expanded .stacked-card-footer {
-  max-height: 72px;
+  max-height: 74px;
   opacity: 1;
   padding-top: 12px;
+  /* 2px round the row so each 40px button's 44px tap area (.wmv-hit) is not
+     clipped by the footer's overflow:hidden. */
+  padding-bottom: 2px;
+  padding-left: 2px;
+  padding-right: 2px;
   margin-top: 12px;
   border-top: 1px solid var(--wmv-line);
 }

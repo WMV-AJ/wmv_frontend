@@ -478,6 +478,16 @@ export default function EventPageRedesign({
                   </>
                 )}
               </div>
+              {/* Where the listing came from, as one line under the venue (Arpit's
+                  pick 8, 9 Dec, after Meta IRL's source card). The full block with
+                  confidence and links stays further down. */}
+              <p className="flex items-center gap-1.5 mt-1.5 min-w-0 text-[12px] text-silver" style={{ margin: '6px 0 0' }}>
+                <ScanLine aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
+                <span className="truncate min-w-0">
+                  {sourceLine}
+                  {!isWebsiteSource && <span className="text-silver-dim"> · scanned {mounted ? agoLabel(event.scanned_at) : 'recently'}</span>}
+                </span>
+              </p>
             </div>
 
             <div className="wmv-rise px-4" style={{ animationDelay: '120ms' }}>

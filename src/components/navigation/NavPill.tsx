@@ -46,6 +46,7 @@ export default function NavPill({ city, active, bottomOffset = 16, hidden = fals
 
   return (
     <div
+      data-nav-pill=""
       style={{
         position: 'fixed',
         left: '50%',

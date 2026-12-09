@@ -519,28 +519,28 @@ const EventCard: React.FC<EventCardProps> = ({
       <div className="stacked-card-footer">
         <div className="stacked-card-action-buttons">
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleInstagramClick}
             aria-label="Instagram"
           >
             <Instagram className="w-[18px] h-[18px]" style={{ color: '#E1306C' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleCallClick}
             aria-label="Call"
           >
             <Phone className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleShareClick}
             aria-label="Share"
           >
             <Share2 className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-ink)' }} />
           </button>
           <button
-            className="stacked-card-action-btn"
+            className="stacked-card-action-btn wmv-hit"
             onClick={handleDirectionsClick}
             aria-label="Directions"
           >
@@ -549,7 +549,7 @@ const EventCard: React.FC<EventCardProps> = ({
         </div>
         {bookingUrl && (
           <button
-            className="stacked-card-book-btn"
+            className="stacked-card-book-btn wmv-hit"
             onClick={handleBookClick}
           >
             <Ticket className="w-4 h-4" />
@@ -593,6 +593,22 @@ const EventCard: React.FC<EventCardProps> = ({
 const INITIAL_BATCH = 15;
 const BATCH_INCREMENT = 15;
 const LOAD_TRIGGER_MARGIN = '400px'; // start loading next batch 400px before sentinel
+
+/** After a card opens, its action row can sit under the floating Home/Map/List
+ *  pill (the first card, or any card that ends near the bottom). Scroll just
+ *  enough to show the row above the pill; a tall card's top may scroll off,
+ *  since the tap already showed it (Arpit's pick 3, 9 Dec). */
+function keepActionsClearOfNavPill(card: HTMLElement, container: HTMLElement): void {
+  const footer = card.querySelector<HTMLElement>('.stacked-card-footer');
+  const pill = document.querySelector<HTMLElement>('[data-nav-pill]');
+  if (!footer || !pill) return;
+  const gap = 12;
+  const overlap = footer.getBoundingClientRect().bottom - (pill.getBoundingClientRect().top - gap);
+  if (overlap <= 0) return;
+  const maxScroll = container.scrollHeight - container.clientHeight - container.scrollTop;
+  const shift = Math.min(overlap, maxScroll);
+  if (shift > 0) container.scrollTop += shift;
+}
 
 const StackedEventCards: React.FC<StackedEventCardsProps> = ({
   cards,
@@ -693,6 +709,7 @@ const StackedEventCards: React.FC<StackedEventCardsProps> = ({
         const cardRect = card.getBoundingClientRect();
         const containerRect = container.getBoundingClientRect();
         container.scrollTop = container.scrollTop + (cardRect.top - containerRect.top);
+        keepActionsClearOfNavPill(card, container);
       } else {
         card.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }

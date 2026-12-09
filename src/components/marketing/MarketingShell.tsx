@@ -93,6 +93,9 @@ export default function MarketingShell({ children }: { children: React.ReactNode
   );
 }
 
+/** Footer links get a 44px row so each is a full tap target (Arpit's pick 4, 9 Dec). */
+const FOOTER_LINK: React.CSSProperties = { display: 'inline-flex', alignItems: 'center', minHeight: 44, fontSize: 12, textDecoration: 'none' };
+
 async function MarketingFooter() {
   // Live registry, so Mumbai, Delhi and every new city appear (the static config knows only two).
   const cities = await getActiveCities();
@@ -110,44 +113,44 @@ async function MarketingFooter() {
       >
         Explore
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 16px', marginBottom: 20 }}>
         {cities.map(({ slug, displayName }) => (
-          <Link key={slug} href={`/${slug}`} style={{ color: T.inkMuted, fontSize: 12, textDecoration: 'none' }}>
+          <Link key={slug} href={`/${slug}`} style={{ ...FOOTER_LINK, color: T.inkMuted }}>
             Tonight in {displayName}
           </Link>
         ))}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px', marginBottom: 20 }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 16px', marginBottom: 20 }}>
         {VIBES_DATA.map((v) => (
           <Link
             key={v.id}
             href={`/${cities[0]?.slug ?? DEFAULT_CITY}/vibe/${v.id}`}
-            style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}
+            style={{ ...FOOTER_LINK, color: T.inkFaint }}
           >
             {v.label}
           </Link>
         ))}
       </div>
-      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
-        <Link href="/about" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0 16px' }}>
+        <Link href="/about" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           About
         </Link>
-        <Link href="/how-it-works" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/how-it-works" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           How it works
         </Link>
-        <Link href="/faq" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/faq" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           FAQ
         </Link>
-        <Link href="/list-your-venue" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/list-your-venue" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           List your venue
         </Link>
-        <Link href="/privacy" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/privacy" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           Privacy
         </Link>
-        <Link href="/data-deletion" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/data-deletion" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           Data deletion
         </Link>
-        <Link href="/terms" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+        <Link href="/terms" style={{ ...FOOTER_LINK, color: T.inkFaint }}>
           Terms
         </Link>
       </div>
