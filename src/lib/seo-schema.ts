@@ -129,7 +129,15 @@ export function buildOrganizationSchema(): Record<string, unknown> {
         description:
           "Where's My Vibe is a free website that maps what is on tonight in Dubai, Bangalore, Mumbai and Delhi by reading what venues post publicly each day.",
         founder: { '@type': 'Person', name: 'Arpit Jhamb' },
-        sameAs: ['https://www.instagram.com/wheres.my.vibe/'],
+        // Public profiles that describe the site, so search engines tie them to it.
+        sameAs: [
+          'https://www.instagram.com/wheres.my.vibe/',
+          'https://e27.co/startups/where-s-my-vibe/',
+          'https://www.f6s.com/wheres-my-vibe',
+          'https://www.indiehackers.com/product/wheres-my-vibe',
+          'https://www.sideprojectors.com/project/114297',
+          'https://launchpadindia.co/listing/wheres-my-vibe',
+        ],
       },
       {
         '@type': 'WebSite',

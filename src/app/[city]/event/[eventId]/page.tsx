@@ -8,9 +8,27 @@ import JsonLd from '@/components/seo/JsonLd';
 import { findEvent, getCityDisplayName, getEventById } from '@/lib/server-data';
 import { eventPath, isEventKey } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
+import { formatDay } from '@/lib/seo-events';
 
 interface Props {
   params: Promise<{ city: string; eventId: string }>;
+}
+
+/**
+ * Search title for an event. A single named act leads ("Noel Cordeiro: SOBO
+ * Comedy Nights at Backspace, Mumbai, Thu 10 Dec"), because act plus city is what people
+ * search; otherwise the event's own name leads.
+ */
+function eventTitle(event: any, eventName: string, cityName: string, day: string | null): string {
+  const venue = event.venue_name && event.venue_name !== eventName ? event.venue_name : null;
+  const act = typeof event.artist === 'string' ? event.artist.trim() : '';
+  // One act with a full name ("Noel Cordeiro"); a lone first name ("Sam") is a host, not a search.
+  const singleAct = act && !/[,&/+]| and | x /i.test(act) && act.includes(' ') && act.length <= 40;
+  if (singleAct && !eventName.toLowerCase().includes(act.toLowerCase())) {
+    // The event's name stays in: one act often has two shows at one venue on one night.
+    return `${act}: ${eventName}${venue ? ` at ${venue}` : ''}, ${cityName}${day ? `, ${day}` : ''}`;
+  }
+  return `${eventName}${venue ? ` at ${venue}` : ''}, ${cityName}${day ? `: ${day}` : ''}`;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -31,23 +49,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   // one this request came in on.
   const canonical = eventPath(city, event) ?? `/${city}/event/${eventId}`;
   const eventName = event.event_name || event.venue_name || 'Event';
-  const venuePart = event.venue_name && event.event_name ? ` at ${event.venue_name}` : '';
-  const title = `${eventName}${venuePart} — ${cityName} | Where's My Vibe`;
+  const day = typeof event.event_date === 'string' && /^\d{4}-\d{2}-\d{2}/.test(event.event_date)
+    ? formatDay(event.event_date.slice(0, 10))
+    : event.event_date || null;
+  const title = `${eventTitle(event, eventName, cityName, day)} | Where's My Vibe`;
   // Some records carry a date string in event_time ("25/07/2026") — showing
   // it next to event_date reads as a duplicate; keep only real times.
   const timePart =
     typeof event.event_time === 'string' && !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(event.event_time.trim())
       ? event.event_time
       : null;
-  const description = [
-    event.event_date,
-    timePart,
-    event.venue_area,
-    event.music_genre,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-    .slice(0, 155) || `${eventName} in ${cityName}.`;
+  const where = [event.venue_name, event.venue_area].filter(Boolean).join(', ');
+  const lead = `${eventName}${where ? ` at ${where}` : ''}${day ? `, ${day}` : ''}${timePart ? `, ${timePart}` : ''}.`;
+  const description = [lead, event.music_genre].filter(Boolean).join(' ').slice(0, 155);
 
   const media = Array.isArray(event.media_urls) ? event.media_urls[0] : event.media_url_1;
   const ogImage = typeof media === 'string' && /\.(jpe?g|png|webp)$/i.test(media) ? media : '/og-image-v2.png';
