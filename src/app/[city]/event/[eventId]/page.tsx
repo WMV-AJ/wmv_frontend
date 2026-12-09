@@ -5,8 +5,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import EventPageClient from './EventPageClient';
 import JsonLd from '@/components/seo/JsonLd';
-import { findEvent, getCityDisplayName, getEventById } from '@/lib/server-data';
-import { eventPath, isEventKey } from '@/lib/event-link';
+import { findEvent, getCityDisplayName, getCityServerConfig, getEventById } from '@/lib/server-data';
+import { eventPath, hasEventDatePassed, isEventKey, isEventNumber } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
 
 interface Props {
@@ -64,20 +64,28 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const { city, eventId } = await params;
   if (!isEventKey(eventId)) notFound();
-  const [found, cityName] = await Promise.all([
+  const [found, cityConfig] = await Promise.all([
     findEvent(city, eventId),
-    getCityDisplayName(city),
+    getCityServerConfig(city),
   ]);
   if (found.status === 'unknown') notFound();
-  // A link to an event that is no longer listed (it has passed, or the venue
-  // took it down) goes to the city's map instead of a dead end.
-  if (found.status === 'ended') redirect(`/${city}/map`);
+  // A link to an event that is no longer listed goes to the city's map
+  // instead of a dead end. When it can never come back (an old daily number,
+  // or a permanent key whose date has passed) the move is permanent, so
+  // search engines pass what the old address earned to the map. A key for
+  // today or later may be listed again after the next rebuild, so that one
+  // stays temporary.
+  if (found.status === 'ended') {
+    const gone = isEventNumber(eventId) || hasEventDatePassed(eventId, cityConfig.utcOffsetHours);
+    if (gone) permanentRedirect(`/${city}/map`);
+    redirect(`/${city}/map`);
+  }
   const event = found.event;
   // An old numeric address, or any other spelling, moves to the permanent
   // one so every event has exactly one address.
   const canonical = eventPath(city, event);
   if (canonical && canonical !== `/${city}/event/${eventId}`) permanentRedirect(canonical);
-  const schema = buildEventSchema(event, city, cityName);
+  const schema = buildEventSchema(event, cityConfig, canonical ?? `/${city}/event/${eventId}`);
 
   return (
     <>

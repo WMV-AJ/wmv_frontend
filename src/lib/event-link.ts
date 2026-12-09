@@ -40,3 +40,19 @@ export function eventPath(city: string, event: Linkable | null | undefined): str
   const key = eventKey(event);
   return key ? `/${city}/event/${encodeURIComponent(key)}` : null;
 }
+
+const MONTHS = ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec'];
+
+/**
+ * True when a permanent key ("m-bar-10-dec-2026-1") names a day before the
+ * city's today. False for a number, or a key whose date cannot be read.
+ */
+export function hasEventDatePassed(key: string, utcOffsetHours: number, now: Date = new Date()): boolean {
+  const m = key.match(/-(\d{1,2})-([a-z]{3})-(\d{4})-\d+$/);
+  if (!m) return false;
+  const month = MONTHS.indexOf(m[2]);
+  if (month < 0) return false;
+  const day = `${m[3]}-${String(month + 1).padStart(2, '0')}-${m[1].padStart(2, '0')}`;
+  const cityToday = new Date(now.getTime() + utcOffsetHours * 3_600_000).toISOString().slice(0, 10);
+  return day < cityToday;
+}
