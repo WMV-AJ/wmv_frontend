@@ -9,17 +9,11 @@
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 
-export type ThemeName = 'light' | 'dark';
+import { DEFAULT_THEME, STORAGE_KEY, THEME_BOOT_SCRIPT, THEME_SWITCHING_ENABLED, type ThemeName } from '@/lib/theme/default-theme';
 
-const STORAGE_KEY = 'wmv_theme';
+export { DEFAULT_THEME, THEME_BOOT_SCRIPT, THEME_SWITCHING_ENABLED };
+export type { ThemeName };
 
-/** Light mode is built but switched off for now: while false the site is
- *  always dark, saved choices are ignored and ThemeToggle renders nothing.
- *  Flip to true (and set DEFAULT_THEME) to bring the switch back. */
-export const THEME_SWITCHING_ENABLED = false;
-export const DEFAULT_THEME: ThemeName = 'dark';
-
-export const THEME_BOOT_SCRIPT = `(function(){try{var t=${THEME_SWITCHING_ENABLED ? `localStorage.getItem('${STORAGE_KEY}')` : 'null'};var d=t?t==='dark':${DEFAULT_THEME === 'dark'};var r=document.documentElement;r.classList.toggle('dark',d);r.dataset.theme=d?'dark':'light';}catch(e){}})();`;
 
 interface ThemeContextType {
   theme: ThemeName;

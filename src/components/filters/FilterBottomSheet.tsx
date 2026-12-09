@@ -333,7 +333,7 @@ const FilterBottomSheet: React.FC<FilterBottomSheetProps> = ({
             className="wmv-filter-sheet fixed left-0 right-0 z-40"
             style={{ top: '180px', bottom: 0 }}
           >
-            <div className="filter-bottom-sheet rounded-t-3xl shadow-2xl relative h-full flex flex-col">
+            <div className="filter-bottom-sheet rounded-t-3xl shadow-2xl relative h-full flex flex-col" style={{ background: 'var(--wmv-sheet)' }}>
               {/* Handle Bar */}
               <div className="flex justify-center pt-3 pb-2">
                 <div className="w-12 h-1 bg-ink/30 rounded-full" />

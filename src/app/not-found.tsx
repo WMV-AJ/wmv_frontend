@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { T, bodyFont, displayFont } from '@/lib/theme/tokens';
 import { DEFAULT_CITY } from '@/config/cities.config';
+import { DEFAULT_THEME } from '@/lib/theme/default-theme';
 
 const LINK: React.CSSProperties = {
   display: 'inline-flex', alignItems: 'center', justifyContent: 'center', height: 44, padding: '0 18px',
@@ -9,10 +10,10 @@ const LINK: React.CSSProperties = {
 };
 
 export default function NotFound() {
-  // theme-dark: Next serves a 404 without the root layout's <html> class, so
-  // the page sets the dark tokens on itself.
+  // Next can serve a 404 without the root layout's <html> class, so the page
+  // sets the default theme's tokens on itself.
   return (
-    <main className="theme-dark" style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.bg, padding: 24 }}>
+    <main className={DEFAULT_THEME === 'dark' ? 'theme-dark' : 'theme-light'} style={{ position: 'fixed', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', background: T.bg, padding: 24 }}>
       <div style={{ maxWidth: 340, textAlign: 'center' }}>
         <p style={{ color: T.inkFaint, fontFamily: bodyFont, fontSize: 11, letterSpacing: '0.16em', textTransform: 'uppercase', margin: '0 0 10px' }}>
           Error 404
