@@ -132,7 +132,7 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   const more = data.later.length > 0 ? `, and ${data.later.length} more after that` : '';
   return {
     heading: `Free entry events in ${name} this week`,
-    title: `Free events in ${name}: free-entry nights this week | Where's My Vibe`,
+    title: `Free events in ${name} this week: free-entry nights | Where's My Vibe`,
     description: `Nights in ${name} where the venue itself posted "free entry", listed by day. Check the venue's post for any conditions before you go.`,
     answer: `Where's My Vibe lists ${count} events in ${name} this week where the venue wrote "free entry"${more}, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
     empty: data.later.length > 0
