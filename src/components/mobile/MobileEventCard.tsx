@@ -795,11 +795,14 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
     >
       {/* Two columns: all copy on the left, a 9:16 still on the right.
           Reading order is event -> when -> what kind -> where. */}
-      {/* Expand / close — anchored to the card's bottom-right corner. It sat
-          on the still before, which put it over photo content. */}
+      {/* Expand / close: bottom of the text column, just left of the still, so it
+          no longer covers the picture's corner (Arpit's pick 5, 9 Dec). The still is
+          25% of the row inside 10px padding, so its left edge is 10 + 0.25 × (width − 20)
+          = 25% + 5px from the right; 8px more leaves a gap. The address row keeps clear of it. */}
       <button
-        className="absolute bottom-3 right-3 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90"
+        className="absolute bottom-3 z-20 w-9 h-9 rounded-full flex items-center justify-center transition-all active:scale-90"
         style={{
+          right: 'calc(25% + 13px)',
           // Dark scrim, not a light tint: the card's bottom-right corner
           // overlaps the still, so the control has to read over a photo.
           background: isFullScreen ? 'rgba(120, 20, 20, 0.78)' : 'rgba(10, 10, 20, 0.72)',
@@ -918,7 +921,7 @@ const MobileEventCard: React.FC<MobileEventCardProps> = ({
           {/* 7. Address — same rule as the expanded card's header line,
                  allowed to run to two lines in this narrower column. */}
           {/* Address, with the pin back on its own line. Two rows. */}
-          <span className={`flex items-start gap-1.5 mt-0.5 text-[12px] leading-snug ${darkMode ? 'text-silver' : 'text-gray-500'}`}>
+          <span className={`flex items-start gap-1.5 mt-0.5 pr-10 text-[12px] leading-snug ${darkMode ? 'text-silver' : 'text-gray-500'}`}>
             <Navigation2 aria-hidden className="w-3.5 h-3.5 flex-shrink-0 mt-px" style={{ color: accentText }} />
             <span className="line-clamp-2 min-w-0">{shortenLocation(venue.venue_location)}</span>
           </span>
