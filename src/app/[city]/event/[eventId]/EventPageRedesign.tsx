@@ -43,6 +43,7 @@ import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/sa
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
 import { eventPath } from '@/lib/event-link';
+import { venuePath, venueSlugOf } from '@/lib/seo-venues';
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
 
 export interface EventRecord {
@@ -189,6 +190,7 @@ export default function EventPageRedesign({
   const time = parseTime(event.event_time);
   const isLive = mounted && isEventHappeningNow(time.start, time.end, event.event_date);
   const venueName = event.venue_name_original || event.venue_name || 'Venue';
+  const venueSlug = venueSlugOf(event as { event_slug?: unknown });
   const handle = (event.venue_final_instagram || venueName).replace(/^@/, '').toLowerCase();
 
   const heroUrl = event.media_url_1 || event.media_url_2;
@@ -442,7 +444,11 @@ export default function EventPageRedesign({
             <div className="wmv-rise px-4 pb-2" style={{ animationDelay: '60ms' }}>
               <div className="flex items-center gap-2">
                 <Building2 aria-hidden className="w-3.5 h-3.5 flex-shrink-0" style={{ color: accent.text }} />
-                <p className="min-w-0 truncate text-[15px] font-inter font-[550] text-pale" style={{ margin: 0 }}>{venueName}</p>
+                <p className="min-w-0 truncate text-[15px] font-inter font-[550] text-pale" style={{ margin: 0 }}>
+                  {venueSlug
+                    ? <Link href={venuePath(city, venueSlug)} style={{ color: 'inherit', textDecoration: 'none' }}>{venueName}</Link>
+                    : venueName}
+                </p>
               </div>
               <div className="flex items-center gap-1 mt-1 min-w-0 text-[12px] text-silver">
                 {event.venue_rating > 0 && (
