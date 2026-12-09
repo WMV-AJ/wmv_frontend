@@ -4,6 +4,7 @@
 import { NextResponse } from 'next/server';
 import { isUpcomingInCity } from '@/lib/city-date';
 import { cleanEventCategories } from '@/lib/clean-categories';
+import { displayArea } from '@/lib/areas';
 import { cleanMediaUrl } from '@/lib/media-url';
 
 interface EventRecord {
@@ -14,6 +15,8 @@ interface EventRecord {
   venue_id?: number | null;
   venue_name?: string | null;
   venue_name_original?: string | null;
+  venue_area?: string | null;
+  venue_address?: string | null;
   event_name?: string | null;
   event_time?: string | null;
   event_created_at?: string | null;
@@ -237,6 +240,9 @@ export async function GET(request: Request) {
       event_time: r.event_time,
       venue_id: r.venue_id,
       venue_name: r.venue_name,
+      // The area as the site shows it ("Jumeirah", not "Jumeira"); empty becomes null.
+      venue_area: displayArea(r.venue_area) || null,
+      venue_address: r.venue_address || null,
       artist: Array.isArray(r.artist) ? r.artist.join(', ') : r.artist,
       music_genre: r.music_genre_processed?.primaries?.join(', ') || '',
       event_vibe: Array.isArray(r.event_vibe) ? r.event_vibe.join(', ') : r.event_vibe,
