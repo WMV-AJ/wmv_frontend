@@ -4,9 +4,9 @@
 // the content changes every day.
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import MarketingShell from '@/components/marketing/MarketingShell';
 import JsonLd from '@/components/seo/JsonLd';
 import ServerEventList, { SeoIntro } from '@/components/seo/ServerEventList';
+import SeoCardsPage from '@/components/seo/SeoCardsPage';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
@@ -41,14 +41,16 @@ interface AnswerCopy {
   listName: string;
 }
 
+/** Header titles; every answer page uses the live list page's cards and chips (Arpit, 9 Dec). */
+const CARD_TITLES: Record<AnswerKind, string> = { tonight: 'Tonight', tomorrow: 'Tomorrow', 'this-weekend': 'This weekend', 'this-week': 'This week', 'next-weekend': 'Next weekend', 'free-events': 'Free events' };
+
 function datesFor(kind: AnswerKind, today: string): string[] {
   switch (kind) {
     case 'tonight': return [today];
     case 'tomorrow': return [addDays(today, 1)];
     case 'this-weekend': return weekendDates(today);
     case 'next-weekend': return nextWeekendDates(today);
-    case 'this-week': return weekDates(today);
-    default: return [];
+    default: return weekDates(today);
   }
 }
 
@@ -58,7 +60,8 @@ async function loadAnswerData(city: string, kind: AnswerKind): Promise<AnswerDat
   const allUpcoming = upcoming(toSeoEvents(raw, cfg), today);
   const dates = datesFor(kind, today);
   if (kind === 'free-events') {
-    return { cfg, today, dates, events: allUpcoming.filter((e) => e.free), later: [], allUpcoming };
+    const free = allUpcoming.filter((e) => e.free);
+    return { cfg, today, dates, events: onDates(free, dates), later: free.filter((e) => !dates.includes(e.date)), allUpcoming };
   }
   return { cfg, today, dates, events: onDates(allUpcoming, dates), later: [], allUpcoming };
 }
@@ -126,13 +129,16 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
       listName: `What's on in ${name} this weekend`,
     };
   }
+  const more = data.later.length > 0 ? `, and ${data.later.length} more after that` : '';
   return {
-    heading: `Free events in ${name}`,
+    heading: `Free entry events in ${name} this week`,
     title: `Free events in ${name}: free-entry nights this week | Where's My Vibe`,
-    description: `Events in ${name} that venues list as free entry, read daily from ${from}.`,
-    answer: `Where's My Vibe lists ${count} events in ${name} that the venue describes as free entry, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
-    empty: `Where's My Vibe has no events in ${name} marked as free entry right now. Venues do not always state the price, so the tonight list may still include free nights.`,
-    listName: `Free events in ${name}`,
+    description: `Nights in ${name} where the venue itself posted "free entry", listed by day. Check the venue's post for any conditions before you go.`,
+    answer: `Where's My Vibe lists ${count} events in ${name} this week where the venue wrote "free entry"${more}, ${source}. Check the venue's own listing before you go, as free entry often has a cut-off time.`,
+    empty: data.later.length > 0
+      ? `Where's My Vibe has no free-entry events in ${name} in the next seven days, and ${data.later.length} after that, ${source}.`
+      : `Where's My Vibe has no events in ${name} marked as free entry right now. Venues do not always state the price, so the tonight list may still include free nights.`,
+    listName: `Free entry events in ${name}`,
   };
 }
 
@@ -174,7 +180,7 @@ export async function answerMetadata(city: string, kind: AnswerKind): Promise<Me
     description: copy.description,
     alternates: { canonical: path },
     // A near-empty list is not worth a place in the index.
-    ...(data.events.length < THIN_PAGE_MIN_EVENTS ? { robots: { index: false, follow: true } } : {}),
+    ...(data.events.length + data.later.length < THIN_PAGE_MIN_EVENTS ? { robots: { index: false, follow: true } } : {}),
     openGraph: { title: copy.title, description: copy.description, url: path, type: 'website', images: ['/og-image-v2.png'] },
     twitter: { card: 'summary_large_image', title: copy.title, description: copy.description, images: ['/og-image-v2.png'] },
   };
@@ -185,10 +191,10 @@ const subheadStyle = { fontSize: 15, fontWeight: 600, color: T.ink, margin: '0 0
 
 export default async function AnswerPage({ city, kind }: { city: string; kind: AnswerKind }) {
   const data = await loadAnswerData(city, kind);
-  const { cfg, events, allUpcoming } = data;
+  const { cfg, events, later, allUpcoming } = data;
   const copy = copyFor(kind, data);
   const faq = faqFor(kind, cfg.displayName, describeSources(allUpcoming.map((e) => e.raw)));
-  const itemList = buildItemListSchema(events.map((e) => e.raw), city, copy.listName);
+  const itemList = buildItemListSchema([...events, ...later].map((e) => e.raw), city, copy.listName);
   const faqSchema = {
     '@context': 'https://schema.org',
     '@type': 'FAQPage',
@@ -215,17 +221,15 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
   ];
   const siblings = allSiblings.filter((s) => MORE_LISTS_LIVE || !s.more);
 
-  return (
-    <MarketingShell>
-      {itemList && <JsonLd data={itemList} />}
-      <JsonLd data={faqSchema} />
+  // Free events also lists free entry after this week ('later'); every kind shows both as cards.
+  const listed = [...events, ...later];
+  const outro = (
+    <div style={{ paddingBottom: 96 }}>
       <SeoIntro heading={copy.heading} answer={events.length > 0 ? copy.answer : copy.empty}>
         <p style={{ margin: '10px 0 0' }}>
           <Link href={`/${city}/map`} style={linkStyle}>Open the {cfg.displayName} map</Link>
         </p>
       </SeoIntro>
-
-      <ServerEventList events={events} city={city} />
 
       <section style={{ padding: '8px 16px 16px' }}>
         <h2 style={subheadStyle}>More in {cfg.displayName}</h2>
@@ -253,6 +257,22 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
           </div>
         ))}
       </section>
-    </MarketingShell>
+    </div>
+  );
+  return (
+    <>
+      {itemList && <JsonLd data={itemList} />}
+      <JsonLd data={faqSchema} />
+      <SeoCardsPage
+        city={city}
+        cityName={cfg.displayName}
+        title={CARD_TITLES[kind]}
+        eventIds={listed.map((e) => e.id)}
+        withDates={kind !== 'tomorrow' && kind !== 'tonight'}
+        serverList={<ServerEventList events={listed} city={city} limit={listed.length} />}
+        outro={outro}
+        from={`seo_${kind}`}
+      />
+    </>
   );
 }
