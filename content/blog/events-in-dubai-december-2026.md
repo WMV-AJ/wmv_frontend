@@ -1,99 +1,109 @@
 ---
 title: "Events in Dubai in December 2026: concerts, festive dinners, brunches and New Year's Eve"
 slug: events-in-dubai-december-2026
-description: "What's on in Dubai this December: Dubai Opera's concert run, Rahat Fateh Ali Khan at Coca-Cola Arena, festive menus, brunches, ladies' days and 66 New Year's Eve events, with dates and prices."
+description: "What's on in Dubai for the rest of December: Dubai Opera, Black Coffee and Sven Väth, Max Amini and Paul Chowdhry, festive menus, 114 brunches and 121 New Year's Eve events, with dates and prices."
 city: dubai
 published: 2026-12-06
-data_as_of: 2026-12-06
+data_as_of: 2026-12-16
 main_keyword: events in dubai december 2026
 also: upcoming events in dubai december 2026; events happening in dubai december; events in dubai christmas; events in dubai new year's eve
 ---
 
 # Events in Dubai in December 2026
 
-Dubai has 844 events listed between 6 and 31 December 2026, across 137 venues. That count is from Where's My Vibe on 6 December, built from what venues post on Instagram and from public ticket listings. December here is a food and festive month: 329 of those events are dinners, set menus and dining offers, and 228 carry Christmas or "festive" in the name.
+Dubai has 1,037 events listed for the rest of the month, 17 to 31 December 2026, across 166 venues. That count is from Where's My Vibe on 16 December, built from what venues post on Instagram and from public ticket listings. The second half of December here is a food and festive fortnight: 458 of those events are dinners, set menus and dining offers, and 387 carry Christmas or "festive" in the name.
 
-Prices and line-ups are as listed on 6 December. Check the event page before you book.
+Prices and line-ups are as listed on 16 December. Check the event page before you book.
 
 ## The short version
 
 | If you want | Go to | When |
 |---|---|---|
-| A concert hall night | Dubai Opera: Enrico Macias, Guy Manoukian, Denis Matsuev, Vittorio Grigolo | 10, 11, 16 and 20 Dec |
-| An arena show | Rahat Fateh Ali Khan at Coca-Cola Arena | Sat 26 Dec |
-| Stand-up | Paul Chowdhry (18 Dec), Danish Sait (19 Dec), Max Amini (25 Dec) | Mid to late Dec |
-| A big club night | Joris Voorn at Amaru | Fri 11 Dec |
-| Brunch | Bar 44, Brass Monkey, FIVE LUXE JBR, Atlantis The Palm | Weekends |
-| New Year's Eve | 66 events, from AED 150 to AED 8,500 | Thu 31 Dec |
+| A concert hall night | Dubai Opera: Vittorio Grigolo's Sinatra tribute, Winter Concert, Enrico Macias | 20, 22 to 23 and 25 Dec |
+| Stand-up | Paul Chowdhry (18 Dec), Danish Sait (19 Dec), Max Amini (25 and 27 Dec), Biswa Kalyan Rath (31 Dec) | Late Dec |
+| A big club night | Black Coffee at Ushuaïa, Sven Väth at The Penthouse | Sat 26 Dec |
+| Brunch | J1 Beach, Riva Beach Club, Bar 44 | Weekends |
+| Christmas | 166 Christmas and festive events | 17 to 31 Dec |
+| New Year's Eve | 121 events, from AED 100 to AED 8,500 | Thu 31 Dec |
 
 ## Where December happens
 
-| Area | Events, 6 to 31 Dec |
+| Area | Events, 17 to 31 Dec |
 |---|---|
-| Palm Jumeirah | 183 |
-| Dubai Marina | 139 |
-| Al Barsha | 79 |
-| DIFC | 63 |
-| Trade Centre | 48 |
-| Business Bay | 46 |
-| Nad Al Sheba (Meydan) | 45 |
+| Palm Jumeirah | 254 |
+| Dubai Marina | 137 |
+| Business Bay | 61 |
+| DIFC | 61 |
+| Downtown Dubai | 56 |
+| Al Barsha | 54 |
+| Nad Al Sheba (Meydan) | 53 |
+| Trade Centre | 53 |
+| JBR | 51 |
 
-By kind: 329 food and dining events, 178 live performances, 122 club nights, 63 brunches, 47 sports screenings, 35 happy hours and 26 ladies' nights.
+By kind: 458 food and dining events, 198 club nights, 186 live performances, 114 brunches, 50 sports screenings, 39 happy hours, 32 ladies' nights, 31 pool parties and 16 comedy nights.
 
-## Week of 7 to 13 December
+## Week of 17 to 20 December
 
-- **UAE National Orchestra, a festival evening**: Wed 9 Dec, Dubai Opera. AED 200.
-- **DuNova: London & Europe live music concert**: Wed 9 Dec, TODA Theatre of Digital Art, Madinat Jumeirah. AED 260.
-- **Enrico Macias**: Thu 10 Dec, Dubai Opera. AED 295.
-- **Guy Manoukian**: Fri 11 Dec, Dubai Opera. AED 330.
-- **Joris Voorn**: Fri 11 Dec, Amaru. AED 100.
-- **Björn Again**: Fri 11 Dec, McGettigan's Bla Bla, JBR. AED 199.
-- **Echoes of Japan: Whispers in the Wind**: Fri 11 Dec, TODA. AED 180.
-- **Arsenal Worldwide Dubai fan zone**: Sun 13 Dec, Meydan Racecourse. Free entry, as posted by the organiser.
-
-## Week of 14 to 20 December
-
-- **Denis Matsuev in concert**: Wed 16 Dec, Dubai Opera. AED 350.
-- **The QE2 Christmas Concert** with Dubai Singers: Wed 16 Dec, The Grand Lounge, QE2. AED 125.
-- **Paul Chowdhry**: Fri 18 Dec, New Covent Garden Theatre. AED 195.
-- **Danish Sait Live**: Sat 19 Dec, New Covent Garden Theatre. AED 125.
+- **Asham Eblees Bel Shanta**: Thu 17 Dec, Dubai Opera. AED 445.
+- **Jason Derulo**: Thu 17 Dec, Be Beach DXB, Dubai Marina. AED 600.
+- **Paul Chowdhry**: Fri 18 Dec, New Covent Garden Theatre, Mall of the Emirates. AED 195.
+- **Rock Nation Tributes: Pink Floyd & Bon Jovi**: Fri 18 Dec, Oak Live Bar, Al Barsha. AED 85.
+- **Danish Sait: Bengaluru Boy**: Sat 19 Dec, New Covent Garden Theatre. AED 195.
 - **5'nizza**: Sat 19 Dec, P7 Arena. AED 250.
-- **Resurrection Metal Festival: Desert Inferno**: Sat 19 Dec, Oak Live Bar, Al Barsha. AED 120.
+- **Resurrection Metal Festival: Desert Inferno**: Sat 19 Dec, Oak Live Bar. AED 120.
+- **Chai with Chandan**: Sat 19 Dec, Emirates Theatre. AED 99.
+- **Hala Mohanlal: The Complete La Lettan Show**: Sat 19 Dec, Coca-Cola Arena.
 - **A Tribute to Frank Sinatra with Vittorio Grigolo**: Sun 20 Dec, Dubai Opera. AED 475.
+- **Elf The Musical**: Sun 20 Dec, Raj Mahal Theatre, The World of Riverland. AED 195.
+- **Kids & Classics: The Nutcracker**: Sun 20 Dec, TODA Theatre of Digital Art. AED 170.
 
 ## Christmas week, 21 to 27 December
 
-- **Max Amini**: Fri 25 Dec, Dubai Opera. AED 275.
-- **Naughty or Nice Christmas at The Mansion**: Fri 25 Dec, FIVE Jumeirah Village. From AED 200.
-- **Rahat Fateh Ali Khan and Shah Zaman Ali Khan**: Sat 26 Dec, Coca-Cola Arena. From AED 149.
-- **Comedy line-up with Nishant Suri and Aaditya Kulshreshth**: Sat 26 Dec, Emirates Theatre. AED 99.
+- **Winter Concert**: Tue 22 and Wed 23 Dec, Dubai Opera.
+- **Enrico Macias Live**: Wed 23 and Fri 25 Dec, Dubai Opera.
+- **Max Amini**: Fri 25 Dec, Dubai Opera (AED 185), and Sun 27 Dec, Coca-Cola Arena (AED 195).
+- **Black Coffee**: Sat 26 Dec, Ushuaïa Dubai Harbour Experience. AED 195.
+- **House Rules with Sven Väth**: Sat 26 Dec, The Penthouse, FIVE Palm. AED 200.
+- **The Golden Era of Arab Music**: Sat 26 Dec, TODA. AED 180.
+- **Comedy line-up**: Sat 26 Dec, Emirates Theatre. AED 99.
+- **Comedy Box Office by Sharon Verma**: Sun 27 Dec, Emirates Theatre. AED 175.
+- **Elvis, Opera & Christmas Magic**: Sun 27 Dec, TODA. AED 180.
 
-Festive menus run for most of the month. The venues posting them most often are St. Regis Bar, 59 Street Kitchen & Bar, Bar 44, Hutong Dubai, Black Goose Buns & Brews and Alaya Dubai. Black Goose lists a family-style festive meal at AED 999 for four guests, daily from 14 to 25 December.
+Christmas itself has its own guide: [Christmas events in Dubai 2026](/blog/christmas-events-in-dubai-2026). In short, 36 Christmas Eve dinners from AED 99 and 36 Christmas Day brunches and lunches from AED 199.
+
+## The last days of the year, 28 to 31 December
+
+- **Lost Frequencies**: Tue 29 Dec, FIVE Palm Jumeirah. From AED 200.
+- **ABBA Reunion: A Christmas Special**: Tue 29 Dec, Jumeirah Beach Hotel. AED 245.
+- **Biswa Kalyan Rath Live**: Thu 31 Dec, Sheikh Rashid Auditorium, Oud Metha. AED 135.
+- **Italian Night 360: Volare, Caruso & O Sole Mio**: Thu 31 Dec, TODA. AED 180.
 
 ## Brunches, ladies' days and happy hours
 
-- **Brunch**: 63 listed this month. Bar 44 posts the most, followed by Brass Monkey at City Walk, FIVE LUXE JBR, Maiden Shanghai at FIVE Palm, Atlantis The Palm and Jou Jou Brasserie.
-- **Ladies' days and nights**: 26 listed. Areia Pool & Beach Club accounts for 20 of them.
-- **Happy hours**: 35 listed, mostly at The Stables, Oak Live Bar and LookUp Rooftop Bar.
+- **Brunch**: 114 listed for the rest of the month. J1 Beach and Riva Beach Club post the most, followed by Bar 44, McGettigan's Apron Views and JamJars.
+- **Ladies' days and nights**: 32 listed. Areia Pool & Beach Club accounts for 15 of them.
+- **Pool parties**: 31 listed, mostly at Ikandy Ultralounge, J1 Beach, Playa Pacha and Azure Beach.
+- **Happy hours**: 39 listed, mostly at The Stables, The Tap House on the Palm and LookUp Rooftop Bar.
 
 ## Free entry
 
-Dubai venues write "free entry" far less often than venues in India: 8 events this month say it. Recent examples include Surf Club's Sunday night (free entry from 8 pm) and Replay Lounge & Karaoke on Sat 12 Dec (free entry from 9 pm). The live list is at [free events in Dubai](https://wheresmyvibe.com/dubai/free-events).
+Dubai venues write "free entry" far less often than venues in India: 16 events for the rest of the month say it, and most of those are free for ladies or couples before a set hour. Examples: Hushh's **Christmas Party** on 24 December ("free entry + free parking"), McGettigan's JBR quiz night on 17 December, and Soho Garden (17 and 18 December) and Marq Nightclub (18 and 19 December) for ladies and couples. The live list is at [free events in Dubai](https://wheresmyvibe.com/dubai/free-events).
 
 ## New Year's Eve, 31 December
 
-66 events are listed for 31 December so far. The Palm has the most.
+121 New Year's Eve events are listed for 31 December so far, at 102 venues. The Palm has the most.
 
 | Event | Venue | Listed price |
 |---|---|---|
 | Gala dinner with Valery Meladze | Mandarin Oriental Jumeira | AED 8,500 |
 | New Year's Eve Under the Stars gala dinner, featuring Katy Perry | Atlantis The Palm | AED 6,500 |
+| New Year's Eve Gala Dinner | St. Regis, Business Bay | AED 1,950 |
 | NYE Celebration Above the City | Barfly by Buddha-Bar | AED 1,350 per person |
-| New Year's Eve Party | Hushh, Downtown | AED 990 per person |
-| Welcome 2027 at Harbor | Harbor971 | From AED 750 |
+| New Year's Eve Party | Hushh, Downtown | AED 990 until 21 December |
+| New Year's Eve 2027 | Harbor971 | From AED 750 |
 | Amalfi New Year's Eve | LookUp Rooftop Bar | From AED 600 per person |
 | New Year's Eve with BLOND:ISH | Surf Club | AED 450 |
-| PAWSA, Pacha Icons | FIVE LUXE JBR | AED 300 |
+| PAWSA, Pacha ICONS | Playa Pacha, FIVE LUXE JBR | AED 300 |
 | Sonny Fodera, NYE special edition | Bohemia Beach Club, FIVE Palm | From AED 250 |
 | New Year's Eve with Bedouin | Be Beach DXB | AED 250 |
 | Argy presents Neworld | Ushuaïa Dubai Harbour Experience | AED 150 |
@@ -111,15 +121,15 @@ Where's My Vibe reads what Dubai's venues post on Instagram each day, adds publi
 ## Questions people ask
 
 **What events are happening in Dubai in December 2026?**
-844 events are listed from 6 to 31 December, including a run of concerts at Dubai Opera, Rahat Fateh Ali Khan at Coca-Cola Arena on 26 December, 228 festive dinners and events, 63 brunches and 66 New Year's Eve events.
+1,037 events are listed from 17 to 31 December, including concerts at Dubai Opera, Black Coffee and Sven Väth on 26 December, Max Amini on 25 and 27 December, 166 Christmas and festive events, 114 brunches and 121 New Year's Eve events.
 
 **Where are most events in Dubai?**
-Palm Jumeirah has the most this month (183), then Dubai Marina (139), Al Barsha (79) and DIFC (63).
+Palm Jumeirah has the most for the rest of the month (254), then Dubai Marina (137), Business Bay and DIFC (61 each).
 
 **Are there free events in Dubai in December?**
-A few. Eight events carry "free entry" in the venue's own post, including the Arsenal fan zone at Meydan Racecourse on 13 December.
+A few. 16 events carry "free entry" in the venue's own post, most of them for ladies and couples before a set time, plus Hushh's Christmas party on 24 December.
 
 **How much is New Year's Eve in Dubai?**
-Listed prices on 6 December run from AED 150 for a club night at Dubai Harbour to AED 8,500 for a hotel gala dinner.
+Listed prices on 16 December run from AED 100 for a bar night in Bay Square to AED 8,500 for a hotel gala dinner.
 
-_Updated on 6 December 2026._
+_Updated on 16 December 2026._
