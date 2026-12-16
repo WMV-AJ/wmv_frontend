@@ -11,7 +11,7 @@ also: upcoming events in mumbai december 2026; mumbai events in december; events
 
 # Events in Mumbai in December 2026
 
-Mumbai has 1,971 events listed for the rest of the month, 17 to 31 December 2026, across 446 venues. That count is from Where's My Vibe on 16 December, built from what venues post on Instagram and from public ticket listings. This page picks out the ones worth planning around, week by week, and links to the live list for everything else.
+Mumbai has 1,969 events listed for the rest of the month, 17 to 31 December 2026, across 445 venues. That count is from Where's My Vibe on 16 December, built from what venues post on Instagram and from public ticket listings. This page picks out the ones worth planning around, week by week, and links to the live list for everything else.
 
 Prices and line-ups are as listed on 16 December. Check the event page before you book.
 
@@ -122,7 +122,7 @@ Where's My Vibe reads what Mumbai's venues post on Instagram each day, adds publ
 ## Questions people ask
 
 **What events are happening in Mumbai in December 2026?**
-1,971 events are listed from 17 to 31 December, including The Chainsmokers on 18 December, Khalid on 17 December, Jeremy Zucker on 21 December, Christmas Day stand-up from Anirban Dasgupta and Amit Tandon, and 117 New Year's Eve events.
+1,969 events are listed from 17 to 31 December, including The Chainsmokers on 18 December, Khalid on 17 December, Jeremy Zucker on 21 December, Christmas Day stand-up from Anirban Dasgupta and Amit Tandon, and 117 New Year's Eve events.
 
 **Where are most events in Mumbai?**
 Andheri has the most for the rest of the month (286), then Bandra (243), Khar (173), Lower Parel (141), Juhu (136) and BKC (101).
