@@ -16,7 +16,15 @@ if (dsn) {
     tracesSampleRate: 0.05,
     replaysSessionSampleRate: 0,
     replaysOnErrorSampleRate: 0.2,
-    integrations: [Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false })],
+    // No session pings. The default BrowserSession integration posts a
+    // "session" report on every page load, and Next.js's replaceState right
+    // after hydration ends it and starts another, so most visits sent three
+    // posts through /api/error-report without any error. Errors, traces and
+    // replays on error are unchanged.
+    integrations: (defaults) => [
+      ...defaults.filter((integration) => integration.name !== 'BrowserSession'),
+      Sentry.replayIntegration({ maskAllText: false, blockAllMedia: false }),
+    ],
     sendDefaultPii: false,
   });
 }
