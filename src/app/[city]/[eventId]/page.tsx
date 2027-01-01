@@ -3,7 +3,7 @@
 // 1.1k-line clients, this wrapper canonicalizes to the /event/ variant so
 // the twins never compete in search.
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import { findEvent, getCityDisplayName, getEventById } from '@/lib/server-data';
 import { eventPath } from '@/lib/event-link';
 
@@ -37,7 +37,8 @@ export default async function LegacyEventPage({ params }: Props) {
   // near-identical pages stop existing side by side.
   const found = await findEvent(city, eventId);
   if (found.status === 'unknown') notFound();
-  // No longer listed: the city's map, as on the event page itself.
-  if (found.status === 'ended') redirect(`/${city}/map`);
+  // No longer listed: the city's map, as on the event page itself. A daily
+  // number never comes back, so the move is permanent.
+  if (found.status === 'ended') permanentRedirect(`/${city}/map`);
   permanentRedirect(eventPath(city, found.event) ?? `/${city}/event/${eventId}`);
 }

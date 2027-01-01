@@ -93,10 +93,37 @@ function isNoindex(html) {
   return /<meta name="robots" content="[^"]*noindex/.test(html);
 }
 
+const CITY_FACTS = {
+  dubai: { offset: '+04:00', country: 'AE', currency: 'AED' },
+  bangalore: { offset: '+05:30', country: 'IN', currency: 'INR' },
+  mumbai: { offset: '+05:30', country: 'IN', currency: 'INR' },
+  delhi: { offset: '+05:30', country: 'IN', currency: 'INR' },
+};
+
+/** The Event block points at the page itself and carries the city's own time zone, country and currency. */
+function checkEventMarkup(html, path, city) {
+  const event = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)]
+    .map((m) => { try { return JSON.parse(m[1]); } catch { return null; } })
+    .find((node) => node?.['@type'] === 'Event');
+  if (!event) return;
+  const canonical = html.match(/<link rel="canonical" href="([^"]+)"/)?.[1];
+  check(event.url === canonical, `${path} Event url equals the canonical`, `${event.url} vs ${canonical}`);
+  check(event.url === `${CANONICAL_HOST}${path}`, `${path} Event url is the page's own address`, event.url);
+  const facts = CITY_FACTS[city];
+  if (!facts) return;
+  if (event.startDate.length > 10) check(event.startDate.endsWith(facts.offset), `${path} Event startDate uses ${city}'s time zone`, event.startDate);
+  if (event.endDate) check(event.endDate >= event.startDate, `${path} Event endDate is after the start`, `${event.startDate} → ${event.endDate}`);
+  const country = event.location?.address?.addressCountry;
+  if (country) check(country === facts.country, `${path} Event address is in ${facts.country}`, country);
+  const currency = event.offers?.priceCurrency;
+  if (currency) check(currency === facts.currency, `${path} Event price is in ${facts.currency}`, currency);
+}
+
 async function checkCity(city) {
   console.log(`\n${city}`);
   const home = await checkPage(`/${city}`, { minText: 400 });
-  const eventLink = new RegExp(`href="(/${city}/event/\\d+)"`);
+  // Event addresses are the permanent key (venue-date-number); older builds used the daily number.
+  const eventLink = new RegExp(`href="(/${city}/event/[a-z0-9-]+)"`);
   // A city with nothing on today still has upcoming events on its weekend page.
   const eventPath = home.match(eventLink)?.[1] ?? (await get(`/${city}/this-weekend`)).body.match(eventLink)?.[1];
 
@@ -107,19 +134,32 @@ async function checkCity(city) {
 
   const vibe = await checkPage(`/${city}/vibe/live`, { minText: 150, mustInclude: ["Where's My Vibe"] });
   if (vibe && !isNoindex(vibe)) {
-    check(/href="\/[a-z]+\/event\/\d+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
+    check(/href="\/[a-z]+\/event\/[a-z0-9-]+"/.test(vibe), `/${city}/vibe/live lists events as links in the HTML`);
   }
 
   if (eventPath) {
     const html = await checkPage(eventPath, { minText: 150, types: ['Event'] });
     const name = html.match(/"@type":"Event","name":"([^"]+)"/)?.[1];
     if (name) check(visibleText(html).includes(name.replace(/\\u0026/g, '&')), `${eventPath} shows the event name in the HTML`, name);
+    checkEventMarkup(html, eventPath, city);
   } else {
     console.log(`  note: no events listed for ${city} today or this weekend, so no event page was checked`);
   }
 
   await checkStatus(`/${city}/not-a-real-page`, 404);
   await checkStatus(`/${city}/event/999999999`, 404);
+}
+
+/**
+ * Old daily numbers. /mumbai/event/295897 is the numeric address with the
+ * most Search Console impressions; the event has ended, so it moves to the
+ * map permanently (308), not temporarily (307).
+ */
+async function checkOldEventNumbers() {
+  console.log('\nold event numbers');
+  const { status, location } = await get('/mumbai/event/295897');
+  check(status === 308 || status === 301, '/mumbai/event/295897 (ended) redirects permanently', `got ${status}${location ? ` → ${location}` : ''}`);
+  check(/\/mumbai\/map$/.test(location ?? ''), '/mumbai/event/295897 (ended) goes to the Mumbai map', location ?? 'no location');
 }
 
 async function checkSitemap() {
@@ -169,6 +209,7 @@ async function main() {
 
   for (const city of CITIES) await checkCity(city);
   await checkSitemap();
+  await checkOldEventNumbers();
 
   console.log(`\n${passed} passed, ${failures.length} failed`);
   if (failures.length > 0) process.exit(1);
