@@ -3,7 +3,8 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
-import { cityToday, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
+import { cityToday, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming } from '@/lib/seo-events';
+import { ANSWER_KINDS, eventsFor } from '@/components/seo/AnswerPage';
 import { eventPath } from '@/lib/event-link';
 
 // Re-generate at most hourly; event and area sets change through the day.
@@ -47,9 +48,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push(
       { url: `${BASE}/${slug}`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
       { url: `${BASE}/${slug}/map`, lastModified: now, changeFrequency: 'daily', priority: 0.6 },
-      ...listEntry(`${BASE}/${slug}/tonight`, onDates(events, [today]).length, now, 0.9),
-      ...listEntry(`${BASE}/${slug}/this-weekend`, onDates(events, weekendDates(today)).length, now, 0.9),
-      ...listEntry(`${BASE}/${slug}/free-events`, events.filter((e) => e.free).length, now, 0.8),
+      // Tonight, this weekend, tomorrow, this week, concerts, comedy, parties,
+      // free events: counted by the same function the pages render from.
+      ...ANSWER_KINDS.flatMap((kind) => listEntry(
+        `${BASE}/${slug}/${kind}`, eventsFor(kind, events, today).length, now,
+        kind === 'tonight' || kind === 'this-weekend' ? 0.9 : 0.8,
+      )),
     );
 
     // City × vibe pages ("Brunches in Dubai").

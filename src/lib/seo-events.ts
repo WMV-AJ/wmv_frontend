@@ -150,3 +150,61 @@ export function describeSources(rawEvents: readonly any[]): string {
   if (instagram) return "venues' own Instagram posts";
   return "venues' posts and ticketing sites";
 }
+
+// ── Evergreen list windows and categories ─────────────────────────────────
+
+/** `date` moved by `days` (YYYY-MM-DD). */
+export function shiftDate(date: string, days: number): string {
+  return addDays(date, days);
+}
+
+/** `count` consecutive dates from `start`. */
+export function dateRange(start: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => addDays(start, i));
+}
+
+/** The event's category pairs, whether the API sent an array or JSON text. */
+function categoryPairs(raw: any): Array<{ primary: string; secondary: string }> {
+  let value = raw?.event_categories;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return []; }
+  }
+  if (!Array.isArray(value)) return [];
+  return value.map((c: any) => ({ primary: String(c?.primary ?? ''), secondary: String(c?.secondary ?? '') }));
+}
+
+interface CategoryRule {
+  primaries?: readonly string[];
+  secondaries?: readonly string[];
+  /** Matched against the event name only, so a venue blurb cannot pull an event in. */
+  nameWords?: RegExp;
+}
+
+function matchesRule(raw: any, rule: CategoryRule): boolean {
+  const pairs = categoryPairs(raw);
+  const p = new Set(pairs.map((c) => c.primary.toLowerCase()));
+  const s = new Set(pairs.map((c) => c.secondary.toLowerCase()));
+  if (rule.primaries?.some((x) => p.has(x.toLowerCase()))) return true;
+  if (rule.secondaries?.some((x) => s.has(x.toLowerCase()))) return true;
+  return !!rule.nameWords && typeof raw?.event_name === 'string' && rule.nameWords.test(raw.event_name);
+}
+
+/** Category filters for the evergreen pages (EVERGREEN_PAGES_2027-01.md §3). */
+export const CATEGORY_RULES = {
+  concerts: { secondaries: ['Concert'], nameWords: /\bconcerts?\b|\bin concert\b|\blive in concert\b/i },
+  comedy: {
+    primaries: ['Standup Comedy', 'Comedy Night'],
+    secondaries: ['Standup', 'Standup Comedy', 'Stand up', 'Comedy Show', 'Comedy Night', 'Comedy', 'Adult Comedy', 'Musical Stand-up', 'Improv', 'Trial Show'],
+    nameWords: /\bstand[- ]?up\b|\bcomedy\b/i,
+  },
+  parties: {
+    primaries: ['Club Night'],
+    secondaries: ['DJ Set', 'DJ Night', 'Guest DJ', 'Live DJ', 'DJ Experience', 'Theme Party', 'Party', 'Techno Night', 'Live DJ & Dance Floor'],
+  },
+} as const satisfies Record<string, CategoryRule>;
+
+export type CategoryKey = keyof typeof CATEGORY_RULES;
+
+export function inCategory(event: SeoEvent, key: CategoryKey): boolean {
+  return matchesRule(event.raw, CATEGORY_RULES[key]);
+}
