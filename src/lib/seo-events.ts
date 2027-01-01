@@ -208,3 +208,13 @@ export type CategoryKey = keyof typeof CATEGORY_RULES;
 export function inCategory(event: SeoEvent, key: CategoryKey): boolean {
   return matchesRule(event.raw, CATEGORY_RULES[key]);
 }
+
+/** Events in the next 7 days: the count the area pages' thin-page rule uses, in the page and in the sitemap. */
+export function nextWeek(events: SeoEvent[], today: string): SeoEvent[] {
+  return onDates(events, dateRange(today, 7));
+}
+
+/** Search name for a city: Delhi is searched as "Delhi NCR". */
+export function citySearchName(slug: string, displayName: string): string {
+  return slug === 'delhi' ? 'Delhi NCR' : displayName;
+}

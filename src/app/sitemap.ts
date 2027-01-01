@@ -3,7 +3,7 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
-import { cityToday, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming } from '@/lib/seo-events';
+import { cityToday, nextWeek, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming } from '@/lib/seo-events';
 import { ANSWER_KINDS, eventsFor } from '@/components/seo/AnswerPage';
 import { eventPath } from '@/lib/event-link';
 
@@ -58,14 +58,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
     // City × vibe pages ("Brunches in Dubai").
     for (const vibe of VIBES_DATA) {
+      // /vibe/clubs declares /parties as its canonical, so only /parties is listed.
+      if (vibe.id === 'clubs') continue;
       const count = events.filter((e) => matchesVibe(e.raw, vibe)).length;
       entries.push(...listEntry(`${BASE}/${slug}/vibe/${vibe.id}`, count, now, 0.8));
     }
 
-    // City × area pages, from the areas that actually have events. Static
+    // City × area pages, from the areas with events in the next 7 days (the
+    // area page's own thin-page count). Static
     // config only knows Dubai's neighbourhoods.
     const perArea = new Map<string, number>();
-    for (const event of events) {
+    for (const event of nextWeek(events, today)) {
       if (!event.area) continue;
       const areaSlug = slugifyArea(event.area);
       if (areaSlug) perArea.set(areaSlug, (perArea.get(areaSlug) ?? 0) + 1);
