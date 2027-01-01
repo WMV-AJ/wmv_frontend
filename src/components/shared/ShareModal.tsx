@@ -15,6 +15,8 @@ const LINE = 'var(--wmv-line)';
 const DONE = { background: 'rgba(74, 222, 128, 0.16)', color: 'var(--wmv-green)' } as const;
 const PLAIN = { background: RAISED, color: INK } as const;
 
+import { trackEvent, eventKeyFromPath } from '@/lib/analytics/track';
+
 interface ShareModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -63,14 +65,21 @@ export const ShareModal: React.FC<ShareModalProps> = ({
     shareUrl,
   ].filter(Boolean).join('\n');
 
+  // share_event for every way out of the sheet, with the shared event's key.
+  const logShare = (method: string) => {
+    let eventKey: string | null = null;
+    try { eventKey = eventKeyFromPath(new URL(shareUrl, window.location.origin).pathname); } catch { /* none */ }
+    trackEvent('share_event', { method, event_key: eventKey ?? undefined, venue_name: venueName, surface: 'share_sheet' });
+  };
+
   const handleCopyText = async () => {
     const ok = await copyToClipboard(shareText);
-    if (ok) { setCopiedField('text'); showToast('Text copied'); setTimeout(() => setCopiedField(null), 2000); }
+    if (ok) { logShare('copy_text'); setCopiedField('text'); showToast('Text copied'); setTimeout(() => setCopiedField(null), 2000); }
   };
 
   const handleCopyLink = async () => {
     const ok = await copyToClipboard(shareUrl);
-    if (ok) { setCopiedField('link'); showToast('Link copied'); setTimeout(() => setCopiedField(null), 2000); }
+    if (ok) { logShare('copy_link'); setCopiedField('link'); showToast('Link copied'); setTimeout(() => setCopiedField(null), 2000); }
   };
 
   const handleShareTo = (platform: string) => {
@@ -84,7 +93,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
       case 'facebook': dest = `https://www.facebook.com/sharer/sharer.php?u=${url}`; break;
       case 'tiktok': handleCopyLink(); showToast('Link copied. Paste it in TikTok'); return;
     }
-    if (dest) window.open(dest, '_blank', 'noopener,noreferrer');
+    if (dest) { logShare(platform); window.open(dest, '_blank', 'noopener,noreferrer'); }
     onClose();
   };
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/AuthContext';
-import { initAnalytics, setUserId, trackEvent, trackPageView } from './track';
+import { initAnalytics, setUserId, trackEvent, trackOutbound, trackPageView, type OutboundContext } from './track';
 
 // Module-level — survives component remounts so login_completed fires exactly once
 // per user transition per JS bundle lifetime (not per component mount).
@@ -29,6 +29,22 @@ export default function AnalyticsProvider(): null {
     if (initRanRef.current) return;
     initRanRef.current = true;
     initAnalytics();
+  }, []);
+
+  // Links that leave the site, anywhere on it. Buttons that open a link in
+  // code report their own taps; this catches plain <a> links. The nearest
+  // element with data-wmv-event-* attributes says which event it was about.
+  useEffect(() => {
+    const onClick = (e: MouseEvent) => {
+      const a = (e.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
+      if (!a || a.dataset.track === 'off') return;
+      const href = a.getAttribute('href') || '';
+      const external = /^(tel|mailto):/i.test(href) || (/^https?:/i.test(a.href) && a.host !== window.location.host);
+      if (!external) return;
+      trackOutbound(/^(tel|mailto):/i.test(href) ? href : a.href, outboundContextFor(a));
+    };
+    document.addEventListener('click', onClick, { capture: true });
+    return () => document.removeEventListener('click', onClick, { capture: true });
   }, []);
 
   // page_view on route change. searchParams in deps so ?utm=... transitions count.
@@ -57,4 +73,19 @@ export default function AnalyticsProvider(): null {
   }, [user, loading]);
 
   return null;
+}
+
+/** Event fields from the nearest data-wmv-event-* attributes around a link. */
+function outboundContextFor(el: Element): OutboundContext {
+  const holder = el.closest('[data-wmv-event-id],[data-wmv-event-key],[data-wmv-surface]') as HTMLElement | null;
+  const d = holder?.dataset ?? {};
+  return {
+    event_id: d.wmvEventId,
+    event_key: d.wmvEventKey,
+    venue_id: d.wmvVenueId,
+    place_id: d.wmvPlaceId,
+    venue_name: d.wmvVenueName,
+    surface: d.wmvSurface,
+    control: (el as HTMLElement).dataset.wmvControl ?? 'link',
+  };
 }

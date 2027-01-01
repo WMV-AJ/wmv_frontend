@@ -43,9 +43,12 @@ import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/sa
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
 import { eventPath } from '@/lib/event-link';
+import { trackEvent, trackOutbound, type OutboundContext } from '@/lib/analytics/track';
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
 
 export interface EventRecord {
+  id?: number | string;
+  place_id?: string;
   venue_id: number;
   venue_name: string;
   venue_name_original: string;
@@ -174,6 +177,21 @@ export default function EventPageRedesign({
   // the server and the phone. They are filled in after the page has mounted.
   const [mounted, setMounted] = useState(false);
   useEffect(() => { setMounted(true); }, []);
+
+  // view_event once per event opened. Before this it only fired for a tap on
+  // the city home page, so visitors landing here from search or a shared link
+  // were never counted. `landed` says whether they arrived from outside.
+  const viewedId = event.event_id ?? event.id;
+  useEffect(() => {
+    if (viewedId == null) return;
+    let landed = true;
+    try { landed = !document.referrer || new URL(document.referrer).host !== window.location.host; } catch { /* keep true */ }
+    trackEvent('view_event', {
+      event_id: viewedId, venue_id: event.venue_id, place_id: event.place_id, event_date: event.event_date,
+      source: 'event_page', landed,
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [viewedId]);
   const [lightbox, setLightbox] = useState<{ url: string; isVideo: boolean } | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -251,34 +269,58 @@ export default function EventPageRedesign({
   const today = getCityDateString(city);
   const upcomingRelated = related.filter(r => !r.event_date || r.event_date.slice(0, 10) >= today);
 
+  // Every tap that leaves the page says which event it was about.
+  const trackCtx: OutboundContext = {
+    event_id: event.event_id ?? event.id, venue_id: event.venue_id, place_id: event.place_id,
+    venue_name: venueName, surface: 'event_page',
+  };
   const openInstagram = () => {
     const ig = event.venue_final_instagram;
     if (!ig) return;
-    window.open(ig.startsWith('http') ? ig : `https://instagram.com/${ig.replace('@', '')}`, '_blank');
+    const url = ig.startsWith('http') ? ig : `https://instagram.com/${ig.replace('@', '')}`;
+    trackOutbound(url, { ...trackCtx, control: 'instagram_icon' }, 'instagram');
+    window.open(url, '_blank');
   };
-  const openDirections = () => {
+  const openDirections = (control = 'directions_icon') => {
+    let url = '';
     if (event.venue_lat && event.venue_lng) {
       const q = encodeURIComponent(venueName);
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${event.venue_lat},${event.venue_lng}&query=${q}`, '_blank');
+      url = `https://www.google.com/maps/dir/?api=1&destination=${event.venue_lat},${event.venue_lng}&query=${q}`;
     } else if (event.venue_address) {
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.venue_address)}`, '_blank');
+      url = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(event.venue_address)}`;
     }
+    if (!url) return;
+    trackOutbound(url, { ...trackCtx, control }, 'maps');
+    window.open(url, '_blank');
   };
-  const call = () => { if (phoneHref) window.location.href = phoneHref; };
+  const call = (control = 'call_icon') => {
+    if (!phoneHref) return;
+    trackOutbound(phoneHref, { ...trackCtx, control }, 'phone');
+    window.location.href = phoneHref;
+  };
   const book = () => {
-    if (bookingUrl) window.open(bookingUrl, '_blank', 'noopener,noreferrer');
+    if (!bookingUrl) return;
+    trackOutbound(bookingUrl, { ...trackCtx, control: 'book_button' }, 'ticket');
+    window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
   const share = async () => {
     const url = typeof window !== 'undefined' ? window.location.href : '';
-    if (navigator.share) { try { await navigator.share({ title: event.event_name, url }); return; } catch { /* cancelled */ } }
-    try { await navigator.clipboard.writeText(url); } catch { /* ignore */ }
+    const base = { event_id: trackCtx.event_id, venue_id: trackCtx.venue_id, place_id: trackCtx.place_id, event_date: event.event_date, surface: 'event_page' };
+    if (navigator.share) {
+      try { await navigator.share({ title: event.event_name, url }); trackEvent('share_event', { ...base, method: 'native' }); return; }
+      catch (err) {
+        // AbortError: the visitor closed the share sheet.
+        if ((err as { name?: string })?.name === 'AbortError') { trackEvent('share_event', { ...base, method: 'native_cancelled' }); return; }
+      }
+    }
+    try { await navigator.clipboard.writeText(url); trackEvent('share_event', { ...base, method: 'copy_link' }); } catch { /* ignore */ }
   };
 
   const primary = hasBooking
     ? { label: 'Book', Icon: Ticket, onClick: book }
     : hasPhone
-      ? { label: 'Call venue', Icon: Phone, onClick: call }
-      : { label: 'Directions', Icon: Navigation, onClick: openDirections };
+      ? { label: 'Call venue', Icon: Phone, onClick: () => call('call_button') }
+      : { label: 'Directions', Icon: Navigation, onClick: () => openDirections('directions_button') };
 
   const iconOnlyDirections = hasBooking || hasPhone;   // hidden when Directions is primary
   const iconOnlyCall = hasPhone && hasBooking;         // hidden when Call is primary
@@ -348,6 +390,11 @@ export default function EventPageRedesign({
       <div className="fixed inset-0" style={{ background: T.bg }} />
 
       <main
+        data-wmv-surface="event_page"
+        data-wmv-event-id={viewedId ?? undefined}
+        data-wmv-venue-id={event.venue_id ?? undefined}
+        data-wmv-place-id={event.place_id ?? undefined}
+        data-wmv-venue-name={venueName}
         className="fixed inset-0 overflow-hidden font-inter antialiased"
         style={{ width: '100%', maxWidth: 430, margin: '0 auto', background: T.bg, color: T.ink }}
       >
@@ -705,7 +752,7 @@ export default function EventPageRedesign({
               </button>
             )}
             {iconOnlyCall && (
-              <button className={roundBtn} style={roundStyle} onClick={call} aria-label="Call">
+              <button className={roundBtn} style={roundStyle} onClick={() => call()} aria-label="Call">
                 <Phone className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
               </button>
             )}
@@ -713,7 +760,7 @@ export default function EventPageRedesign({
               <Share2 className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-ink)' }} />
             </button>
             {iconOnlyDirections && (
-              <button className={roundBtn} style={roundStyle} onClick={openDirections} aria-label="Directions">
+              <button className={roundBtn} style={roundStyle} onClick={() => openDirections()} aria-label="Directions">
                 <Navigation className="w-[18px] h-[18px]" style={{ color: 'var(--wmv-green)' }} />
               </button>
             )}

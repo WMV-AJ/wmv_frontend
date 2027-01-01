@@ -4,7 +4,8 @@ import MediaLightbox from '@/components/shared/MediaLightbox';
 import { useViewState } from '@/hooks/useViewState';
 import React, { useState, useRef, useEffect, useLayoutEffect } from 'react';
 import { useParams } from 'next/navigation';
-import { trackEvent } from '@/lib/analytics/track';
+import { trackEvent, trackOutbound } from '@/lib/analytics/track';
+import { eventKeyFromHref } from '@/lib/analytics/outbound-context';
 import { ShareModal } from '@/components/shared/ShareModal';
 import { shortenLocation } from '@/lib/format-location';
 import { formatDateLabel } from '@/lib/time-utils';
@@ -200,6 +201,10 @@ const EventCard: React.FC<EventCardProps> = ({
     setIsDetailsExpanded(!isDetailsExpanded);
   };
 
+  // Taps that leave the site, with the event they were about.
+  const out = (url: string, type: 'ticket' | 'instagram' | 'maps' | 'phone', control: string) =>
+    trackOutbound(url, { event_id: event.id, venue_name: venue.venue_name, surface: 'cards', control }, type);
+
   const handleInstagramClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (venue.venue_instagram) {
@@ -211,9 +216,9 @@ const EventCard: React.FC<EventCardProps> = ({
         source: 'stacked_card',
       });
       if (venue.venue_instagram.startsWith('http')) {
-        window.open(venue.venue_instagram, '_blank');
+        out(venue.venue_instagram, 'instagram', 'instagram_icon'); window.open(venue.venue_instagram, '_blank');
       } else {
-        window.open(`https://instagram.com/${handle}`, '_blank');
+        { const u = `https://instagram.com/${handle}`; out(u, 'instagram', 'instagram_icon'); window.open(u, '_blank'); }
       }
     }
   };
@@ -221,7 +226,7 @@ const EventCard: React.FC<EventCardProps> = ({
   const handleCallClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (venue.venue_phone) {
-      window.location.href = `tel:${venue.venue_phone}`;
+      out(`tel:${venue.venue_phone}`, 'phone', 'call_icon'); window.location.href = `tel:${venue.venue_phone}`;
     }
   };
 
@@ -238,10 +243,10 @@ const EventCard: React.FC<EventCardProps> = ({
       const url = venueName
         ? `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}&query=${venueName}`
         : `https://www.google.com/maps/dir/?api=1&destination=${lat},${lng}`;
-      window.open(url, '_blank');
+      out(url, 'maps', 'directions_icon'); window.open(url, '_blank');
     } else if (venue.venue_address) {
       const address = encodeURIComponent(venue.venue_address);
-      window.open(`https://www.google.com/maps/dir/?api=1&destination=${address}`, '_blank');
+      { const u = `https://www.google.com/maps/dir/?api=1&destination=${address}`; out(u, 'maps', 'directions_icon'); window.open(u, '_blank'); }
     }
   };
 
@@ -252,6 +257,7 @@ const EventCard: React.FC<EventCardProps> = ({
   const handleBookClick = (e: React.MouseEvent) => {
     e.stopPropagation();
     if (!bookingUrl) return;
+    out(bookingUrl, 'ticket', 'book_button');
     window.open(bookingUrl, '_blank', 'noopener,noreferrer');
   };
 
