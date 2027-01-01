@@ -118,7 +118,10 @@ export function buildEventSchema(event: any, city: SchemaCity, canonicalPath: st
     '@type': 'Event',
     name,
     startDate,
-    eventStatus: 'https://schema.org/EventScheduled',
+    // A listing the venue marked as called off ("BAZAR – Cancelled").
+    eventStatus: /\b(cancelled|canceled|called off)\b/i.test(name)
+      ? 'https://schema.org/EventCancelled'
+      : 'https://schema.org/EventScheduled',
     eventAttendanceMode: 'https://schema.org/OfflineEventAttendanceMode',
     url,
   };
@@ -141,6 +144,8 @@ export function buildEventSchema(event: any, city: SchemaCity, canonicalPath: st
         '@type': 'PostalAddress',
         streetAddress: event.venue_address || undefined,
         addressLocality: city.displayName,
+        // The neighbourhood ("Bandra West"), which the street address often leaves out.
+        addressRegion: typeof event.venue_area === 'string' && event.venue_area.trim() ? event.venue_area.trim() : undefined,
         addressCountry: countryCode(city.country),
       },
       ...(event.venue_lat && event.venue_lng
@@ -164,6 +169,11 @@ export function buildEventSchema(event: any, city: SchemaCity, canonicalPath: st
       availability: 'https://schema.org/InStock',
       url: link ?? url,
     };
+  }
+
+  // Only when the venue said entry is free, with no condition attached.
+  if (typeof event.ticket_price === 'string' && /^\s*free(\s+entry)?\s*$/i.test(event.ticket_price)) {
+    schema.isAccessibleForFree = true;
   }
 
   if (event.artist && typeof event.artist === 'string') {

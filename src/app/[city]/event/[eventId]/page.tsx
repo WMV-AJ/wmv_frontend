@@ -8,6 +8,7 @@ import JsonLd from '@/components/seo/JsonLd';
 import { findEvent, getCityDisplayName, getCityServerConfig, getEventById } from '@/lib/server-data';
 import { eventPath, hasEventDatePassed, isEventKey, isEventNumber } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
+import { formatDay } from '@/lib/seo-events';
 
 interface Props {
   params: Promise<{ city: string; eventId: string }>;
@@ -15,9 +16,10 @@ interface Props {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { city, eventId } = await params;
-  const [event, cityName] = await Promise.all([
+  const [event, cityName, cfg] = await Promise.all([
     getEventById(city, eventId),
     getCityDisplayName(city),
+    getCityServerConfig(city),
   ]);
 
   if (!event) {
@@ -39,15 +41,19 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     typeof event.event_time === 'string' && !/^\d{1,2}\/\d{1,2}\/\d{2,4}$/.test(event.event_time.trim())
       ? event.event_time
       : null;
-  const description = [
-    event.event_date,
-    timePart,
-    event.venue_area,
-    event.music_genre,
-  ]
-    .filter(Boolean)
-    .join(' · ')
-    .slice(0, 155) || `${eventName} in ${cityName}.`;
+  // "{Event} at {Venue}, {Area}, {City} on Sat 3 Jan: 8:00 PM, INR 499. From the venue's Instagram."
+  const date = typeof event.event_date === 'string' ? event.event_date.slice(0, 10) : '';
+  const where = [event.venue_name, event.venue_area, cityName].filter(Boolean).join(', ');
+  const when = /^\d{4}-\d{2}-\d{2}$/.test(date) ? ` on ${formatDay(date)}` : '';
+  const price = typeof event.ticket_price === 'string' || typeof event.ticket_price === 'number'
+    ? String(event.ticket_price).trim() : '';
+  // A bare number gets the city's currency, as the page shows it ("AED 70").
+  const shownPrice = !price || price === '0' || /^(none|null)$/i.test(price) ? null
+    : /^\d[\d,.]*(\s*onwards|\+)?$/i.test(price) ? `${cfg.currency} ${price}` : price;
+  const facts = [timePart, shownPrice].filter(Boolean).join(', ');
+  const source = String(event.source_type || '').startsWith('website_') ? 'From a public ticket listing.' : "From the venue's own post.";
+  const description = `${event.event_name || eventName}${where ? ` at ${where}` : ''}${when}${facts ? `: ${facts}` : ''}. ${source}`
+    .replace(/\s+/g, ' ').slice(0, 200);
 
   const media = Array.isArray(event.media_urls) ? event.media_urls[0] : event.media_url_1;
   const ogImage = typeof media === 'string' && /\.(jpe?g|png|webp)$/i.test(media) ? media : '/og-image-v2.png';
