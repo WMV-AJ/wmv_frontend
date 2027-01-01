@@ -7,7 +7,7 @@ import AreaListClient from './AreaListClient';
 import JsonLd from '@/components/seo/JsonLd';
 import ServerEventList from '@/components/seo/ServerEventList';
 import LeadIn from '@/components/seo/LeadIn';
-import { humanizeSlug, slugifyArea, displayArea } from '@/lib/areas';
+import { humanizeSlug, slugifyArea, rowAreaLabel, townForSlug } from '@/lib/areas';
 import { getCityEvents, getCityServerConfig, type CityServerConfig } from '@/lib/server-data';
 import { buildItemListSchema } from '@/lib/seo-schema';
 import { citySearchName, cityToday, describeSources, formatLongDate, nextWeek, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, type SeoEvent } from '@/lib/seo-events';
@@ -21,6 +21,8 @@ interface AreaEvents {
   today: string;
   /** The area's real label from the data ("JBR"), or a title-cased slug when nothing matches. */
   areaName: string;
+  /** A Delhi NCR town page (/delhi/area/noida) filled from venue_town. */
+  isTownPage: boolean;
   events: SeoEvent[];
   /** Every upcoming event in the city, for the lead-in counts. */
   allUpcoming: SeoEvent[];
@@ -33,21 +35,33 @@ async function loadAreaEvents(city: string, areaSlug: string): Promise<AreaEvent
   const [cfg, raw] = await Promise.all([getCityServerConfig(city), getCityEvents(city)]);
   const today = cityToday(cfg);
   const all = toSeoEvents(raw, cfg);
-  const inArea = all.filter((e) => e.area && slugifyArea(e.area) === areaSlug);
+  // /delhi/area/noida: every row the backend placed in that town. Rows with
+  // no town (all of them before the backfill) never match, so the page is a
+  // 404 until the field exists, as today.
+  const town = townForSlug(areaSlug);
+  const inTown = town ? all.filter((e) => e.town === town) : [];
+  const inArea = inTown.length > 0 ? inTown : all.filter((e) => e.area && slugifyArea(e.area) === areaSlug);
   return {
     allUpcoming: upcoming(all, today),
     cfg,
     today,
-    areaName: inArea[0]?.area ?? humanizeSlug(areaSlug),
+    areaName: inTown.length > 0 && town ? town : inArea[0]?.area ?? humanizeSlug(areaSlug),
+    isTownPage: inTown.length > 0,
     events: upcoming(inArea, today),
     exists: inArea.length > 0,
     sources: describeSources(raw),
   };
 }
 
-/** "Bandra West, Mumbai"; Noida and Gurgaon are searched by the town name alone. */
+/** "Bandra West, Mumbai"; the Delhi NCR towns are searched by the town name alone. */
 function placeName(areaName: string, cityName: string): string {
-  return /^(noida|gurgaon|gurugram)$/i.test(areaName.trim()) ? areaName : `${areaName}, ${cityName}`;
+  return /^(noida|gurgaon|gurugram|ghaziabad|faridabad)$/i.test(areaName.trim()) || endsWithTown(areaName)
+    ? areaName : `${areaName}, ${cityName}`;
+}
+
+/** "Sector 43, Gurugram": the label already names its town (set from venue_town). */
+function endsWithTown(areaName: string): boolean {
+  return /,\s*(noida|gurugram|ghaziabad|faridabad)$/i.test(areaName.trim());
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -73,27 +87,39 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function AreaListPage({ params }: Props) {
   const { city, areaSlug } = await params;
-  const { cfg, today, areaName, events, allUpcoming, exists, sources } = await loadAreaEvents(city, areaSlug);
+  const { cfg, today, areaName, events, allUpcoming, exists, sources, isTownPage } = await loadAreaEvents(city, areaSlug);
+  // /delhi/area/gurgaon → /delhi/area/gurugram, once rows carry the town.
+  if (isTownPage && slugifyArea(areaName) !== areaSlug) permanentRedirect(`/${city}/area/${slugifyArea(areaName)}`);
   if (!exists) {
     // An address made from the area's old raw name ("nakhlat-jumeira") moves
     // to the cleaned name's page; anything else is a real 404 (it used to
     // render "Things to do in Anything, Dubai" with a 200).
     const raw = await getCityEvents(city);
-    const old = raw.find((row) => typeof row?.venue_area === 'string' && slugifyArea(row.venue_area) === areaSlug);
-    const target = old ? slugifyArea(displayArea(old.venue_area)) : '';
-    if (target && target !== areaSlug) permanentRedirect(`/${city}/area/${target}`);
+    // Only when every such row now has the same name: "sector-43" in Delhi
+    // is two places once towns are known (Noida and Gurugram), so it is a 404
+    // rather than a guess.
+    const targets = new Set(
+      raw.filter((row) => typeof row?.venue_area === 'string' && slugifyArea(row.venue_area) === areaSlug)
+        .map((row) => slugifyArea(rowAreaLabel(row)))
+        .filter(Boolean),
+    );
+    const [target] = targets;
+    if (targets.size === 1 && target !== areaSlug) permanentRedirect(`/${city}/area/${target}`);
     notFound();
   }
   const itemList = buildItemListSchema(events.map((e) => e.raw), city, `Things to do in ${areaName}`);
   // {count} is filled in by the client so the sentence and the header agree.
-  const answerWithCount = `Where's My Vibe lists {count} things to do in ${areaName}, ${cfg.displayName} from today onward, read from ${sources} and updated on ${formatLongDate(today)}.`;
-  const answerEmpty = `Where's My Vibe has nothing listed in ${areaName}, ${cfg.displayName} right now. The list is rebuilt every day from ${sources}.`;
+  // A town ("Noida") or a label with its town ("Sector 43, Gurugram") stands
+  // alone; every other area reads as before ("Hauz Khas, Delhi").
+  const answerPlace = isTownPage || endsWithTown(areaName) ? areaName : `${areaName}, ${cfg.displayName}`;
+  const answerWithCount = `Where's My Vibe lists {count} things to do in ${answerPlace} from today onward, read from ${sources} and updated on ${formatLongDate(today)}.`;
+  const answerEmpty = `Where's My Vibe has nothing listed in ${answerPlace} right now. The list is rebuilt every day from ${sources}.`;
 
   return (
     <>
       {itemList && <JsonLd data={itemList} />}
       <AreaListClient
-        heading={`Things to do in ${areaName}, ${cfg.displayName}`}
+        heading={`Things to do in ${answerPlace}`}
         answerWithCount={answerWithCount}
         answerEmpty={answerEmpty}
         serverCount={events.length}

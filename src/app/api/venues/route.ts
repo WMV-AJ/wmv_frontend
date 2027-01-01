@@ -7,7 +7,7 @@ import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { cleanEventCategories } from '@/lib/clean-categories';
 import { usableMedia } from '@/lib/media-url';
-import { displayArea } from '@/lib/areas';
+import { rowAreaLabel, townOf } from '@/lib/areas';
 import { isPlausibleEventDate } from '@/lib/event-date';
 import { isMisplacedForeignEvent } from '@/lib/price';
 
@@ -188,7 +188,9 @@ async function buildVenues(city: string | null): Promise<Record<string, unknown>
       return {
       venue_id: record.venue_id,
       name: record.venue_name || record.venue_name_original, // Use venue_name (matches events-bulk API), fallback to venue_name_original
-      area: displayArea(record.venue_area),
+      area: rowAreaLabel(record),
+      // Delhi NCR town (Noida, Gurugram …) when the backend set one; the town area pages filter on it.
+      town: townOf(record),
       address: record.venue_address,
       country: record.venue_country || 'UAE',
       lat: record.venue_lat,

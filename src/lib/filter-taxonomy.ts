@@ -64,6 +64,11 @@ export function dealLabelsOf(deals: unknown): string[] {
  */
 export function localityOf(rawArea: string): string {
   const parts = String(rawArea).split(',').map((p) => p.trim()).filter(Boolean);
+  // "Sector 43, Gurugram": the Delhi NCR town was added to tell two places
+  // apart (areaLabel), so it stays with the sector, not in place of it.
+  if (parts.length >= 2 && /^(noida|gurugram|ghaziabad|faridabad)$/i.test(parts[parts.length - 1])) {
+    return parts.slice(-2).join(', ');
+  }
   return parts.length ? parts[parts.length - 1] : String(rawArea).trim();
 }
 

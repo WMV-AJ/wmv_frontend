@@ -2,7 +2,7 @@
 // search-facing pages render as HTML (vibe, area, tonight, weekend, free).
 // One place decides which records are good enough to show a crawler.
 import type { CityServerConfig } from '@/lib/server-data';
-import { displayArea } from '@/lib/areas';
+import { rowAreaLabel, townOf, type NcrTown } from '@/lib/areas';
 import { isPlausibleEventDate } from '@/lib/event-date';
 import { isMisplacedForeignEvent, isZeroDollarPrice } from '@/lib/price';
 
@@ -31,6 +31,8 @@ export interface SeoEvent {
    * never called "free entry" and never counted as free.
    */
   freeOnTicketSite: boolean;
+  /** Delhi NCR town from the backend (null when absent). */
+  town: NcrTown | null;
   raw: any;
 }
 
@@ -114,7 +116,8 @@ export function toSeoEvents(events: any[], cfg: CityServerConfig): SeoEvent[] {
       id: String(id),
       name,
       venue,
-      area: displayArea(cleanText(raw.venue_area)) || null,
+      area: rowAreaLabel({ venue_area: cleanText(raw.venue_area), venue_town: raw.venue_town }) || null,
+      town: townOf(raw),
       date,
       time: cleanTime(raw.event_time),
       ...describePrice(raw, cfg.currency),

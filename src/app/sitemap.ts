@@ -73,6 +73,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const areaSlug = slugifyArea(event.area);
       if (areaSlug) perArea.set(areaSlug, (perArea.get(areaSlug) ?? 0) + 1);
     }
+    // Delhi NCR towns (Noida, Gurugram …), once the backend sets venue_town.
+    for (const event of nextWeek(events, today)) {
+      if (!event.town || event.town === 'Delhi') continue;
+      const townSlug = slugifyArea(event.town);
+      if (event.area && slugifyArea(event.area) === townSlug) continue; // already counted as an area
+      perArea.set(townSlug, (perArea.get(townSlug) ?? 0) + 1);
+    }
     for (const [areaSlug, count] of perArea) {
       entries.push(...listEntry(`${BASE}/${slug}/area/${areaSlug}`, count, now, 0.7));
     }

@@ -1,4 +1,4 @@
-import { displayArea } from '@/lib/areas';
+import { rowAreaLabel } from '@/lib/areas';
 import { cleanEventMedia } from '@/lib/media-url';
 
 /**
@@ -10,6 +10,6 @@ export function cleanEventRecord<T>(record: T): T {
   const cleaned = cleanEventMedia(record);
   if (!cleaned || typeof cleaned !== 'object') return cleaned;
   const out = cleaned as Record<string, unknown>;
-  if (typeof out.venue_area === 'string') out.venue_area = displayArea(out.venue_area);
+  if (typeof out.venue_area === 'string') out.venue_area = rowAreaLabel(out);
   return cleaned;
 }

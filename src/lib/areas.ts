@@ -64,3 +64,43 @@ export function displayArea(raw: string | null | undefined): string {
     .replace(/\bJumeira\b/g, 'Jumeirah')
     .replace(/\bTrade Center\b/gi, 'Trade Centre');
 }
+
+/**
+ * Delhi NCR towns from the backend's venue_town field (absent or null on rows
+ * it has not classified, and everywhere before the backfill). "Delhi" itself
+ * is never appended: it is the city.
+ */
+const NCR_TOWNS = ['Noida', 'Gurugram', 'Ghaziabad', 'Faridabad', 'Delhi'] as const;
+export type NcrTown = (typeof NCR_TOWNS)[number];
+
+/** The row's town when the backend set a known one, else null. */
+export function townOf(row: { venue_town?: unknown } | null | undefined): NcrTown | null {
+  const value = typeof row?.venue_town === 'string' ? row.venue_town.trim() : '';
+  return (NCR_TOWNS as readonly string[]).includes(value) ? (value as NcrTown) : null;
+}
+
+/**
+ * The area name to show: displayArea, plus ", {town}" when the row has a town
+ * other than Delhi that the name does not already contain. "Sector 43" is in
+ * both Noida and Gurugram; "Sector 43, Gurugram" is one place. Without a town
+ * this is exactly displayArea, so nothing changes before the backfill.
+ */
+export function areaLabel(rawArea: string | null | undefined, town: NcrTown | null): string {
+  const area = displayArea(rawArea);
+  if (!town || town === 'Delhi') return area;
+  if (!area) return town;
+  const aliases = town === 'Gurugram' ? /\b(gurugram|gurgaon)\b/i : new RegExp(`\\b${town}\\b`, 'i');
+  return aliases.test(area) ? area : `${area}, ${town}`;
+}
+
+/** The label for an event row (raw backend record). */
+export function rowAreaLabel(row: { venue_area?: unknown; venue_town?: unknown } | null | undefined): string {
+  return areaLabel(typeof row?.venue_area === 'string' ? row.venue_area : null, townOf(row));
+}
+
+/** A town that has its own area page (/delhi/area/noida); "Delhi" is the city page. */
+export function townForSlug(slug: string): NcrTown | null {
+  if (slug === 'gurgaon') return 'Gurugram';
+  const town = NCR_TOWNS.find((t) => t !== 'Delhi' && slugifyArea(t) === slug);
+  return town ?? null;
+}

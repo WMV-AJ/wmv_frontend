@@ -9,7 +9,7 @@ import { transformVenueDataToStackedCards } from '@/lib/stacked-card-adapter';
 import { getCityConfig } from '@/config/cities.config';
 import { trackEvent } from '@/lib/analytics/track';
 import { isUpcomingInCity } from '@/lib/city-date';
-import { findAreaBySlug, humanizeSlug } from '@/lib/areas';
+import { findAreaBySlug, humanizeSlug, townForSlug } from '@/lib/areas';
 import StackedCardsListPage, { ListPageHeader } from '@/components/cards/StackedCardsListPage';
 import { displayFont, bodyFont } from '@/lib/theme/tokens';
 import { SeoIntro } from '@/components/seo/ServerEventList';
@@ -51,9 +51,16 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
   const { allVenues, isLoading } = useClientSideVenues(EMPTY_FILTERS);
 
   // Resolve the real area label from the slug (areas are dynamic data strings).
+  // A Delhi NCR town page (/delhi/area/noida) lists every venue the backend
+  // put in that town; it only applies once rows carry the town.
+  const town = townForSlug(areaSlug);
+  const hasTown = useMemo(
+    () => !!town && allVenues.some((v: any) => v.town === town),
+    [allVenues, town],
+  );
   const areaName = useMemo(
-    () => findAreaBySlug(allVenues as Array<{ area?: string | null }>, areaSlug),
-    [allVenues, areaSlug],
+    () => (hasTown ? town ?? undefined : findAreaBySlug(allVenues as Array<{ area?: string | null }>, areaSlug)),
+    [allVenues, areaSlug, hasTown, town],
   );
 
   // All upcoming events in this area → deduped stacked cards.
@@ -62,7 +69,7 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
     const matched = allVenues.filter((v: any) => {
       // City-anchored upcoming check (see isUpcomingInCity).
       if (!isUpcomingInCity(v.event_date, city)) return false;
-      return v.area === areaName;
+      return hasTown ? v.town === town : v.area === areaName;
     });
 
     const allCards = transformVenueDataToStackedCards(matched as any, city);
@@ -73,7 +80,7 @@ export default function AreaListingPage({ heading, answerWithCount, answerEmpty,
       }
     });
     return sortCardsByDate(Array.from(eventMap.values()));
-  }, [allVenues, areaName]);
+  }, [allVenues, areaName, hasTown, town]);
 
   const shownCount = isLoading ? serverCount : cards.length;
   const intro = heading ? (

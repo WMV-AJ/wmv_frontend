@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { DEAL_TYPE_LABELS, collapseAreas } from '@/lib/filter-taxonomy';
-import { displayArea } from '@/lib/areas';
+import { rowAreaLabel } from '@/lib/areas';
 
 interface FilterRecord {
   venue_area?: string;
@@ -79,7 +79,7 @@ async function buildFilterOptions(city: string | null): Promise<Record<string, u
       const payload = await upstream.json();
       const raw: any[] = Array.isArray(payload?.data) ? payload.data : [];
       data = raw.map((r: any) => ({
-        venue_area: displayArea(r.venue_area),
+        venue_area: rowAreaLabel(r),
         event_vibe: r.event_vibe,
         event_date: r.event_date,
         event_time: r.event_time,
