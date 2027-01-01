@@ -5,7 +5,8 @@ import type { Metadata } from 'next';
 import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import EventPageClient from './EventPageClient';
 import JsonLd from '@/components/seo/JsonLd';
-import { findEvent, getCityDisplayName, getCityServerConfig, getEventById } from '@/lib/server-data';
+import { findEvent, getCityDisplayName, getCityEvents, getCityServerConfig, getEventById } from '@/lib/server-data';
+import { pickMoreEvents } from '@/lib/more-events';
 import { eventPath, hasEventDatePassed, isEventKey, isEventNumber } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
 import { formatDay } from '@/lib/seo-events';
@@ -89,9 +90,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function EventPage({ params }: Props) {
   const { city, eventId } = await params;
   if (!isEventKey(eventId)) notFound();
-  const [found, cityConfig] = await Promise.all([
+  const [found, cityConfig, cityEvents] = await Promise.all([
     findEvent(city, eventId),
     getCityServerConfig(city),
+    getCityEvents(city),
   ]);
   if (found.status === 'unknown') notFound();
   // A link to an event that is no longer listed goes to the city's map
@@ -111,11 +113,13 @@ export default async function EventPage({ params }: Props) {
   const canonical = eventPath(city, event);
   if (canonical && canonical !== `/${city}/event/${eventId}`) permanentRedirect(canonical);
   const schema = buildEventSchema(event, cityConfig, canonical ?? `/${city}/event/${eventId}`);
+  // Where to go next: other events tonight or this weekend, in the HTML.
+  const more = pickMoreEvents(event, cityEvents, cityConfig, city);
 
   return (
     <>
       {schema && <JsonLd data={schema} />}
-      <EventPageClient initialEvent={event} />
+      <EventPageClient initialEvent={event} more={more} />
     </>
   );
 }
