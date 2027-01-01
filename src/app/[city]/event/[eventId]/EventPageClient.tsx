@@ -157,9 +157,11 @@ interface EventDetailPageProps {
   initialEvent?: EventRecord | null;
   /** Other events tonight or this weekend, picked on the server. */
   more?: MoreEvents | null;
+  /** Proposal only: where the more-events block sits (?more=top). */
+  morePosition?: 'top' | 'bottom';
 }
 
-export default function EventDetailPage({ initialEvent = null, more = null }: EventDetailPageProps) {
+export default function EventDetailPage({ initialEvent = null, more = null, morePosition = 'bottom' }: EventDetailPageProps) {
   const params = useParams();
   const router = useRouter();
   const eventId = params.eventId as string;
@@ -449,5 +451,5 @@ export default function EventDetailPage({ initialEvent = null, more = null }: Ev
   }
 
   // ===== Redesigned render (see EventPageRedesign.tsx / design handoff) =====
-  return <EventPageRedesign event={event} related={related} more={more} />;
+  return <EventPageRedesign event={event} related={related} more={more} morePosition={morePosition} />;
 }

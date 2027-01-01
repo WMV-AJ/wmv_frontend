@@ -12,6 +12,7 @@ import { buildEventSchema } from '@/lib/seo-schema';
 
 interface Props {
   params: Promise<{ city: string; eventId: string }>;
+  searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -62,8 +63,10 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function EventPage({ params }: Props) {
+export default async function EventPage({ params, searchParams }: Props) {
   const { city, eventId } = await params;
+  // Proposal only: ?more=top shows the more-events block right after the essentials.
+  const morePosition = (await searchParams)?.more === 'top' ? 'top' : 'bottom';
   if (!isEventKey(eventId)) notFound();
   const [found, cityConfig, cityEvents] = await Promise.all([
     findEvent(city, eventId),
@@ -92,7 +95,7 @@ export default async function EventPage({ params }: Props) {
   return (
     <>
       {schema && <JsonLd data={schema} />}
-      <EventPageClient initialEvent={event} more={more} />
+      <EventPageClient initialEvent={event} more={more} morePosition={morePosition} />
     </>
   );
 }
