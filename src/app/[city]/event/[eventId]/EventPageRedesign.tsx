@@ -17,7 +17,7 @@
 //   • a gold button that falls back Book → Call venue → Directions
 // ─────────────────────────────────────────────────────────────────────────────
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
   ArrowLeft, Bookmark, Building2, Calendar, DollarSign, FileText,
@@ -165,8 +165,8 @@ function agoLabel(iso?: string | null): string {
 // ── Screen ───────────────────────────────────────────────────────────────────
 
 export default function EventPageRedesign({
-  event, related = [], more = null,
-}: { event: EventRecord; related?: RelatedEvent[]; more?: MoreEvents | null }) {
+  event, related = [], more = null, morePosition = 'bottom',
+}: { event: EventRecord; related?: RelatedEvent[]; more?: MoreEvents | null; morePosition?: 'top' | 'bottom' }) {
   const router = useRouter();
   const params = useParams();
   const city = (params?.city as string) || 'dubai';
@@ -191,6 +191,23 @@ export default function EventPageRedesign({
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [viewedId]);
+
+  // The consent banner sits just above the action bar here instead of over
+  // it, so Book (or Call venue) can be tapped before the visitor answers.
+  // globals.css reads these two values; they are removed on leaving.
+  const barRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const root = document.documentElement;
+    const set = () => root.style.setProperty('--wmv-consent-offset', `${barRef.current?.offsetHeight ?? 0}px`);
+    set();
+    root.dataset.consentDock = 'actionbar';
+    window.addEventListener('resize', set);
+    return () => {
+      window.removeEventListener('resize', set);
+      delete root.dataset.consentDock;
+      root.style.removeProperty('--wmv-consent-offset');
+    };
+  }, []);
   const [lightbox, setLightbox] = useState<{ url: string; isVideo: boolean } | null>(null);
   const [detailsOpen, setDetailsOpen] = useState(false);
 
@@ -430,7 +447,13 @@ export default function EventPageRedesign({
                   height={1075}
                   priority
                   videoAutoPlay
-                  style={{ width: '100%', height: 'auto', display: 'block', objectFit: 'contain' }}
+                  style={{
+                    width: 'auto', maxWidth: '100%', height: 'auto', display: 'block', margin: '0 auto', objectFit: 'contain',
+                    // Short screens: keep the poster uncropped but small enough
+                    // that the name, date, time and venue show on the first
+                    // screen with the consent banner open. Tap opens it full.
+                    maxHeight: 'max(44svh, calc(100svh - 380px))',
+                  }}
                 />
               </div>
 
@@ -527,7 +550,15 @@ export default function EventPageRedesign({
                     {dayPart && <span className={H4_LABEL} style={{ color: accent.text }}>{dayPart}</span>}
                     <span className="font-inter font-[550] text-[14px] leading-tight mt-0.5 text-pale">{datePart}</span>
                   </div>
+                  {timeLabel && (
+                    <div className="flex items-center pl-3 text-[14px] font-inter font-[550] text-pale">{timeLabel}</div>
+                  )}
                 </div>
+              )}
+
+              {/* Variant: where to go next, right after the essentials. */}
+              {more && morePosition === 'top' && (
+                <div className="mb-4"><MoreEventsBlock more={more} city={city} fallbackAccent={accent.text} /></div>
               )}
 
               {/* Both pictures side by side, as on the card, when there are two. */}
@@ -687,7 +718,7 @@ export default function EventPageRedesign({
               {/* ── MORE TONIGHT / THIS WEEKEND — where to go next ─────────────
                   Picked on the server (src/lib/more-events.ts), so the links
                   are in the HTML: same area first, then the same kind of night. */}
-              {more && <MoreEventsBlock more={more} city={city} fallbackAccent={accent.text} />}
+              {more && morePosition === 'bottom' && <MoreEventsBlock more={more} city={city} fallbackAccent={accent.text} />}
 
               {/* ── YOU MAY ALSO LIKE ──────────────────────────────────────── */}
               {alsoLike.length > 0 && (
@@ -705,6 +736,7 @@ export default function EventPageRedesign({
             button falls back Book → Call venue → Directions; whichever is
             primary is removed from the circle row so nothing doubles up. */}
         <div
+          ref={barRef}
           className="flex items-center justify-between gap-2"
           style={{
             position: 'absolute', left: 0, right: 0, bottom: 0, zIndex: 20,

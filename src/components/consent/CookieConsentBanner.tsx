@@ -47,7 +47,7 @@ export default function CookieConsentBanner() {
     <div
       role="dialog"
       aria-label="Cookie consent"
-      className="fixed bottom-3 left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-[70] rounded-2xl px-4 py-3 md:px-5 md:py-4"
+      className="wmv-consent fixed bottom-3 left-3 right-3 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-[70] rounded-2xl px-4 py-3 md:px-5 md:py-4"
       style={{
         background: 'var(--wmv-chrome)',
         backdropFilter: 'blur(20px)',
@@ -58,15 +58,17 @@ export default function CookieConsentBanner() {
       }}
     >
       <div className="flex items-start gap-3">
-        <div className="flex-shrink-0 mt-0.5">
+        <div className="wmv-consent-icon flex-shrink-0 mt-0.5">
           <Cookie className="w-5 h-5 text-amber-300" />
         </div>
         <div className="flex-1 min-w-0">
-          <p className="text-sm font-semibold mb-0.5">Can we remember this browser?</p>
-          <p className="text-xs leading-snug" style={{ color: 'var(--wmv-ink-muted)' }}>
-            Accepting saves a random ID so we can recognise return visits. No advertising.
-          </p>
-          <div className="mt-2 flex items-center gap-2">
+          <div className="wmv-consent-text">
+            <p className="wmv-consent-title text-sm font-semibold mb-0.5">Can we remember this browser?</p>
+            <p className="wmv-consent-body text-xs leading-snug" style={{ color: 'var(--wmv-ink-muted)' }}>
+              Accepting saves a random ID so we can recognise return visits. No advertising.
+            </p>
+          </div>
+          <div className="wmv-consent-actions mt-2 flex items-center gap-2">
             <button
               onClick={handleReject}
               className="text-xs font-semibold px-3 py-2 rounded-lg transition-colors"
