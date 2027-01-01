@@ -5,6 +5,7 @@
 import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
 import { eventsFor, SIBLING_LABEL, type AnswerKind } from '@/components/seo/AnswerPage';
+import { postsForCity } from '@/content/blog';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
 import { formatLongDate, onDates, weekendDates, type SeoEvent, describeSources } from '@/lib/seo-events';
@@ -38,6 +39,7 @@ export default function CitySummary({ cfg, today, events }: Props) {
     ...(liveVibe && events.some((e) => matchesVibe(e.raw, liveVibe))
       ? [{ href: `/${city}/vibe/live`, label: `Live music in ${browseName}` }] : []),
   ];
+  const guides = postsForCity(city);
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: events.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
@@ -75,6 +77,12 @@ export default function CitySummary({ cfg, today, events }: Props) {
             ))}
           </ul>
         </>
+      )}
+      {guides.length > 0 && (
+        // One line, so the city page looks as before apart from this link.
+        <p style={{ margin: '12px 0 0' }}>
+          <Link href="/blog" style={linkStyle}>Guides for {cfg.displayName} ({guides.length})</Link>
+        </p>
       )}
     </section>
   );

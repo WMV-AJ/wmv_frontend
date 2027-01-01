@@ -34,6 +34,7 @@ const PASSTHROUGH = new Set([
   'list-your-venue',
   'about',
   'compare',
+  'blog',
   'privacy',
   'data-deletion',
   'terms',

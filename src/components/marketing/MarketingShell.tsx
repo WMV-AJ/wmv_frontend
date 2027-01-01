@@ -130,6 +130,9 @@ function MarketingFooter() {
         ))}
       </div>
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+        <Link href="/blog" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
+          Guides
+        </Link>
         <Link href="/about" style={{ color: T.inkFaint, fontSize: 12, textDecoration: 'none' }}>
           About
         </Link>
