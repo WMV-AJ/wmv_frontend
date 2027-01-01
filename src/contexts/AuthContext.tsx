@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { storageGet, storageRemove, storageSet } from '@/lib/safe-storage';
 
 /**
  * Backend-driven auth (no Supabase).
@@ -70,13 +71,13 @@ const BACKEND_URL = (process.env.NEXT_PUBLIC_BACKEND_URL || '').replace(/\/$/, '
 
 export function getAuthToken(): string | null {
   if (typeof window === 'undefined') return null;
-  return window.localStorage.getItem(TOKEN_KEY);
+  return storageGet('local', TOKEN_KEY);
 }
 
 export function setAuthToken(token: string | null): void {
   if (typeof window === 'undefined') return;
-  if (token) window.localStorage.setItem(TOKEN_KEY, token);
-  else window.localStorage.removeItem(TOKEN_KEY);
+  if (token) storageSet('local', TOKEN_KEY, token);
+  else storageRemove('local', TOKEN_KEY);
 }
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {

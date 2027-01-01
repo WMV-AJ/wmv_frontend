@@ -80,6 +80,11 @@ export const metadata: Metadata = {
     statusBarStyle: "black-translucent",
     title: "Where's My Vibe",
   },
+  // iPhone Safari turns phone numbers, addresses and dates in the text into
+  // links before React hydrates, so the page no longer matches the server's
+  // HTML (React error #418 on event pages, mostly Mobile Safari). Phone
+  // numbers we show are already real tel: links.
+  formatDetection: { telephone: false, address: false, email: false, date: false },
   keywords: ["events", "nightlife", "venues", "clubs", "restaurants", "entertainment", "Dubai", "Bangalore", "Where's My Vibe"],
   authors: [{ name: "Where's My Vibe Team" }],
   creator: "Where's My Vibe",
