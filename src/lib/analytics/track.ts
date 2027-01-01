@@ -21,6 +21,7 @@ import type {
   TrackPayload,
 } from './types';
 import { ALL_CITIES } from '@/config/cities.config';
+import { storageGet, storageSet } from '@/lib/safe-storage';
 
 /** Derive the city slug from the current URL. Returns null for non-city paths
  *  (login, auth, etc.). The backend further validates against ALL_CITIES, but
@@ -60,14 +61,14 @@ function uuid(): string {
 
 export function getConsentStatus(): ConsentStatus {
   if (!isBrowser()) return 'undecided';
-  const v = window.localStorage.getItem(CONSENT_KEY);
+  const v = storageGet('local', CONSENT_KEY);
   if (v === 'granted' || v === 'denied') return v;
   return 'undecided';
 }
 
 export function setConsentStatus(status: 'granted' | 'denied'): void {
   if (!isBrowser()) return;
-  window.localStorage.setItem(CONSENT_KEY, status);
+  storageSet('local', CONSENT_KEY, status);
   if (typeof window.gtag === 'function') {
     window.gtag('consent', 'update', {
       analytics_storage: status === 'granted' ? 'granted' : 'denied',
@@ -76,12 +77,15 @@ export function setConsentStatus(status: 'granted' | 'denied'): void {
   }
 }
 
+let memoryAnonymousId: string | null = null;
+
 export function getOrCreateAnonymousId(): string {
   if (!isBrowser()) return 'ssr';
-  let id = window.localStorage.getItem(ANONYMOUS_ID_KEY);
+  let id = storageGet('local', ANONYMOUS_ID_KEY) ?? memoryAnonymousId;
   if (!id) {
     id = uuid();
-    window.localStorage.setItem(ANONYMOUS_ID_KEY, id);
+    // Storage blocked (some in-app browsers): keep the ID for this page only.
+    if (!storageSet('local', ANONYMOUS_ID_KEY, id)) memoryAnonymousId = id;
   }
   return id;
 }
@@ -94,13 +98,13 @@ interface SessionRecord {
 export function getOrCreateSessionId(): string {
   if (!isBrowser()) return 'ssr';
   const now = Date.now();
-  const raw = window.sessionStorage.getItem(SESSION_ID_KEY);
+  const raw = storageGet('session', SESSION_ID_KEY);
   if (raw) {
     try {
       const parsed = JSON.parse(raw) as SessionRecord;
       if (parsed.id && now - parsed.lastActivity < SESSION_TIMEOUT_MS) {
         parsed.lastActivity = now;
-        window.sessionStorage.setItem(SESSION_ID_KEY, JSON.stringify(parsed));
+        storageSet('session', SESSION_ID_KEY, JSON.stringify(parsed));
         return parsed.id;
       }
     } catch {
@@ -108,7 +112,7 @@ export function getOrCreateSessionId(): string {
     }
   }
   const fresh: SessionRecord = { id: uuid(), lastActivity: now };
-  window.sessionStorage.setItem(SESSION_ID_KEY, JSON.stringify(fresh));
+  storageSet('session', SESSION_ID_KEY, JSON.stringify(fresh));
   return fresh.id;
 }
 
@@ -139,7 +143,7 @@ function utmFromUrl(): UtmSnapshot {
  */
 function captureUtm(): UtmSnapshot {
   if (!isBrowser()) return {};
-  const existing = window.sessionStorage.getItem(UTM_KEY);
+  const existing = storageGet('session', UTM_KEY);
   if (existing) {
     try {
       return JSON.parse(existing) as UtmSnapshot;
@@ -149,7 +153,7 @@ function captureUtm(): UtmSnapshot {
   }
   const snapshot = utmFromUrl();
   if (Object.keys(snapshot).length > 0) {
-    window.sessionStorage.setItem(UTM_KEY, JSON.stringify(snapshot));
+    storageSet('session', UTM_KEY, JSON.stringify(snapshot));
   }
   return snapshot;
 }

@@ -5,6 +5,7 @@ if (dsn) {
   Sentry.init({
     dsn,
     environment: process.env.NEXT_PUBLIC_SENTRY_ENVIRONMENT ?? process.env.NODE_ENV,
-    tracesSampleRate: 0.05,
+    // Errors only, as on the server (sentry.server.config.ts).
+    sendClientReports: false,
   });
 }
