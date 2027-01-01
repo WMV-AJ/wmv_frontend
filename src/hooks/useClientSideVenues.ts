@@ -98,6 +98,8 @@ export function useClientSideVenues(filters: HierarchicalFilterState): UseClient
             return venueArea.toLowerCase().includes('jumeirah beach residence') ||
                    venueArea.toLowerCase().includes('jbr');
           }
+          // The Gurugram town chip also covers venues whose area says Gurgaon.
+          if (selectedArea === 'Gurugram' && venueArea.toLowerCase().includes('gurgaon')) return true;
           return venueArea.toLowerCase().includes(selectedArea.toLowerCase());
         });
 

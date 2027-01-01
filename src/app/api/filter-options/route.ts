@@ -2,7 +2,7 @@
 import { NextResponse } from 'next/server';
 import { getCached } from '@/lib/server-cache';
 import { DEAL_TYPE_LABELS, collapseAreas } from '@/lib/filter-taxonomy';
-import { rowAreaLabel } from '@/lib/areas';
+import { rowAreaLabel, townOf } from '@/lib/areas';
 
 interface FilterRecord {
   venue_area?: string;
@@ -80,6 +80,7 @@ async function buildFilterOptions(city: string | null): Promise<Record<string, u
       const raw: any[] = Array.isArray(payload?.data) ? payload.data : [];
       data = raw.map((r: any) => ({
         venue_area: rowAreaLabel(r),
+        venue_town: townOf(r),
         event_vibe: r.event_vibe,
         event_date: r.event_date,
         event_time: r.event_time,
@@ -109,6 +110,7 @@ async function buildFilterOptions(city: string | null): Promise<Record<string, u
               return record.venue_area.toLowerCase().includes('jumeirah beach residence') ||
                      record.venue_area.toLowerCase().includes('jbr');
             }
+            if (area === 'Gurugram' && record.venue_area.toLowerCase().includes('gurgaon')) return true;
             return record.venue_area.toLowerCase().includes(area.toLowerCase());
           });
         });
@@ -187,9 +189,21 @@ async function buildFilterOptions(city: string | null): Promise<Record<string, u
 
     // Areas: exclude area filter, apply others
     const areaFilteredData = getFilteredDataExcluding('areas');
-    const uniqueAreas = collapseAreas(
-      (areaFilteredData || []).map(record => record.venue_area).filter((a): a is string => Boolean(a && a.trim())),
-    );
+    // Delhi NCR towns first ("Noida" matches every Noida row, since their
+    // labels end in ", Noida"), then the places inside them. Rows without a
+    // town (all of them before the backfill) add nothing here.
+    const townCounts = new Map<string, number>();
+    for (const record of areaFilteredData || []) {
+      const town = (record as { venue_town?: string | null }).venue_town;
+      if (town && town !== 'Delhi') townCounts.set(town, (townCounts.get(town) || 0) + 1);
+    }
+    const townChips = [...townCounts.entries()].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([town]) => town);
+    const uniqueAreas = [
+      ...townChips,
+      ...collapseAreas(
+        (areaFilteredData || []).map(record => record.venue_area).filter((a): a is string => Boolean(a && a.trim())),
+      ).filter((area) => !townChips.includes(area)),
+    ];
 
     // Extract hierarchical genres from music_genre_processed column
     const genreFilteredData = getFilteredDataExcluding('genres');
