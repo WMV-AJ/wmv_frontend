@@ -30,6 +30,7 @@ import {
 import { formatDateLabel, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
 import { videoThumbUrl } from '@/components/shared/EventMedia';
 import EventPageRedesign from './EventPageRedesign';
+import type { MoreEvents } from '@/lib/more-events';
 
 // ===== Types =====
 
@@ -154,9 +155,11 @@ const attrColors: Record<string, { bg: string; text: string }> = {
 interface EventDetailPageProps {
   /** The event as fetched on the server, so its details are in the first HTML. */
   initialEvent?: EventRecord | null;
+  /** Other events tonight or this weekend, picked on the server. */
+  more?: MoreEvents | null;
 }
 
-export default function EventDetailPage({ initialEvent = null }: EventDetailPageProps) {
+export default function EventDetailPage({ initialEvent = null, more = null }: EventDetailPageProps) {
   const params = useParams();
   const router = useRouter();
   const eventId = params.eventId as string;
@@ -444,5 +447,5 @@ export default function EventDetailPage({ initialEvent = null }: EventDetailPage
   }
 
   // ===== Redesigned render (see EventPageRedesign.tsx / design handoff) =====
-  return <EventPageRedesign event={event} related={related} />;
+  return <EventPageRedesign event={event} related={related} more={more} />;
 }
