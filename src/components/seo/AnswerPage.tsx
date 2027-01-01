@@ -57,7 +57,7 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
   if (kind === 'tonight') {
     return {
       heading: `What's on in ${name} tonight`,
-      title: `What's on in ${name} tonight | Where's My Vibe`,
+      title: `${name} events today and tonight: parties, live music, comedy | Where's My Vibe`,
       description: `Everything on in ${name} today: club nights, live music, brunches, comedy and happy hours, read daily from ${from}.`,
       answer: `Where's My Vibe lists ${count} things on in ${name} today, ${formatDay(today)}, across ${venues} venues, ${source}.`,
       empty: `Where's My Vibe has nothing listed in ${name} for today yet. The list is rebuilt every day from ${from}.`,
@@ -69,7 +69,7 @@ function copyFor(kind: AnswerKind, data: AnswerData): AnswerCopy {
     const span = days.length > 1 ? `${formatDay(days[0])} to ${formatDay(days[days.length - 1])}` : formatDay(days[0]);
     return {
       heading: `What's on in ${name} this weekend`,
-      title: `What's on in ${name} this weekend | Where's My Vibe`,
+      title: `Events in ${name} this weekend: parties, gigs and things to do | Where's My Vibe`,
       description: `Everything on in ${name} this weekend, Friday to Sunday: club nights, brunches, live music and more, read daily from ${from}.`,
       answer: `Where's My Vibe lists ${count} things on in ${name} this weekend, ${span}, across ${venues} venues, ${source}.`,
       empty: `Where's My Vibe has nothing listed in ${name} for this weekend yet. Venues usually post their weekend plans from Wednesday.`,
