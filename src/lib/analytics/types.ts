@@ -10,6 +10,8 @@ export type AnalyticsEventName =
   | 'view_event'
   | 'click_instagram'
   | 'share_event'
+  // A tap that leaves the site: ticket, website, Instagram, maps or phone.
+  | 'outbound_click'
   | 'filter_applied'
   | 'search_performed'
   | 'nav_view_change'

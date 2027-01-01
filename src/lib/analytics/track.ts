@@ -289,7 +289,10 @@ export function trackEvent(name: AnalyticsEventName, properties: AnalyticsProper
  */
 export function trackPageView(path?: string, title?: string, options: { gaOnly?: boolean } = {}): void {
   if (!isBrowser() || isAutomated()) return;
-  const payload = buildPayload('page_view', {}, path, title);
+  // On an event page the permanent key in the address identifies the event,
+  // so page views can be counted per event without waiting for its data.
+  const eventKey = eventKeyFromPath(path ?? window.location.pathname);
+  const payload = buildPayload('page_view', eventKey ? { event_key: eventKey } : {}, path, title);
   // Send GA4 page_view via gtag config (so referrer/title pick up automatically),
   // plus a custom event so it lands in our first-party table.
   if (typeof window.gtag === 'function' && getConsentStatus() === 'granted') {
@@ -300,6 +303,72 @@ export function trackPageView(path?: string, title?: string, options: { gaOnly?:
     });
   }
   if (!options.gaOnly) postToBackend(payload);
+}
+
+/** The event key in an /{city}/event/{key} address, or null. */
+export function eventKeyFromPath(path: string | undefined): string | null {
+  const m = path ? /^\/[a-z0-9-]+\/event\/([^/?#]+)\/?$/.exec(path) : null;
+  return m ? decodeURIComponent(m[1]) : null;
+}
+
+export type OutboundLinkType = 'ticket' | 'website' | 'instagram' | 'maps' | 'phone' | 'whatsapp' | 'email';
+
+/** What kind of place a link leads to, from its address. */
+export function outboundLinkType(href: string): OutboundLinkType {
+  if (/^tel:/i.test(href)) return 'phone';
+  if (/^mailto:/i.test(href)) return 'email';
+  const host = outboundDomain(href);
+  if (/(^|\.)instagram\.com$/.test(host)) return 'instagram';
+  if (/(^|\.)(wa\.me|whatsapp\.com)$/.test(host)) return 'whatsapp';
+  if (/^maps\.(google\.[a-z.]+|apple\.com|app\.goo\.gl)$/.test(host) || (/(^|\.)google\.[a-z.]+$/.test(host) && /\/maps/.test(href))) return 'maps';
+  if (TICKET_HOSTS.some((t) => host === t || host.endsWith(`.${t}`))) return 'ticket';
+  return 'website';
+}
+
+const TICKET_HOSTS = [
+  'bookmyshow.com', 'district.in', 'insider.in', 'paytminsider.com', 'sortmyscene.com', 'skillboxes.com',
+  'allevents.in', 'highape.com', 'townscript.com', 'platinumlist.net', 'eventbrite.com', 'ticketmaster.com',
+  'ra.co', 'zomato.com', 'dice.fm', 'fever.com', 'feverup.com', 'tixbox.com', 'ticketsdubai.ae', 'coca-cola-arena.com',
+];
+
+/** The destination's host name without www, or the scheme for tel: and mailto: links. */
+export function outboundDomain(href: string): string {
+  if (/^(tel|mailto):/i.test(href)) return href.slice(0, href.indexOf(':')).toLowerCase();
+  try { return new URL(href).hostname.replace(/^www\./, '').toLowerCase(); } catch { return ''; }
+}
+
+/** Event fields every outbound click carries, when the tap was about one event. */
+export interface OutboundContext {
+  event_id?: string | number | null;
+  event_key?: string | null;
+  venue_id?: string | number | null;
+  place_id?: string | null;
+  venue_name?: string | null;
+  /** Which part of the site the tap came from: event_page, map_list, cards, ... */
+  surface?: string;
+  /** Which control: book_button, call_button, instagram_icon, ... */
+  control?: string;
+}
+
+/**
+ * Record a tap that leaves the site. Only the destination's domain is sent,
+ * never the full address or a phone number. The consent rules are the same
+ * as for every other event (see buildPayload).
+ */
+export function trackOutbound(href: string, context: OutboundContext = {}, linkType?: OutboundLinkType): void {
+  if (!href) return;
+  const props: AnalyticsProperties = {
+    link_type: linkType ?? outboundLinkType(href),
+    destination_domain: outboundDomain(href),
+  };
+  for (const [k, v] of Object.entries(context)) {
+    if (v !== undefined && v !== null && v !== '') props[k] = v as string | number;
+  }
+  if (props.event_key === undefined && isBrowser()) {
+    const key = eventKeyFromPath(window.location.pathname);
+    if (key) props.event_key = key;
+  }
+  trackEvent('outbound_click', props);
 }
 
 /** Initialise IDs + UTM capture on first call. Idempotent. Does nothing until analytics is accepted. */
