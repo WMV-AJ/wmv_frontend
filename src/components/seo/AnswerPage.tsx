@@ -248,6 +248,11 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
       acceptedAnswer: { '@type': 'Answer', text: item.a },
     })),
   };
+  // Free events page: ticket-site "Free" listings, shown apart and left out of
+  // the headline count and the thin-page count.
+  const ticketSiteFree = kind === 'free-events'
+    ? onDates(allUpcoming, dateRange(data.today, 7)).filter((e) => e.freeOnTicketSite)
+    : [];
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: allUpcoming.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
@@ -285,6 +290,13 @@ export default async function AnswerPage({ city, kind }: { city: string; kind: A
       </SeoIntro>
 
       <ServerEventList events={events} city={city} />
+
+      {ticketSiteFree.length > 0 && (
+        <section style={{ padding: '0 0 8px' }}>
+          <h2 style={{ ...subheadStyle, padding: '0 16px' }}>Listed as free on the ticket site; check for a cover at the door</h2>
+          <ServerEventList events={ticketSiteFree} city={city} />
+        </section>
+      )}
 
       <section style={{ padding: '8px 16px 16px' }}>
         <h2 style={subheadStyle}>More in {cfg.displayName}</h2>

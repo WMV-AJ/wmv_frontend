@@ -23,7 +23,14 @@ export interface SeoEvent {
   date: string;
   time: string | null;
   price: string | null;
+  /** The venue itself wrote free entry (its own post). Only these count as free. */
   free: boolean;
+  /**
+   * Priced "Free" on a ticket site. On District and similar sites that usually
+   * means free to book, with a cover or minimum spend at the door, so it is
+   * never called "free entry" and never counted as free.
+   */
+  freeOnTicketSite: boolean;
   raw: any;
 }
 
@@ -59,7 +66,16 @@ function cleanTime(value: unknown): string | null {
 
 const FREE_PATTERN = /\bfree entry\b|\bentry free\b|^free$/i;
 
-function describePrice(raw: any, currency: string): { price: string | null; free: boolean } {
+function describePrice(raw: any, currency: string): { price: string | null; free: boolean; freeOnTicketSite: boolean } {
+  const result = describeListedPrice(raw, currency);
+  // A ticket site's "Free" is the site's field, not the venue's words.
+  if (result.free && String(raw?.source_type || '').toLowerCase().startsWith('website_')) {
+    return { price: 'Listed as free', free: false, freeOnTicketSite: true };
+  }
+  return { ...result, freeOnTicketSite: false };
+}
+
+function describeListedPrice(raw: any, currency: string): { price: string | null; free: boolean } {
   const ticket = cleanText(typeof raw.ticket_price === 'number' ? String(raw.ticket_price) : raw.ticket_price);
   const offers = cleanText(raw.special_offers);
   if ((ticket && FREE_PATTERN.test(ticket)) || (offers && FREE_PATTERN.test(offers))) {
