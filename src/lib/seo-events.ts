@@ -23,7 +23,14 @@ export interface SeoEvent {
   date: string;
   time: string | null;
   price: string | null;
+  /** The venue itself wrote free entry (its own post). Only these count as free. */
   free: boolean;
+  /**
+   * Priced "Free" on a ticket site. On District and similar sites that usually
+   * means free to book, with a cover or minimum spend at the door, so it is
+   * never called "free entry" and never counted as free.
+   */
+  freeOnTicketSite: boolean;
   raw: any;
 }
 
@@ -59,7 +66,16 @@ function cleanTime(value: unknown): string | null {
 
 const FREE_PATTERN = /\bfree entry\b|\bentry free\b|^free$/i;
 
-function describePrice(raw: any, currency: string): { price: string | null; free: boolean } {
+function describePrice(raw: any, currency: string): { price: string | null; free: boolean; freeOnTicketSite: boolean } {
+  const result = describeListedPrice(raw, currency);
+  // A ticket site's "Free" is the site's field, not the venue's words.
+  if (result.free && String(raw?.source_type || '').toLowerCase().startsWith('website_')) {
+    return { price: 'Listed as free', free: false, freeOnTicketSite: true };
+  }
+  return { ...result, freeOnTicketSite: false };
+}
+
+function describeListedPrice(raw: any, currency: string): { price: string | null; free: boolean } {
   const ticket = cleanText(typeof raw.ticket_price === 'number' ? String(raw.ticket_price) : raw.ticket_price);
   const offers = cleanText(raw.special_offers);
   if ((ticket && FREE_PATTERN.test(ticket)) || (offers && FREE_PATTERN.test(offers))) {
@@ -149,4 +165,72 @@ export function describeSources(rawEvents: readonly any[]): string {
   if (websites) return 'ticketing sites';
   if (instagram) return "venues' own Instagram posts";
   return "venues' posts and ticketing sites";
+}
+
+// ── Evergreen list windows and categories ─────────────────────────────────
+
+/** `date` moved by `days` (YYYY-MM-DD). */
+export function shiftDate(date: string, days: number): string {
+  return addDays(date, days);
+}
+
+/** `count` consecutive dates from `start`. */
+export function dateRange(start: string, count: number): string[] {
+  return Array.from({ length: count }, (_, i) => addDays(start, i));
+}
+
+/** The event's category pairs, whether the API sent an array or JSON text. */
+function categoryPairs(raw: any): Array<{ primary: string; secondary: string }> {
+  let value = raw?.event_categories;
+  if (typeof value === 'string') {
+    try { value = JSON.parse(value); } catch { return []; }
+  }
+  if (!Array.isArray(value)) return [];
+  return value.map((c: any) => ({ primary: String(c?.primary ?? ''), secondary: String(c?.secondary ?? '') }));
+}
+
+interface CategoryRule {
+  primaries?: readonly string[];
+  secondaries?: readonly string[];
+  /** Matched against the event name only, so a venue blurb cannot pull an event in. */
+  nameWords?: RegExp;
+}
+
+function matchesRule(raw: any, rule: CategoryRule): boolean {
+  const pairs = categoryPairs(raw);
+  const p = new Set(pairs.map((c) => c.primary.toLowerCase()));
+  const s = new Set(pairs.map((c) => c.secondary.toLowerCase()));
+  if (rule.primaries?.some((x) => p.has(x.toLowerCase()))) return true;
+  if (rule.secondaries?.some((x) => s.has(x.toLowerCase()))) return true;
+  return !!rule.nameWords && typeof raw?.event_name === 'string' && rule.nameWords.test(raw.event_name);
+}
+
+/** Category filters for the evergreen pages (EVERGREEN_PAGES_2027-01.md §3). */
+export const CATEGORY_RULES = {
+  concerts: { secondaries: ['Concert'], nameWords: /\bconcerts?\b|\bin concert\b|\blive in concert\b/i },
+  comedy: {
+    primaries: ['Standup Comedy', 'Comedy Night'],
+    secondaries: ['Standup', 'Standup Comedy', 'Stand up', 'Comedy Show', 'Comedy Night', 'Comedy', 'Adult Comedy', 'Musical Stand-up', 'Improv', 'Trial Show'],
+    nameWords: /\bstand[- ]?up\b|\bcomedy\b/i,
+  },
+  parties: {
+    primaries: ['Club Night'],
+    secondaries: ['DJ Set', 'DJ Night', 'Guest DJ', 'Live DJ', 'DJ Experience', 'Theme Party', 'Party', 'Techno Night', 'Live DJ & Dance Floor'],
+  },
+} as const satisfies Record<string, CategoryRule>;
+
+export type CategoryKey = keyof typeof CATEGORY_RULES;
+
+export function inCategory(event: SeoEvent, key: CategoryKey): boolean {
+  return matchesRule(event.raw, CATEGORY_RULES[key]);
+}
+
+/** Events in the next 7 days: the count the area pages' thin-page rule uses, in the page and in the sitemap. */
+export function nextWeek(events: SeoEvent[], today: string): SeoEvent[] {
+  return onDates(events, dateRange(today, 7));
+}
+
+/** Search name for a city: Delhi is searched as "Delhi NCR". */
+export function citySearchName(slug: string, displayName: string): string {
+  return slug === 'delhi' ? 'Delhi NCR' : displayName;
 }

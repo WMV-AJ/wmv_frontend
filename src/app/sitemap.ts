@@ -3,7 +3,8 @@ import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import { getActiveCities, getCityEvents, getCityServerConfig } from '@/lib/server-data';
 import { slugifyArea } from '@/lib/areas';
 import { COMPARISONS } from '@/content/compare';
-import { cityToday, onDates, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming, weekendDates } from '@/lib/seo-events';
+import { cityToday, nextWeek, THIN_PAGE_MIN_EVENTS, toSeoEvents, upcoming } from '@/lib/seo-events';
+import { ANSWER_KINDS, eventsFor } from '@/components/seo/AnswerPage';
 import { eventPath } from '@/lib/event-link';
 
 // Re-generate at most hourly; event and area sets change through the day.
@@ -47,21 +48,27 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     entries.push(
       { url: `${BASE}/${slug}`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
       { url: `${BASE}/${slug}/map`, lastModified: now, changeFrequency: 'daily', priority: 0.6 },
-      ...listEntry(`${BASE}/${slug}/tonight`, onDates(events, [today]).length, now, 0.9),
-      ...listEntry(`${BASE}/${slug}/this-weekend`, onDates(events, weekendDates(today)).length, now, 0.9),
-      ...listEntry(`${BASE}/${slug}/free-events`, events.filter((e) => e.free).length, now, 0.8),
+      // Tonight, this weekend, tomorrow, this week, concerts, comedy, parties,
+      // free events: counted by the same function the pages render from.
+      ...ANSWER_KINDS.flatMap((kind) => listEntry(
+        `${BASE}/${slug}/${kind}`, eventsFor(kind, events, today).length, now,
+        kind === 'tonight' || kind === 'this-weekend' ? 0.9 : 0.8,
+      )),
     );
 
     // City × vibe pages ("Brunches in Dubai").
     for (const vibe of VIBES_DATA) {
+      // /vibe/clubs declares /parties as its canonical, so only /parties is listed.
+      if (vibe.id === 'clubs') continue;
       const count = events.filter((e) => matchesVibe(e.raw, vibe)).length;
       entries.push(...listEntry(`${BASE}/${slug}/vibe/${vibe.id}`, count, now, 0.8));
     }
 
-    // City × area pages, from the areas that actually have events. Static
+    // City × area pages, from the areas with events in the next 7 days (the
+    // area page's own thin-page count). Static
     // config only knows Dubai's neighbourhoods.
     const perArea = new Map<string, number>();
-    for (const event of events) {
+    for (const event of nextWeek(events, today)) {
       if (!event.area) continue;
       const areaSlug = slugifyArea(event.area);
       if (areaSlug) perArea.set(areaSlug, (perArea.get(areaSlug) ?? 0) + 1);

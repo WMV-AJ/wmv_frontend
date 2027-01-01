@@ -45,7 +45,10 @@ const PASSTHROUGH = new Set([
 ]);
 
 // Paths the app served at the top level before every page moved under a city.
-const LEGACY_APP_PATHS = new Set(['map', 'cards', 'event', 'vibe', 'area', 'tonight', 'this-weekend', 'free-events']);
+const LEGACY_APP_PATHS = new Set([
+  'map', 'cards', 'event', 'vibe', 'area', 'tonight', 'this-weekend', 'free-events',
+  'tomorrow', 'this-week', 'concerts', 'comedy', 'parties',
+]);
 
 // Dynamic cities cache, refreshed against the backend's /api/cities.
 // Worker-local, hydrated lazily on first unknown-path request.

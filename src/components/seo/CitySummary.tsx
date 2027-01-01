@@ -4,6 +4,7 @@
 // HTML names no events at all.
 import Link from 'next/link';
 import ServerEventList from '@/components/seo/ServerEventList';
+import { eventsFor, SIBLING_LABEL, type AnswerKind } from '@/components/seo/AnswerPage';
 import { VIBES_DATA, matchesVibe } from '@/config/vibes-data';
 import type { CityServerConfig } from '@/lib/server-data';
 import { formatLongDate, onDates, weekendDates, type SeoEvent, describeSources } from '@/lib/seo-events';
@@ -26,6 +27,17 @@ export default function CitySummary({ cfg, today, events }: Props) {
   const tonight = onDates(events, [today]);
   const weekend = onDates(events, weekendDates(today));
   const free = events.filter((e) => e.free);
+  // "Browse {City}": the evergreen pages, anchor text = the words their titles
+  // lead with. Pages with nothing in them today are left out.
+  const browseName = city === 'delhi' ? 'Delhi NCR' : cfg.displayName;
+  const liveVibe = VIBES_DATA.find((v) => v.id === 'live');
+  const browse = [
+    ...(['tonight', 'this-weekend', 'concerts', 'comedy', 'parties', 'this-week'] as AnswerKind[])
+      .filter((k) => eventsFor(k, events, today).length > 0)
+      .map((k) => ({ href: `/${city}/${k}`, label: SIBLING_LABEL[k](browseName) })),
+    ...(liveVibe && events.some((e) => matchesVibe(e.raw, liveVibe))
+      ? [{ href: `/${city}/vibe/live`, label: `Live music in ${browseName}` }] : []),
+  ];
   const vibeLinks = VIBES_DATA
     .map((vibe) => ({ vibe, count: events.filter((e) => matchesVibe(e.raw, vibe)).length }))
     .filter((entry) => entry.count > 0);
@@ -54,6 +66,16 @@ export default function CitySummary({ cfg, today, events }: Props) {
       <div style={{ margin: '4px -16px 0' }}>
         <ServerEventList events={tonight.slice(0, TODAY_LIST_LIMIT)} city={city} />
       </div>
+      {browse.length > 0 && (
+        <>
+          <h2 style={{ fontSize: 15, fontWeight: 600, color: ink, margin: '8px 0 8px' }}>Browse {browseName}</h2>
+          <ul style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexWrap: 'wrap', gap: '8px 16px' }}>
+            {browse.map((b) => (
+              <li key={b.href}><Link href={b.href} style={linkStyle}>{b.label}</Link></li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
