@@ -20,12 +20,11 @@
 import { useState, useEffect } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import {
-  ArrowLeft, ArrowUpRight, Bookmark, Building2, Calendar, Clock, DollarSign, FileText,
+  ArrowLeft, Bookmark, Building2, Calendar, DollarSign, FileText,
   Gift, Globe, Instagram, MapPin, Maximize2, Mic, Music, Navigation, Navigation2, Phone,
   ScanLine, Share2, Sparkles, Star, Tag, Ticket,
 } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
-import { getEventCategories } from '@/lib/category-utils';
 import { getShortDisplayName } from '@/lib/category-mappings';
 import {
   H4_LABEL, H4_CHIP, TILE_RULE, DEAL_LABELS, joinList, resolveAccentCategory, getCardAccent,
@@ -34,17 +33,16 @@ import { shortenLocation } from '@/lib/format-location';
 import { T } from '@/lib/theme/tokens';
 import { formatPrice } from '@/config/cities.config';
 import { goBack } from '@/lib/nav-back';
-import Link from 'next/link';
-import { formatDateLabel, formatDayShort, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
+import { formatDayShort, formatTimeClean, isEventHappeningNow } from '@/lib/time-utils';
 import { toSafeUrl, toPhoneHref, formatPhone, displayUrl } from '@/lib/safe-url';
 import { getCityDateString } from '@/lib/city-date';
 import { PLACEHOLDER_IMAGE } from '@/lib/media-placeholder';
 import { onSavedEventsChange, readSavedEvents, toggleSavedEvent } from '@/lib/saved-events';
 import EventMedia, { videoThumbUrl } from '@/components/shared/EventMedia';
 
-import { eventPath } from '@/lib/event-link';
 import { trackEvent, trackOutbound, type OutboundContext } from '@/lib/analytics/track';
 import type { MoreEvents } from '@/lib/more-events';
+import { MoreEventsBlock, SuggestionRow } from '@/components/event/SuggestionRows';
 // ── Types (mirror EventPageClient.tsx) ───────────────────────────────────────
 
 export interface EventRecord {
@@ -272,56 +270,6 @@ export default function EventPageRedesign({
   // Nothing twice: rows already in the "more" block leave "You may also like".
   const moreIds = new Set((more?.items ?? []).map(r => String(r.event_id)));
   const alsoLike = upcomingRelated.filter(r => !moreIds.has(String(r.event_id)));
-  const moreHeading = more
-    ? more.scope === 'tonight' ? `More tonight in ${more.cityName}`
-      : more.scope === 'weekend' ? `More this weekend in ${more.cityName}`
-      : `Coming up in ${more.cityName}`
-    : '';
-  const moreLinkCls = 'inline-flex items-center gap-1 rounded-full px-3.5 py-2 text-[12px] font-semibold';
-  const moreLinkStyle = { border: `1px solid ${TILE_RULE}`, color: 'inherit', textDecoration: 'none' };
-
-
-  // One suggestion row, as in "You may also like".
-  const renderRow = (r: RelatedEvent) => {
-    const rt = parseTime(r.event_time);
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const rCat = getEventCategories(r as any)[0]?.primary ?? null;
-    const rAccent = rCat ? getCardAccent(rCat) : null;
-    return (
-      <Link
-        key={r.event_id}
-        href={eventPath(city, r) ?? `/${city}`}
-        className="flex items-center gap-3 py-2.5"
-        style={{ borderTop: `1px solid ${TILE_RULE}`, textDecoration: 'none', color: 'inherit' }}
-      >
-        <div className="relative flex-shrink-0 rounded-xl overflow-hidden" style={{ width: 55, height: 55, background: 'var(--wmv-action-bg)' }}>
-          {r.media_url_1 ? (
-            <EventMedia src={r.media_url_1} alt={r.event_name || ''} sizes="96px" fill lazyVideo />
-          ) : (
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Music className="w-5 h-5 text-silver-dim" />
-            </div>
-          )}
-        </div>
-        <div className="flex-1 min-w-0">
-          <p className="font-inter font-semibold uppercase text-[13px] leading-tight tracking-[-0.01em] truncate text-pale">{r.event_name}</p>
-          <p className={`${H4_LABEL} flex items-center gap-1.5 mt-1 text-silver`}>
-            <Clock className="w-3 h-3 flex-shrink-0" style={{ color: rAccent?.text ?? accent.text }} />
-            <span className="truncate">{formatDateLabel(r.event_date, city)}{rt.start ? ` · ${formatTimeClean(rt.start)}` : ''}</span>
-          </p>
-          <p className="flex items-center gap-2 mt-1 min-w-0">
-            {rCat && rAccent && (
-              <span className={`${H4_CHIP} px-2 py-0.5 rounded-full whitespace-nowrap flex-shrink-0`} style={{ background: rAccent.soft, color: rAccent.text, border: `1px solid ${rAccent.border}` }}>
-                {getShortDisplayName(rCat)}
-              </span>
-            )}
-            <span className="text-[12px] truncate text-silver">{r.venue_name_original || r.venue_name}</span>
-          </p>
-        </div>
-        <ArrowUpRight className="w-3.5 h-3.5 flex-shrink-0 text-silver-dim" />
-      </Link>
-    );
-  };
 
   // Every tap that leaves the page says which event it was about.
   const trackCtx: OutboundContext = {
@@ -739,26 +687,13 @@ export default function EventPageRedesign({
               {/* ── MORE TONIGHT / THIS WEEKEND — where to go next ─────────────
                   Picked on the server (src/lib/more-events.ts), so the links
                   are in the HTML: same area first, then the same kind of night. */}
-              {more && (
-                <div className="mt-6">
-                  <p className={sectionCls} style={{ marginBottom: 4 }}>{moreHeading}</p>
-                  {more.items.map(renderRow)}
-                  <div className="flex flex-wrap gap-2 mt-3">
-                    <Link href={more.tonightHref} className={moreLinkCls} style={moreLinkStyle}>
-                      Everything on tonight in {more.cityName}
-                    </Link>
-                    <Link href={more.weekendHref} className={moreLinkCls} style={moreLinkStyle}>
-                      This weekend in {more.cityName}
-                    </Link>
-                  </div>
-                </div>
-              )}
+              {more && <MoreEventsBlock more={more} city={city} fallbackAccent={accent.text} />}
 
               {/* ── YOU MAY ALSO LIKE ──────────────────────────────────────── */}
               {alsoLike.length > 0 && (
                 <div className="mt-6">
                   <p className={sectionCls} style={{ marginBottom: 4 }}>You may also like</p>
-                  {alsoLike.map(renderRow)}
+                  {alsoLike.map(r => <SuggestionRow key={r.event_id} r={r} city={city} fallbackAccent={accent.text} />)}
                 </div>
               )}
             </div>

@@ -2,12 +2,12 @@
 // schema.org Event JSON-LD. The interactive page lives in
 // ./EventPageClient.tsx ('use client').
 import type { Metadata } from 'next';
-import { notFound, permanentRedirect, redirect } from 'next/navigation';
+import { notFound, permanentRedirect } from 'next/navigation';
 import EventPageClient from './EventPageClient';
 import JsonLd from '@/components/seo/JsonLd';
 import { findEvent, getCityDisplayName, getCityEvents, getCityServerConfig, getEventById } from '@/lib/server-data';
 import { pickMoreEvents } from '@/lib/more-events';
-import { eventPath, hasEventDatePassed, isEventKey, isEventNumber } from '@/lib/event-link';
+import { eventPath, isEventKey, isEventNumber } from '@/lib/event-link';
 import { buildEventSchema } from '@/lib/seo-schema';
 import { formatDay } from '@/lib/seo-events';
 
@@ -96,16 +96,14 @@ export default async function EventPage({ params }: Props) {
     getCityEvents(city),
   ]);
   if (found.status === 'unknown') notFound();
-  // A link to an event that is no longer listed goes to the city's map
-  // instead of a dead end. When it can never come back (an old daily number,
-  // or a permanent key whose date has passed) the move is permanent, so
-  // search engines pass what the old address earned to the map. A key for
-  // today or later may be listed again after the next rebuild, so that one
-  // stays temporary.
+  // An event that is no longer listed. An old daily number says nothing
+  // about the night, so it moves to the city's map for good. A permanent key
+  // names the venue and the date: the visitor gets a page saying the event
+  // has ended, with the venue and what is on next (not-found.tsx beside this
+  // file), served as a 404 so search engines drop the address.
   if (found.status === 'ended') {
-    const gone = isEventNumber(eventId) || hasEventDatePassed(eventId, cityConfig.utcOffsetHours);
-    if (gone) permanentRedirect(`/${city}/map`);
-    redirect(`/${city}/map`);
+    if (isEventNumber(eventId)) permanentRedirect(`/${city}/map`);
+    notFound();
   }
   const event = found.event;
   // An old numeric address, or any other spelling, moves to the permanent

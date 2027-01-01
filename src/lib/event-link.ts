@@ -56,3 +56,26 @@ export function hasEventDatePassed(key: string, utcOffsetHours: number, now: Dat
   const cityToday = new Date(now.getTime() + utcOffsetHours * 3_600_000).toISOString().slice(0, 10);
   return day < cityToday;
 }
+
+/** Request header (set in middleware) that tells an event page's not-found view which address was asked for. */
+export const EVENT_PATH_HEADER = 'x-wmv-event-path';
+
+const MONTH_NAMES = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+/**
+ * The parts of a permanent key: "antisocial-20-dec-2026-1" gives venue slug
+ * "antisocial" and date 2026-12-20. Null for a number or any other shape.
+ */
+export function parseEventKey(key: string): { venueSlug: string; date: string } | null {
+  const m = key.match(/^(.+)-(\d{1,2})-([a-z]{3})-(\d{4})-\d+$/);
+  if (!m) return null;
+  const month = MONTHS.indexOf(m[3]);
+  if (month < 0) return null;
+  return { venueSlug: m[1], date: `${m[4]}-${String(month + 1).padStart(2, '0')}-${m[2].padStart(2, '0')}` };
+}
+
+/** "Sat 20 Dec" from 2026-12-20. */
+export function keyDateLabel(date: string): string {
+  const d = new Date(`${date}T00:00:00Z`);
+  return `${['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d.getUTCDay()]} ${d.getUTCDate()} ${MONTH_NAMES[d.getUTCMonth()]}`;
+}
