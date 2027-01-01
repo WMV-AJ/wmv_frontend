@@ -167,13 +167,31 @@ export function buildEventSchema(event: any, city: SchemaCity, canonicalPath: st
   }
 
   if (event.artist && typeof event.artist === 'string') {
-    schema.performer = event.artist.split(',').map((a: string) => ({
-      '@type': 'PerformingGroup',
-      name: a.trim(),
-    }));
+    const names = event.artist.split(/[,|]/).map((a: string) => a.trim()).filter(Boolean);
+    if (names.length) schema.performer = names.map((n: string) => ({ '@type': 'PerformingGroup', name: n }));
   }
 
+  // The listings name no promoter, so the venue is the organizer: it is the
+  // one posting the night, and the page shows it as the host.
+  const organizer = venueOrganizer(event);
+  if (organizer) schema.organizer = organizer;
+
   return schema;
+}
+
+/** The venue as schema.org Organization, with its website or Instagram when the record has one. */
+function venueOrganizer(event: any): Record<string, unknown> | null {
+  const name = event?.venue_name_original || event?.venue_name;
+  if (!name || typeof name !== 'string') return null;
+  const site = typeof event.venue_website === 'string' && /^https?:\/\//i.test(event.venue_website.trim())
+    ? event.venue_website.trim()
+    : null;
+  const ig = typeof event.venue_final_instagram === 'string' ? event.venue_final_instagram.trim() : '';
+  const igUrl = ig
+    ? (/^https?:\/\//i.test(ig) ? ig : `https://www.instagram.com/${ig.replace(/^@/, '')}`)
+    : null;
+  const url = site ?? igUrl;
+  return { '@type': 'Organization', name: name.trim(), ...(url ? { url } : {}) };
 }
 
 /** schema.org ItemList of event page links (for vibe/area listing pages). */
