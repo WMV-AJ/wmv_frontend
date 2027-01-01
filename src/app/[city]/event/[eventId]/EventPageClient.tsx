@@ -189,8 +189,10 @@ export default function EventDetailPage({ initialEvent = null, more = null }: Ev
       try {
         const res = await fetch(`/api/event?id=${encodeURIComponent(eventId)}&city=${encodeURIComponent(city)}`);
         if (res.status === 410) {
-          // No longer listed (it ended while the page was open): the city's map.
-          router.replace(`/${city}/map`);
+          // No longer listed (it ended while the page was open): ask the
+          // server again, which now answers with the "this event has ended"
+          // page (venue, what is on next) instead of a jump to the map.
+          router.refresh();
           return;
         }
         if (!res.ok) {

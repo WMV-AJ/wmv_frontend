@@ -6,6 +6,7 @@
 // HTML for crawlers too: same area first, then same kind of night, then the
 // rest of the city, never more than two from one venue.
 import type { CityServerConfig } from '@/lib/server-data';
+import { eventKey, parseEventKey } from '@/lib/event-link';
 import { cityToday, onDates, toSeoEvents, upcoming, weekendDates, type SeoEvent } from '@/lib/seo-events';
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
@@ -183,4 +184,43 @@ export function pickMoreEvents(
     tonightHref: `/${city}/tonight`,
     weekendHref: `/${city}/this-weekend`,
   };
+}
+
+/** True when the record belongs to the venue with this key slug ("antisocial"). */
+function atVenue(raw: any, venueSlug: string): boolean {
+  const key = eventKey(raw);
+  return !!key && parseEventKey(key)?.venueSlug === venueSlug;
+}
+
+/** What the city's list says about a venue, from any of its records; null when it has none listed. */
+export function findVenue(venueSlug: string, rawEvents: readonly any[]): {
+  name: string; area: string | null; address: string | null; lat: number | null; lng: number | null;
+} | null {
+  const raw = rawEvents.find((r) => atVenue(r, venueSlug));
+  if (!raw) return null;
+  const num = (v: unknown): number | null => (Number.isFinite(Number(v)) && v !== null && v !== '' ? Number(v) : null);
+  return {
+    name: raw.venue_name_original || raw.venue_name || venueSlug,
+    area: typeof raw.venue_area === 'string' && raw.venue_area.trim() ? raw.venue_area.trim() : null,
+    address: typeof raw.venue_address === 'string' && raw.venue_address.trim() ? raw.venue_address.trim() : null,
+    lat: num(raw.venue_lat),
+    lng: num(raw.venue_lng),
+  };
+}
+
+/** The venue's next listed events (up to `limit`), nothing already over today. */
+export function venueUpcoming(
+  venueSlug: string,
+  rawEvents: readonly any[],
+  cfg: CityServerConfig,
+  limit = 3,
+  now: Date = new Date(),
+): MoreEventRow[] {
+  const today = cityToday(cfg, now);
+  const cityNow = new Date(now.getTime() + cfg.utcOffsetHours * 3_600_000);
+  const nowMinutes = cityNow.getUTCHours() * 60 + cityNow.getUTCMinutes();
+  return upcoming(toSeoEvents(rawEvents.filter((r) => atVenue(r, venueSlug)), cfg), today)
+    .filter((e) => !(e.date === today && isOverToday(e.raw?.event_time, nowMinutes)))
+    .slice(0, limit)
+    .map(toRow);
 }

@@ -13,6 +13,7 @@
 //
 // Auth is still client-side via AuthContext (backend at /api/auth/*).
 
+import { EVENT_PATH_HEADER } from '@/lib/event-link';
 import { NextResponse, type NextRequest } from 'next/server';
 import { ALL_CITIES, DEFAULT_CITY } from './config/cities.config';
 
@@ -81,6 +82,15 @@ async function refreshDynamicCities(): Promise<void> {
 
 export async function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // An event address: pass it on to the page, so that when the event has
+  // ended the not-found view (which gets no route params) can still say
+  // which venue and night it was. No other change for these paths.
+  if (/^\/[a-z0-9-]+\/event\/[^/]+\/?$/.test(pathname)) {
+    const headers = new Headers(request.headers);
+    headers.set(EVENT_PATH_HEADER, pathname);
+    return NextResponse.next({ request: { headers } });
+  }
 
   // Bare root → the landing page (src/app/page.tsx). Let it through.
   if (pathname === '/') {
