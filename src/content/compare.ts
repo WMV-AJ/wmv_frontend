@@ -323,7 +323,7 @@ export const COMPARISONS: Comparison[] = [
     faq: [
       {
         q: "Is Meta's IRL app out yet?",
-        a: "Not yet. On 16 December 2026 the App Store listed IRL: Discover local events with an expected release date of 27 April 2027, on iPhone only.",
+        a: "Not yet. On 1 January 2027 the App Store listed IRL: Discover local events as expected on 27 April 2027, on iPhone only.",
       },
       {
         q: "Is there an app like Meta IRL I can use now?",

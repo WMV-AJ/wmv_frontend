@@ -11,7 +11,7 @@ also: free entry clubs in mumbai; free events in mumbai this weekend; free thing
 
 # Free events in Mumbai: where the free entry nights are
 
-Free entry is rarer in Mumbai than in Bangalore. In January 2027 so far, 9 listings in Mumbai say "free entry" in the venue's own post, against 25 in Bangalore in the first week alone. That count is from Where's My Vibe on 1 January, built from what Mumbai venues post on Instagram and from public ticket listings. This page lists the venues that post free entry again and again, then gives this month's list.
+Free entry is rarer in Mumbai than in Bangalore. In January 2027 so far, 9 listings in Mumbai say "free entry" in the venue's own post, against 23 in Bangalore in the first week alone. That count is from Where's My Vibe on 1 January, built from what Mumbai venues post on Instagram and from public ticket listings. This page lists the venues that post free entry again and again, then gives this month's list.
 
 We list an event as free only when the venue wrote "free entry". A missing price usually means the venue hasn't posted one yet, not that the night is free. In Mumbai, "free entry" often ends at a set time, so the time matters as much as the date.
 

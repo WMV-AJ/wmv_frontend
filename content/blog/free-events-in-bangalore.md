@@ -11,7 +11,7 @@ also: free entry events in bangalore; free entry clubs in bangalore; clubs in ba
 
 # Free events in Bangalore: where the free entry nights are
 
-In the first week of January 2027, 25 nights out in Bangalore say "free entry" in the venue's own post. That count is from Where's My Vibe on 1 January, built from what Bangalore venues post on Instagram and from public ticket listings. Most of the same venues also posted free entry through December, so this page lists them by night of the week and then gives this week's list.
+In the first week of January 2027, 23 nights out in Bangalore say "free entry" in the venue's own post. That count is from Where's My Vibe on 1 January, built from what Bangalore venues post on Instagram and from public ticket listings. Most of the same venues also posted free entry through December, so this page lists them by night of the week and then gives this week's list.
 
 One thing to know first: in Bangalore "free entry" usually means free for women, for couples, or for both. A few nights are free for everyone. The rest charge men on their own, or charge everyone after a set time.
 
@@ -25,7 +25,7 @@ We list an event as free only when the venue wrote "free entry". A missing price
 | A free club night for everyone | Friday Bollywood Bling at Night Volt, or Friday Nakhra at Badmaash, both in Koramangala | Fridays |
 | Free for couples and women on a Sunday | Bollyflo Sunday at FLO, Church Street | Sundays |
 | A weeknight ladies' night | HOD, Koramangala (Monday, Tuesday, Wednesday and Saturday this week) | Most nights |
-| The most free nights in one place | Koramangala, with 17 of this week's 25 | Every night |
+| The most free nights in one place | Koramangala, with 15 of this week's 23 | Every night |
 
 ## The venues that post free entry most weeks
 
@@ -112,7 +112,7 @@ For everything else on this month, ticketed and free, see [Events in Bangalore i
 ## Questions people ask
 
 **Are there free events in Bangalore this week?**
-Yes. From 1 to 7 January 2027, 25 nights say "free entry" in the venue's own post. Free for everyone: Sunday karaoke at Easy Tiger on Church Street, and Friday club nights at Night Volt and Badmaash in Koramangala.
+Yes. From 1 to 7 January 2027, 23 nights say "free entry" in the venue's own post. Free for everyone: Sunday karaoke at Easy Tiger on Church Street, and Friday club nights at Night Volt and Badmaash in Koramangala.
 
 **Which Bangalore clubs have free entry?**
 The venues posting free entry most weeks are HOD, Night Volt, Badmaash, The Fixx, Plan B and Happy Brew in Koramangala, FLO and Easy Tiger on Church Street, Big Pitcher in Indiranagar and on Sarjapur Road, and Night Booze in TC Palya.

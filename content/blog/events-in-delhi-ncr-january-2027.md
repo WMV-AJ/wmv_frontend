@@ -1,7 +1,7 @@
 ---
 title: "Events in Delhi NCR in January 2027: Papon, Kumar Sanu, comedy in Gurgaon and Candlelight concerts"
 slug: events-in-delhi-ncr-january-2027
-description: "What's on in Delhi, Gurgaon and Noida in January 2027: Kumar Sanu at Yashobhoomi on 16 Jan, Papon on 29 Jan, Aditya Gadhvi on 30 Jan, Candlelight at Sunder Nursery, and 194 comedy shows, with dates and listed prices."
+description: "What's on in Delhi, Gurgaon and Noida in January 2027: Kumar Sanu at Yashobhoomi on 16 Jan, Papon on 29 Jan, Aditya Gadhvi on 30 Jan, Candlelight at Sunder Nursery, and about 190 comedy shows, with dates and listed prices."
 city: delhi
 published: 2027-01-01
 data_as_of: 2027-01-01
@@ -11,9 +11,9 @@ also: upcoming events in delhi january 2027; events in delhi ncr this month; con
 
 # Events in Delhi NCR in January 2027
 
-Where's My Vibe has 540 events listed across Delhi, Gurgaon and Noida for January 2027, at 154 venues, as of 1 January. Delhi NCR's list is built from public event listings. Comedy is the biggest category this month, and Gurgaon has more comedy clubs on the list than any other part of NCR. This page picks out what is worth planning around and links to the live lists for the rest.
+Where's My Vibe has about 540 events listed across Delhi, Gurgaon and Noida for January 2027, at 154 venues, as of 1 January. Delhi NCR's list is built from public event listings. Comedy is the biggest category this month, and Gurgaon has more comedy clubs on the list than any other part of NCR. This page picks out what is worth planning around and links to the live lists for the rest.
 
-Prices and line-ups are as listed on 1 January 2027. Check the event page before you book.
+Prices and line-ups are as listed on 1 January 2027. Counts are rounded down, because a small share of listings appear twice. Check the event page before you book.
 
 ## The short version
 
@@ -28,22 +28,22 @@ Prices and line-ups are as listed on 1 January 2027. Check the event page before
 
 ## What January looks like
 
-| Kind | Events in January |
+| Kind | Events in January, about |
 |---|---|
-| Live performances | 213 |
-| Stand-up comedy | 194 |
-| Club nights | 73 |
-| Workshops | 72 |
+| Live performances | 210 |
+| Stand-up comedy | 190 |
+| Club nights | 70 |
+| Workshops | 70 |
 | Sufi and qawwali nights | 40 |
-| Open mics | 28 |
+| Open mics | 25 |
 
-| Area | Events in January |
+| Area | Events in January, about |
 |---|---|
 | Hauz Khas | 55 |
-| Gurgaon, Sushant Lok (Sector 43) | 54 |
-| Mandi House | 38 |
-| Gurgaon, DLF Cyberhub (Sector 24) | 37 |
-| Connaught Place | 21 |
+| Gurgaon, Sushant Lok (Sector 43) | 50 |
+| Mandi House | 35 |
+| Gurgaon, DLF Cyberhub (Sector 24) | 35 |
+| Connaught Place | 20 |
 | Saket | 18 |
 | Noida, Sector 94 | 17 |
 | Noida, Sector 18 | 13 |
@@ -66,7 +66,7 @@ Prices and line-ups are as listed on 1 January 2027. Check the event page before
 
 ## Comedy
 
-Delhi NCR has 194 comedy shows listed for January, more than any other kind of event. Gurgaon has the most clubs, with The Laugh Store at DLF Cyberhub and Nerds of Comedy, The Laugh Casa and The Laughter Foyer in Sushant Lok. Hauz Khas, Saket, Connaught Place and Noida Sector 18 follow.
+Delhi NCR has about 190 comedy shows listed for January, more than any other kind of event. Gurgaon has the most clubs, with The Laugh Store at DLF Cyberhub and Nerds of Comedy, The Laugh Casa and The Laughter Foyer in Sushant Lok. Hauz Khas, Saket, Connaught Place and Noida Sector 18 follow.
 
 - **Gaurav Kapoor, "Bunty"**: Fri 1 Jan, The Laugh Store, DLF Cyberhub. From ₹1,999.
 - **Vivek Samtani Live** and **Parvinder Singh Live**: Fri 1 Jan, Hideout Comedy Club, Saket. ₹499.
@@ -81,7 +81,7 @@ Delhi NCR has 194 comedy shows listed for January, more than any other kind of e
 
 ## Sufi and qawwali
 
-Delhi NCR has more Sufi and qawwali nights than the other three cities: 40 are listed for January. Most are east of the city: Studio XO in Noida Sector 94 has 9, and Vaishali in Ghaziabad has 8. Several run every week, so check [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) on the day.
+Delhi NCR has more Sufi and qawwali nights than the other three cities: about 40 are listed for January. Most are east of the city: Studio XO in Noida Sector 94 has 9, and Vaishali in Ghaziabad has 8. Several run every week, so check [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) on the day.
 
 ## Free entry
 
@@ -98,7 +98,7 @@ Where's My Vibe collects public event listings for Delhi, Gurgaon and Noida each
 ## Questions people ask
 
 **What events are happening in Delhi in January 2027?**
-540 events are listed across Delhi NCR for January as of 1 January. They include Kumar Sanu at Yashobhoomi on 16 January, Papon's Shaam-E-Mehfil on 29 January, Aditya Gadhvi on 30 January and 194 comedy shows.
+About 540 events are listed across Delhi NCR for January as of 1 January. They include Kumar Sanu at Yashobhoomi on 16 January, Papon's Shaam-E-Mehfil on 29 January, Aditya Gadhvi on 30 January and about 190 comedy shows.
 
 **Where can I see stand-up comedy in Gurgaon?**
 The Laugh Store at DLF Cyberhub, and Nerds of Comedy, The Laugh Casa and The Laughter Foyer in Sushant Lok (Sector 43). Together they list more shows for January than anywhere else in NCR.
@@ -107,6 +107,6 @@ The Laugh Store at DLF Cyberhub, and Nerds of Comedy, The Laugh Casa and The Lau
 Saturday 16 January 2027 at Yashobhoomi, Dwarka, from 7:30 pm. Tickets were listed from ₹1,999 on 1 January.
 
 **Are there Sufi nights in Delhi this month?**
-Yes. 40 Sufi and qawwali nights are listed for January, the most of any city. Studio XO in Noida (Sector 94) and venues in Vaishali have the most.
+Yes. About 40 Sufi and qawwali nights are listed for January, the most of any city. Studio XO in Noida (Sector 94) and venues in Vaishali have the most.
 
 _Updated on 1 January 2027._

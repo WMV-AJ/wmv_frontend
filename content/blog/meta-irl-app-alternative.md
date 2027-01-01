@@ -1,7 +1,7 @@
 ---
 title: "Meta's IRL app is coming in 2027. Here is what already works in Dubai, Bangalore, Mumbai and Delhi NCR"
 slug: meta-irl-app-alternative
-description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: 1,938 events in the next seven days as of 1 January 2027."
+description: "Meta's IRL app for local events is listed for 27 April 2027 on iPhone. Where's My Vibe does the same job today in four cities, free in the browser: about 1,900 events in the next seven days as of 1 January 2027."
 city: all
 published: 2026-12-09
 data_as_of: 2027-01-01
@@ -35,14 +35,14 @@ Where's My Vibe reads what venues post on Instagram every day, adds public ticke
 
 As of 1 January 2027, it lists this many events for the next seven days (1 to 7 January):
 
-| City | Events | Venues | Tonight's list |
+| City | Events, about | Venues | Tonight's list |
 |---|---|---|---|
-| Mumbai | 595 | 247 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
+| Mumbai | 590 | 247 | [Mumbai tonight](https://wheresmyvibe.com/mumbai/tonight) |
 | Bangalore | 670 | 298 | [Bangalore tonight](https://wheresmyvibe.com/bangalore/tonight) |
-| Dubai | 342 | 123 | [Dubai tonight](https://wheresmyvibe.com/dubai/tonight) |
-| Delhi NCR | 331 | 121 | [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) |
+| Dubai | 340 | 123 | [Dubai tonight](https://wheresmyvibe.com/dubai/tonight) |
+| Delhi NCR | 330 | 121 | [Delhi NCR tonight](https://wheresmyvibe.com/delhi/tonight) |
 
-That is 1,938 events at 789 venues. The counts include only events the system is at least 90% sure of, with duplicates removed. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
+That is about 1,900 events at 789 venues. The counts include only events the system is at least 90% sure of, with duplicates removed and rounded down, because a small share of listings appear twice. Delhi NCR's events come from public event listings; the other three cities also include venues' own Instagram posts.
 
 ## How they compare
 
@@ -64,7 +64,7 @@ The two are built for the same job, and they differ in one main way. IRL is a Me
 
 In all four cities, a large share of nights out are never on a ticket site. A bar announces a Thursday DJ night on an Instagram story. A café posts a quiz night on its feed. A club writes "free entry before 11" on a poster. If you do not already follow that venue, you never see it.
 
-In the coming week alone, 25 events in Bangalore and 8 in Mumbai say "free entry" in the venue's own post or listing. None of those needed a ticket, so a ticketing app would not show them.
+In the coming week alone, about 20 events in Bangalore and 8 in Mumbai say "free entry" in the venue's own post or listing. None of those needed a ticket, so a ticketing app would not show them.
 
 ## Questions people ask
 
@@ -86,6 +86,7 @@ No. Open [wheresmyvibe.com](https://wheresmyvibe.com) and pick your city.
 - [Bangalore](https://wheresmyvibe.com/bangalore)
 - [Mumbai](https://wheresmyvibe.com/mumbai)
 - [Delhi NCR](https://wheresmyvibe.com/delhi)
+- [How Where's My Vibe compares with IRL by Meta](https://wheresmyvibe.com/compare/wmv-vs-meta-irl)
 
 I'm Arpit, and I'm building Where's My Vibe. If your city is not on the list yet, tell me which one at hello@wheresmyvibe.com.
 

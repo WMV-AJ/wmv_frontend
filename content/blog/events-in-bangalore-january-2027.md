@@ -1,7 +1,7 @@
 ---
 title: "Events in Bangalore in January 2027: Gorillaz, concerts, comedy and club nights"
 slug: events-in-bangalore-january-2027
-description: "What's on in Bangalore in January 2027: Gorillaz at Terraform Arena on 23 Jan, Aditya Rikhari, Yohani, TCS Ruhaniyat, Sapan Verma, 112 comedy shows and 58 ladies' nights, with dates and listed prices."
+description: "What's on in Bangalore in January 2027: Gorillaz at Terraform Arena on 23 Jan, Aditya Rikhari, Yohani, TCS Ruhaniyat, Sapan Verma, about 110 comedy shows and 55 ladies' nights, with dates and listed prices."
 city: bangalore
 published: 2027-01-01
 data_as_of: 2027-01-01
@@ -11,9 +11,9 @@ also: upcoming events in bangalore january 2027; bangalore events in january; ev
 
 # Events in Bangalore in January 2027
 
-Where's My Vibe has 933 events listed in Bangalore for January 2027, across 341 venues, as of 1 January. The list is built from venues' Instagram posts and public ticket listings. Club and bar nights are usually posted only a few days ahead, so the second half of the month looks quiet today and will fill up. This page picks out what is worth planning around and links to the live lists for the rest.
+Where's My Vibe has about 930 events listed in Bangalore for January 2027, across 341 venues, as of 1 January. The list is built from venues' Instagram posts and public ticket listings. Club and bar nights are usually posted only a few days ahead, so the second half of the month looks quiet today and will fill up. This page picks out what is worth planning around and links to the live lists for the rest.
 
-Prices and line-ups are as listed on 1 January 2027. Check the event page before you book.
+Prices and line-ups are as listed on 1 January 2027. Counts are rounded down, because a small share of listings appear twice. Check the event page before you book.
 
 ## The short version
 
@@ -28,25 +28,25 @@ Prices and line-ups are as listed on 1 January 2027. Check the event page before
 
 ## What January looks like
 
-| Kind | Events in January |
+| Kind | Events in January, about |
 |---|---|
-| Club nights and parties | 265 |
-| Live performances | 239 |
-| Activities and workshops | 169 |
-| Food and dining nights | 165 |
-| Comedy | 112 |
-| Ladies' nights | 58 |
-| Karaoke | 21 |
+| Club nights and parties | 260 |
+| Live performances | 230 |
+| Activities and workshops | 160 |
+| Food and dining nights | 160 |
+| Comedy | 110 |
+| Ladies' nights | 55 |
+| Karaoke | 20 |
 
-| Area | Events in January |
+| Area | Events in January, about |
 |---|---|
-| Koramangala | 201 |
+| Koramangala | 200 |
 | Church Street and MG Road (Ashok Nagar) | 90 |
-| Indiranagar | 88 |
-| Whitefield | 67 |
-| HSR Layout | 54 |
+| Indiranagar | 85 |
+| Whitefield | 65 |
+| HSR Layout | 50 |
 | J. P. Nagar | 30 |
-| Marathahalli | 24 |
+| Marathahalli | 20 |
 | Jayanagar | 19 |
 
 ## Concerts
@@ -68,7 +68,7 @@ Prices and line-ups are as listed on 1 January 2027. Check the event page before
 
 ## Comedy
 
-112 comedy shows are listed for January, spread across Koramangala (Ministry of Comedy, The Underground, TAG), The Comedy Theatre in Indiranagar and on Church Street, and HSR Layout (The Laugh Junction, Comedy Square).
+About 110 comedy shows are listed for January, spread across Koramangala (Ministry of Comedy, The Underground, TAG), The Comedy Theatre in Indiranagar and on Church Street, and HSR Layout (The Laugh Junction, Comedy Square).
 
 - **Vishnu Pai Live**: Sat 2 Jan, Ministry of Comedy, Koramangala. ₹499.
 - **Abijit Ganguly Live**: Sat 2 Jan, The Comedy Theatre, Church Street. From ₹699.
@@ -82,7 +82,7 @@ Prices and line-ups are as listed on 1 January 2027. Check the event page before
 
 ## Club nights, ladies' nights and free entry
 
-Bangalore has 265 club nights and 58 ladies' nights listed for January, most of them in Koramangala. In the first week, 25 nights say "free entry" in the venue's own post, usually for couples and women, sometimes for everyone. HOD in Koramangala posts a free-entry night for women most evenings of the week, Big Pitcher runs Clubbers Friday and Sonic Saturday, and FLO on Church Street runs Bollyflo Sunday, free for couples and women.
+Bangalore has about 260 club nights and 55 ladies' nights listed for January, most of them in Koramangala. In the first week, about 20 nights say "free entry" in the venue's own post, usually for couples and women, sometimes for everyone. HOD in Koramangala posts a free-entry night for women most evenings of the week, Big Pitcher runs Clubbers Friday and Sonic Saturday, and FLO on Church Street runs Bollyflo Sunday, free for couples and women.
 
 The full breakdown, and who gets in free where, is in [Free events in Bangalore](/blog/free-events-in-bangalore).
 
@@ -101,15 +101,15 @@ Where's My Vibe reads what Bangalore's venues post on Instagram each day, adds p
 ## Questions people ask
 
 **What events are happening in Bangalore in January 2027?**
-933 events are listed for January as of 1 January. They include Gorillaz at Terraform Arena on 23 January, Aditya Rikhari on 17 January, TCS Ruhaniyat on 26 January and 112 comedy shows.
+About 930 events are listed for January as of 1 January. They include Gorillaz at Terraform Arena on 23 January, Aditya Rikhari on 17 January, TCS Ruhaniyat on 26 January and about 110 comedy shows.
 
 **When are Gorillaz playing in Bangalore?**
 Saturday 23 January 2027 at Terraform Arena, Yelahanka. Tickets were listed from ₹4,000 on 1 January.
 
 **Where are most events in Bangalore this month?**
-Koramangala, with 201 of January's 933, then the Church Street and MG Road area (90), Indiranagar (88), Whitefield (67) and HSR Layout (54).
+Koramangala, with about 200 of January's events, then the Church Street and MG Road area (about 90), Indiranagar (about 85), Whitefield (about 65) and HSR Layout (about 50).
 
 **Are there free events in Bangalore in January?**
-Yes. In the first week of January, 25 nights say "free entry" in the venue's own post. Most are club nights in Koramangala that are free for couples and women, and a few are free for everyone, such as Sunday karaoke at Easy Tiger on Church Street.
+Yes. In the first week of January, about 20 nights say "free entry" in the venue's own post. Most are club nights in Koramangala that are free for couples and women, and a few are free for everyone, such as Sunday karaoke at Easy Tiger on Church Street.
 
 _Updated on 1 January 2027._
